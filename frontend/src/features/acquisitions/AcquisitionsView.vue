@@ -578,30 +578,30 @@ function proposalBadge(status: string) {
       <form class="space-y-3 p-6" @submit.prevent="createProposalMutation.mutate()">
         <div>
           <label class="mb-1 block text-xs font-medium">Judul Koleksi *</label>
-          <input v-model="proposalForm.title" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+          <input v-model="proposalForm.title" required placeholder="Masukkan judul usulan koleksi..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block text-xs font-medium">Pengarang</label>
-            <input v-model="proposalForm.author" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="proposalForm.author" placeholder="Masukkan nama pengarang..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium">ISBN</label>
-            <input v-model="proposalForm.isbn" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="proposalForm.isbn" placeholder="Masukkan ISBN..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
         </div>
         <div class="grid gap-3 sm:grid-cols-3">
           <div>
             <label class="mb-1 block text-xs font-medium">Penerbit</label>
-            <input v-model="proposalForm.publisher" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="proposalForm.publisher" placeholder="Masukkan penerbit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium">Tahun</label>
-            <input v-model="proposalForm.publish_year" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="proposalForm.publish_year" placeholder="cth: 2026" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium">Jumlah Eks</label>
-            <input v-model.number="proposalForm.copies_requested" type="number" min="1" max="20" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model.number="proposalForm.copies_requested" type="number" min="1" max="20" placeholder="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">
@@ -629,16 +629,16 @@ function proposalBadge(status: string) {
       <form class="space-y-3 p-6" @submit.prevent="createCollectionMutation.mutate()">
         <div>
           <label class="mb-1 block text-xs font-medium">Judul Buku *</label>
-          <input v-model="collectionForm.title" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+          <input v-model="collectionForm.title" required placeholder="Masukkan judul buku..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
         </div>
         <div class="grid gap-3 sm:grid-cols-2">
           <div>
             <label class="mb-1 block text-xs font-medium">Pengarang</label>
-            <input v-model="collectionForm.author" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="collectionForm.author" placeholder="Masukkan nama pengarang..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium">Call Number (Opsional)</label>
-            <input v-model="collectionForm.call_number" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="collectionForm.call_number" placeholder="cth: 025.3 PRA p" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
         </div>
         <div class="flex justify-end gap-2 pt-2">

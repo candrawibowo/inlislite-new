@@ -225,7 +225,7 @@ async function downloadTemplate() {
     >
       <h2 class="text-base font-semibold">Import Massal Koleksi (CSV)</h2>
       <p class="text-xs text-slate-500">Format: <code>title,author,call_number</code> — otomatis membuat draft katalog + barcode.</p>
-      <textarea v-model="csvText" rows="4" class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+      <textarea v-model="csvText" rows="4" placeholder="Tempel data CSV (title,author,call_number)..." class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
       <button type="button" class="rounded-lg bg-emerald-600 px-4 py-2 text-xs font-medium text-white hover:bg-emerald-700" @click="importMutation.mutate()">
         Import Koleksi CSV
       </button>

@@ -199,31 +199,31 @@ const statusLabelPreview = computed(() => {
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tajuk Pengarang Utama</label>
-              <input v-model="form.author" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.author" type="text" placeholder="Masukkan pengarang utama..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">ISBN</label>
-              <input v-model="form.isbn" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.isbn" type="text" placeholder="Masukkan ISBN (cth: 978-602-...)..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tempat Terbit</label>
-              <input v-model="form.publish_location" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.publish_location" type="text" placeholder="Masukkan tempat terbit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Penerbit</label>
-              <input v-model="form.publisher" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.publisher" type="text" placeholder="Masukkan nama penerbit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tahun Terbit</label>
-              <input v-model="form.publish_year" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.publish_year" type="text" placeholder="cth: 2025" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Klas DDC</label>
-              <input v-model="form.dewey_no" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.dewey_no" type="text" placeholder="cth: 025.3" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div class="sm:col-span-2">
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subjek</label>
-              <input v-model="form.subject" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.subject" type="text" placeholder="Masukkan subjek koleksi..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </section>
@@ -282,7 +282,7 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No RFID</label>
-                <input v-model="form.rfid" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.rfid" type="text" placeholder="Scan / masukkan kode RFID..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
@@ -337,12 +337,12 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Perpustakaan</label>
-                <input v-model="form.location_library_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.location_library_name" type="text" placeholder="cth: Pusat" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Ruang</label>
-                <input v-model="form.location_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.location_name" type="text" placeholder="cth: Ruang Layanan Utama" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
@@ -370,7 +370,7 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nomor Panggil</label>
-                <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.call_number" type="text" placeholder="Masukkan nomor panggil..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
               </div>
             </div>
           </div>

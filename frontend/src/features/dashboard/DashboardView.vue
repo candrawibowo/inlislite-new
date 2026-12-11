@@ -67,14 +67,6 @@ const catalogStatusRows = computed(() => {
 const catalogStatusTotal = computed(() =>
   catalogStatusRows.value.reduce((sum, row) => sum + row.count, 0),
 )
-
-function formatRupiah(value: number): string {
-  return new Intl.NumberFormat('id-ID', {
-    style: 'currency',
-    currency: 'IDR',
-    maximumFractionDigits: 0,
-  }).format(value)
-}
 </script>
 
 <template>
@@ -193,15 +185,8 @@ function formatRupiah(value: number): string {
           <p class="mt-1.5 text-3xl font-semibold tabular-nums text-slate-900 dark:text-slate-100">
             {{ data.data.metrics.active_loans }}
           </p>
-          <p
-            class="mt-2 text-[13px] tabular-nums"
-            :class="
-              data.data.metrics.overdue_loans > 0
-                ? 'font-medium text-rose-600 dark:text-rose-400'
-                : 'text-slate-500 dark:text-slate-400'
-            "
-          >
-            {{ data.data.metrics.overdue_loans }} eksemplar terlambat • {{ formatRupiah(data.data.metrics.total_fines) }}
+          <p class="mt-2 text-[13px] tabular-nums text-slate-500 dark:text-slate-400">
+            {{ data.data.metrics.total_guests }} kunjungan tamu • {{ data.data.metrics.pending_bookings }} booking aktif
           </p>
         </RouterLink>
       </section>

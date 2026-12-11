@@ -337,6 +337,7 @@ function statusVariant(statusId: number) {
             v-model="form.fullname"
             type="text"
             required
+            placeholder="Masukkan nama lengkap anggota..."
             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
@@ -349,6 +350,7 @@ function statusVariant(statusId: number) {
               v-model="form.identity_no"
               type="text"
               required
+              placeholder="Masukkan NIK / No. Identitas..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
@@ -360,6 +362,7 @@ function statusVariant(statusId: number) {
               type="number"
               min="1"
               max="20"
+              placeholder="cth: 3"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
@@ -372,6 +375,7 @@ function statusVariant(statusId: number) {
               id="m-email"
               v-model="form.email"
               type="email"
+              placeholder="nama@email.com"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
@@ -381,6 +385,7 @@ function statusVariant(statusId: number) {
               id="m-phone"
               v-model="form.phone"
               type="tel"
+              placeholder="08xxxxxxxxxx"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
@@ -392,6 +397,7 @@ function statusVariant(statusId: number) {
             id="m-address"
             v-model="form.address"
             type="text"
+            placeholder="Masukkan alamat lengkap..."
             class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
         </div>

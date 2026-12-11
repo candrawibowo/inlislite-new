@@ -263,10 +263,6 @@ function removeAdditionalAuthor(index: number): void {
   }
 }
 
-function addNoteRow(): void {
-  notesList.value.push({ tag: '520', text: '' })
-}
-
 function removeNoteRow(index: number): void {
   if (notesList.value.length > 1) {
     notesList.value.splice(index, 1)
@@ -1478,17 +1474,6 @@ function goFinish() {
           </button>
 
           <div v-if="sectionOpen.catatan" class="space-y-3 p-4">
-            <div class="flex justify-end">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
-                @click="addNoteRow"
-              >
-                <Plus class="h-3.5 w-3.5" />
-                Tambah Catatan
-              </button>
-            </div>
-
             <div
               v-for="(noteRow, nIdx) in notesList"
               :key="`note-row-${nIdx}`"
@@ -1592,16 +1577,6 @@ function goFinish() {
           </button>
 
           <div v-if="sectionOpen.lokasiDaring" class="space-y-3 p-4">
-            <div class="flex justify-end">
-              <button
-                type="button"
-                class="inline-flex items-center gap-1 rounded-md bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
-                @click="addListRow({ value: onlineLocations })"
-              >
-                <Plus class="h-3.5 w-3.5" />
-                Tambah Lokasi Daring
-              </button>
-            </div>
             <div
               v-for="(_, uIdx) in onlineLocations"
               :key="`online-loc-${uIdx}`"

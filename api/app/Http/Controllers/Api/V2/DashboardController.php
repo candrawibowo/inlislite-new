@@ -19,11 +19,19 @@ use App\Models\SurveyResponse;
 use App\Support\ApiResponse;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 
 class DashboardController extends Controller
 {
     public function summary(): JsonResponse
+    {
+        $payload = Cache::remember('dashboard_summary_v2', 20, fn () => $this->buildSummaryPayload());
+
+        return ApiResponse::success($payload);
+    }
+
+    private function buildSummaryPayload(): array
     {
         $today = Carbon::today();
         $sixMonthsStart = $today->copy()->startOfMonth()->subMonths(5);
@@ -58,13 +66,21 @@ class DashboardController extends Controller
         $avgSurveyRating = round((float) ($surveyStats->avg_rating ?? 0), 2);
         $surveyCount = (int) ($surveyStats->total ?? 0);
 
-        // 6-month Circulation & Visitor Trend (Monthly) - 3 bulk queries instead of 18
-        $loanMonths = CollectionLoanItem::whereBetween('LoanDate', [$sixMonthsStart, $sixMonthsEnd])
-            ->pluck('LoanDate')
-            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
-        $returnMonths = CollectionLoanItem::whereBetween('ActualReturn', [$sixMonthsStart, $sixMonthsEnd])
-            ->pluck('ActualReturn')
-            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
+        // 6-month Circulation & Visitor Trend (Monthly) - 2 bulk queries
+        $loanItems = CollectionLoanItem::query()
+            ->select(['LoanDate', 'ActualReturn'])
+            ->where(function ($q) use ($sixMonthsStart, $sixMonthsEnd) {
+                $q->whereBetween('LoanDate', [$sixMonthsStart, $sixMonthsEnd])
+                    ->orWhereBetween('ActualReturn', [$sixMonthsStart, $sixMonthsEnd]);
+            })
+            ->get();
+
+        $loanMonths = $loanItems
+            ->filter(fn ($row) => $row->LoanDate && $row->LoanDate >= $sixMonthsStart && $row->LoanDate <= $sixMonthsEnd)
+            ->countBy(fn ($row) => Carbon::parse($row->LoanDate)->format('Y-m'));
+        $returnMonths = $loanItems
+            ->filter(fn ($row) => $row->ActualReturn && $row->ActualReturn >= $sixMonthsStart && $row->ActualReturn <= $sixMonthsEnd)
+            ->countBy(fn ($row) => Carbon::parse($row->ActualReturn)->format('Y-m'));
         $guestMonths = MemberGuest::whereBetween('VisitedAt', [$sixMonthsStart, $sixMonthsEnd])
             ->pluck('VisitedAt')
             ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
@@ -108,7 +124,7 @@ class DashboardController extends Controller
             ->values();
 
         // Actionable Alerts (Overdue Loans)
-        $overdueList = CollectionLoanItem::with(['member', 'collection'])
+        $overdueList = CollectionLoanItem::with(['member:ID,MemberNo,Fullname', 'collection:ID,NomorBarcode,Title'])
             ->where('LoanStatus', 'Loan')
             ->where('DueDate', '<', $today)
             ->orderBy('DueDate')
@@ -124,7 +140,7 @@ class DashboardController extends Controller
                 'late_days' => $item->DueDate ? (int) Carbon::parse($item->DueDate)->startOfDay()->diffInDays($today) : 0,
             ]);
 
-        $recentTransactions = CollectionLoanItem::with(['member', 'collection'])
+        $recentTransactions = CollectionLoanItem::with(['member:ID,MemberNo,Fullname', 'collection:ID,NomorBarcode,Title'])
             ->latest('ID')
             ->limit(8)
             ->get()
@@ -141,9 +157,9 @@ class DashboardController extends Controller
                 'actual_return' => $item->ActualReturn?->format('Y-m-d'),
             ]);
 
-        return ApiResponse::success([
+        return [
             'metrics' => [
-                'total_catalogs' => Catalog::count(),
+                'total_catalogs' => (int) $pipelineCounts->sum(),
                 'total_members' => $totalMembers,
                 'active_members' => $activeMembers,
                 'total_collections' => $totalCollections,
@@ -171,6 +187,6 @@ class DashboardController extends Controller
                 'overdue_items' => $overdueList,
             ],
             'recent_transactions' => $recentTransactions,
-        ]);
+        ];
     }
 }

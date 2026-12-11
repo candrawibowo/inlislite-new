@@ -165,6 +165,7 @@ async function handleLogout() {
               v-model="passwordForm.current_password"
               type="password"
               required
+              placeholder="Masukkan password saat ini..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -175,6 +176,7 @@ async function handleLogout() {
               type="password"
               required
               minlength="8"
+              placeholder="Minimal 8 karakter..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
@@ -185,6 +187,7 @@ async function handleLogout() {
               type="password"
               required
               minlength="8"
+              placeholder="Ulangi password baru..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>

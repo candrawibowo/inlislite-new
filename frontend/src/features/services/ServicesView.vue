@@ -310,11 +310,11 @@ async function openPrintDeposit(id: number) {
         <form class="space-y-3" @submit.prevent="createDepositMutation.mutate()">
           <div>
             <label class="mb-1 block text-xs font-medium">Penerbit / Produsen *</label>
-            <input v-model="depositForm.publisher_name" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="depositForm.publisher_name" required placeholder="Masukkan nama penerbit / produsen..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div>
             <label class="mb-1 block text-xs font-medium">Judul Karya *</label>
-            <input v-model="depositForm.title" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+            <input v-model="depositForm.title" required placeholder="Masukkan judul karya deposit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           </div>
           <div class="grid gap-3 sm:grid-cols-2">
             <div>
@@ -326,7 +326,7 @@ async function openPrintDeposit(id: number) {
             </div>
             <div>
               <label class="mb-1 block text-xs font-medium">Jumlah Eks</label>
-              <input v-model.number="depositForm.copies" type="number" min="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model.number="depositForm.copies" type="number" min="1" placeholder="1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
             </div>
           </div>
           <button

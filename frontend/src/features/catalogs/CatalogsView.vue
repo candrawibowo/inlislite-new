@@ -676,30 +676,30 @@ const displayedCatalogs = computed(() => {
           <div v-if="editorTab === 'structured'" class="space-y-3">
             <div>
               <label class="mb-1 block text-xs font-medium">Judul (Tag 245) *</label>
-              <input v-model="editingDetail.title" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="editingDetail.title" placeholder="Masukkan judul..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
             </div>
             <div class="grid gap-3 sm:grid-cols-2">
               <div>
                 <label class="mb-1 block text-xs font-medium">Pengarang (Tag 100)</label>
-                <input v-model="editingDetail.author" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.author" placeholder="Masukkan pengarang..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">ISBN (Tag 020)</label>
-                <input v-model="editingDetail.isbn" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.isbn" placeholder="Masukkan ISBN..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
             </div>
             <div class="grid gap-3 sm:grid-cols-3">
               <div>
                 <label class="mb-1 block text-xs font-medium">Penerbit (Tag 260$b)</label>
-                <input v-model="editingDetail.publisher" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.publisher" placeholder="Masukkan penerbit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">Kota Terbit</label>
-                <input v-model="editingDetail.publish_location" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.publish_location" placeholder="Masukkan kota terbit..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div>
                 <label class="mb-1 block text-xs font-medium">Tahun</label>
-                <input v-model="editingDetail.publish_year" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.publish_year" placeholder="cth: 2025" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
             </div>
 
@@ -738,10 +738,10 @@ const displayedCatalogs = computed(() => {
           <!-- Sub-tab 2: Raw MARC Tags -->
           <div v-else-if="editorTab === 'marc'" class="space-y-2">
             <div v-for="(tag, idx) in editingDetail.marc_tags" :key="idx" class="flex items-center gap-2">
-              <input v-model="tag.tag" aria-label="MARC Tag" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-              <input v-model="tag.ind1" aria-label="Indikator 1" maxlength="1" class="w-10 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-              <input v-model="tag.ind2" aria-label="Indikator 2" maxlength="1" class="w-10 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-              <input v-model="tag.value" aria-label="Subruas MARC" class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="tag.tag" aria-label="MARC Tag" placeholder="245" class="w-16 rounded-lg border border-slate-300 bg-white px-2 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="tag.ind1" aria-label="Indikator 1" placeholder="1" maxlength="1" class="w-10 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="tag.ind2" aria-label="Indikator 2" placeholder="0" maxlength="1" class="w-10 rounded-lg border border-slate-300 bg-white px-2 py-1.5 text-center font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="tag.value" aria-label="Subruas MARC" placeholder="$a Nilai subruas..." class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
               <button type="button" aria-label="Hapus tag" class="rounded p-1.5 text-slate-400 hover:text-rose-600" @click="removeMarcTag(idx)">
                 <Trash2 class="h-4 w-4" />
               </button>
