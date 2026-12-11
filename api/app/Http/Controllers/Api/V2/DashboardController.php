@@ -26,15 +26,23 @@ class DashboardController extends Controller
     public function summary(): JsonResponse
     {
         $today = Carbon::today();
+        $sixMonthsStart = $today->copy()->startOfMonth()->subMonths(5);
+        $sixMonthsEnd = $today->copy()->endOfMonth();
 
-        $totalMembers = Member::count();
-        $activeMembers = Member::where('StatusAnggota_id', Member::STATUS_ACTIVE)->count();
-        $totalCollections = Collection::count();
-        $availableCollections = Collection::where('Status_id', Collection::STATUS_AVAILABLE)->count();
-        $activeLoans = CollectionLoanItem::where('LoanStatus', 'Loan')->count();
-        $overdueLoans = CollectionLoanItem::where('LoanStatus', 'Loan')
-            ->where('DueDate', '<', $today)
-            ->count();
+        $memberStats = Member::selectRaw('COUNT(*) as total, SUM(CASE WHEN "StatusAnggota_id" = ? THEN 1 ELSE 0 END) as active', [Member::STATUS_ACTIVE])->first();
+        $totalMembers = (int) ($memberStats->total ?? 0);
+        $activeMembers = (int) ($memberStats->active ?? 0);
+
+        $collectionStats = Collection::selectRaw('COUNT(*) as total, SUM(CASE WHEN "Status_id" = ? THEN 1 ELSE 0 END) as available', [Collection::STATUS_AVAILABLE])->first();
+        $totalCollections = (int) ($collectionStats->total ?? 0);
+        $availableCollections = (int) ($collectionStats->available ?? 0);
+
+        $loanStats = CollectionLoanItem::selectRaw(
+            'SUM(CASE WHEN "LoanStatus" = ? THEN 1 ELSE 0 END) as active, SUM(CASE WHEN "LoanStatus" = ? AND "DueDate" < ? THEN 1 ELSE 0 END) as overdue',
+            ['Loan', 'Loan', $today->format('Y-m-d')]
+        )->first();
+        $activeLoans = (int) ($loanStats->active ?? 0);
+        $overdueLoans = (int) ($loanStats->overdue ?? 0);
         $totalFines = (float) Pelanggaran::sum('JumlahDenda');
 
         $pendingBookings = CollectionBooking::where('Status', 'PENDING')->count();
@@ -42,34 +50,47 @@ class DashboardController extends Controller
         $inTransitTransfers = CollectionTransfer::where('Status', 'IN_TRANSIT')->count();
         $activeReadOnLocation = ReadOnLocation::whereNull('ReturnedAt')->count();
         $totalGuests = MemberGuest::count();
-        $totalLockers = Locker::count();
-        $occupiedLockers = Locker::where('Status', 'OCCUPIED')->count();
+        $lockerStats = Locker::selectRaw('COUNT(*) as total, SUM(CASE WHEN "Status" = ? THEN 1 ELSE 0 END) as occupied', ['OCCUPIED'])->first();
+        $totalLockers = (int) ($lockerStats->total ?? 0);
+        $occupiedLockers = (int) ($lockerStats->occupied ?? 0);
         $totalDeposits = DepositTransaction::count();
-        $avgSurveyRating = round((float) (SurveyResponse::avg('Rating') ?? 0), 2);
-        $surveyCount = SurveyResponse::count();
+        $surveyStats = SurveyResponse::selectRaw('COUNT(*) as total, AVG("Rating") as avg_rating')->first();
+        $avgSurveyRating = round((float) ($surveyStats->avg_rating ?? 0), 2);
+        $surveyCount = (int) ($surveyStats->total ?? 0);
 
-        // 6-month Circulation & Visitor Trend (Monthly)
+        // 6-month Circulation & Visitor Trend (Monthly) - 3 bulk queries instead of 18
+        $loanMonths = CollectionLoanItem::whereBetween('LoanDate', [$sixMonthsStart, $sixMonthsEnd])
+            ->pluck('LoanDate')
+            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
+        $returnMonths = CollectionLoanItem::whereBetween('ActualReturn', [$sixMonthsStart, $sixMonthsEnd])
+            ->pluck('ActualReturn')
+            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
+        $guestMonths = MemberGuest::whereBetween('VisitedAt', [$sixMonthsStart, $sixMonthsEnd])
+            ->pluck('VisitedAt')
+            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
+
         $trend = [];
         for ($i = 5; $i >= 0; $i--) {
             $month = $today->copy()->startOfMonth()->subMonths($i);
-            $monthStart = $month->copy()->startOfMonth();
-            $monthEnd = $month->copy()->endOfMonth();
-
+            $key = $month->format('Y-m');
             $trend[] = [
-                'date' => $month->format('Y-m'),
+                'date' => $key,
                 'label' => $month->format('M Y'),
-                'loans' => CollectionLoanItem::whereBetween('LoanDate', [$monthStart, $monthEnd])->count(),
-                'returns' => CollectionLoanItem::whereBetween('ActualReturn', [$monthStart, $monthEnd])->count(),
-                'guests' => MemberGuest::whereBetween('VisitedAt', [$monthStart, $monthEnd])->count(),
+                'loans' => (int) ($loanMonths[$key] ?? 0),
+                'returns' => (int) ($returnMonths[$key] ?? 0),
+                'guests' => (int) ($guestMonths[$key] ?? 0),
             ];
         }
 
-        // Catalog MARC Pipeline Breakdown
+        // Catalog MARC Pipeline Breakdown - 1 groupBy query instead of 4
+        $pipelineCounts = Catalog::select('WorkflowStatus', DB::raw('COUNT(*) as total'))
+            ->groupBy('WorkflowStatus')
+            ->pluck('total', 'WorkflowStatus');
         $catalogPipeline = [
-            'siap_layan' => Catalog::where('WorkflowStatus', Catalog::STATUS_READY)->count(),
-            'katalogisasi' => Catalog::where('WorkflowStatus', Catalog::STATUS_CATALOGING)->count(),
-            'akuisisi_draft' => Catalog::where('WorkflowStatus', Catalog::STATUS_DRAFT)->count(),
-            'karantina' => Catalog::where('WorkflowStatus', Catalog::STATUS_QUARANTINE)->count(),
+            'siap_layan' => (int) ($pipelineCounts[Catalog::STATUS_READY] ?? 0),
+            'katalogisasi' => (int) ($pipelineCounts[Catalog::STATUS_CATALOGING] ?? 0),
+            'akuisisi_draft' => (int) ($pipelineCounts[Catalog::STATUS_DRAFT] ?? 0),
+            'karantina' => (int) ($pipelineCounts[Catalog::STATUS_QUARANTINE] ?? 0),
         ];
 
         // Top 5 Catalog Subjects
