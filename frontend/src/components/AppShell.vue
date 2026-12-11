@@ -79,8 +79,15 @@ const navItems: NavItem[] = [
     to: '/catalogs',
     icon: Library,
     children: [
-      { label: 'Daftar Katalog MARC', labelEn: 'MARC Catalogs', path: '/catalogs', tab: 'catalogs' },
-      { label: 'Artikel Katalog', labelEn: 'Catalog Articles', path: '/catalogs', tab: 'articles' },
+      { label: 'Entri Katalog', labelEn: 'Catalog Entry', path: '/catalogs', tab: 'entry' },
+      { label: 'Entri Katalog (RDA)', labelEn: 'Catalog Entry (RDA)', path: '/catalogs', tab: 'entry-rda' },
+      { label: 'Salin Katalog', labelEn: 'Copy Catalog', path: '/catalogs', tab: 'copy' },
+      { label: 'Daftar Katalog', labelEn: 'Catalog List', path: '/catalogs', tab: 'catalogs' },
+      { label: 'Export Data Tag Katalog', labelEn: 'Export Catalog Tags', path: '/catalogs', tab: 'export-tag' },
+      { label: 'Daftar Konten Digital', labelEn: 'Digital Contents', path: '/catalogs', tab: 'digital' },
+      { label: 'Keranjang Katalog', labelEn: 'Catalog Basket', path: '/catalogs', tab: 'basket' },
+      { label: 'Karantina Katalog', labelEn: 'Catalog Quarantine', path: '/catalogs', tab: 'quarantine' },
+      { label: 'Daftar Koleksi Artikel', labelEn: 'Article Collections', path: '/catalogs', tab: 'articles' },
     ],
   },
   {
