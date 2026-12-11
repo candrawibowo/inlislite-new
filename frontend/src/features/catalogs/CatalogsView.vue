@@ -354,18 +354,60 @@ const pipelineTabs = [
   { value: 'SIAP_LAYAN', label: 'Siap Layan' },
   { value: 'KARANTINA', label: 'Karantina' },
 ]
+
+const pageHeader = computed(() => {
+  switch (mainTab.value) {
+    case 'entry':
+      return { title: 'Entri Katalog', subtitle: 'Pengisian data bibliografis katalog standar AACR2.' }
+    case 'entry-rda':
+      return { title: 'Entri Katalog (RDA)', subtitle: 'Pengisian data bibliografis katalog standar Resource Description and Access (RDA).' }
+    case 'copy':
+      return { title: 'Salin Katalog', subtitle: 'Salin metadata dari katalog yang sudah ada atau impor rekod MARC21.' }
+    case 'export-tag':
+      return { title: 'Export Data Tag Katalog', subtitle: 'Pilih katalog untuk mengekspor data tag MARC21.' }
+    case 'digital':
+      return { title: 'Daftar Konten Digital', subtitle: 'Daftar katalog yang memiliki berkas konten digital (PDF/EPUB/Audio/Video).' }
+    case 'basket':
+      return { title: 'Keranjang Katalog', subtitle: 'Daftar katalog yang ditandai untuk aksi batch (Publikasi OPAC / Karantina).' }
+    case 'quarantine':
+      return { title: 'Karantina Katalog', subtitle: 'Daftar katalog yang sedang dikarantina dan disembunyikan dari OPAC.' }
+    case 'articles':
+      return { title: 'Daftar Koleksi Artikel', subtitle: 'Pengelolaan artikel katalog, jurnal, dan terbitan berkala.' }
+    default:
+      return { title: 'Daftar Katalog', subtitle: 'Pengolahan metadata MARC21, tajuk kendali DDC, konten digital, dan publikasi ke OPAC.' }
+  }
+})
+
+const displayedCatalogs = computed(() => {
+  const rows = catalogsQuery.data.value?.data ?? []
+  if (mainTab.value === 'digital') {
+    return rows.filter((c) => c.digital_files_count > 0)
+  }
+  if (mainTab.value === 'basket') {
+    return rows.filter((c) => selectedIds.value.includes(c.id))
+  }
+  return rows
+})
 </script>
 
 <template>
   <div class="space-y-6">
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
-        <h1 class="text-2xl font-semibold tracking-tight">Pengkatalogan Standar MARC</h1>
+        <h1 class="text-2xl font-semibold tracking-tight">{{ pageHeader.title }}</h1>
         <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-          Pipeline pengolahan metadata MARC21, tajuk kendali DDC, konten digital, artikel, dan publikasi ke OPAC.
+          {{ pageHeader.subtitle }}
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
+        <button
+          v-if="mainTab === 'basket' && selectedIds.length > 0"
+          type="button"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900"
+          @click="selectedIds = []"
+        >
+          Kosongkan Keranjang
+        </button>
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
@@ -375,7 +417,12 @@ const pipelineTabs = [
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
+          class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium"
+          :class="
+            mainTab === 'export-tag'
+              ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+              : 'border border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900'
+          "
           @click="handleExportMarc"
         >
           <Download class="h-4 w-4" />
@@ -481,33 +528,6 @@ const pipelineTabs = [
     </section>
 
     <template v-else>
-    <div
-      v-if="mainTab !== 'catalogs'"
-      class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-blue-200 bg-blue-50/70 px-4 py-2.5 text-xs text-blue-900 dark:border-blue-900/50 dark:bg-blue-950/30 dark:text-blue-200"
-    >
-      <span class="font-semibold">
-        Mode Aktif:
-        {{
-          mainTab === 'copy'
-            ? 'Salin Katalog — pilih katalog di bawah lalu klik Salin, atau gunakan Import MARC.'
-            : mainTab === 'export-tag'
-              ? 'Export Data Tag Katalog — klik Export MARC JSON untuk mengunduh seluruh tag katalog.'
-              : mainTab === 'digital'
-                ? 'Daftar Konten Digital — menampilkan katalog beserta jumlah file digitalnya.'
-                : mainTab === 'basket'
-                  ? `Keranjang Katalog — ${selectedIds.length} katalog terpilih untuk aksi batch.`
-                  : 'Karantina Katalog — menampilkan katalog berstatus Karantina.'
-        }}
-      </span>
-      <button
-        v-if="mainTab === 'export-tag'"
-        type="button"
-        class="rounded-lg bg-[#2563EB] px-3 py-1 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
-        @click="handleExportMarc"
-      >
-        Unduh Export Tag Sekarang
-      </button>
-    </div>
     <!-- Pipeline Filter Pills -->
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div class="flex flex-wrap gap-1.5">
@@ -601,10 +621,16 @@ const pipelineTabs = [
         Memuat data katalog MARC...
       </div>
       <div
-        v-else-if="catalogsQuery.data.value && catalogsQuery.data.value.data.length === 0"
+        v-else-if="displayedCatalogs.length === 0"
         class="p-10 text-center text-sm text-slate-500"
       >
-        Tidak ada katalog pada status ini.
+        {{
+          mainTab === 'basket'
+            ? 'Keranjang katalog masih kosong. Centang katalog pada Daftar Katalog untuk menambahkannya ke keranjang.'
+            : mainTab === 'digital'
+              ? 'Belum ada katalog yang memiliki berkas konten digital pada halaman ini.'
+              : 'Tidak ada katalog pada status ini.'
+        }}
       </div>
       <div
         v-else-if="catalogsQuery.data.value"
@@ -625,7 +651,7 @@ const pipelineTabs = [
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            <tr v-for="c in catalogsQuery.data.value.data" :key="c.id">
+            <tr v-for="c in displayedCatalogs" :key="c.id">
               <td class="px-4 py-3">
                 <input
                   type="checkbox"
