@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   Search,
@@ -29,12 +29,13 @@ import PaginationBar from '@/components/PaginationBar.vue'
 import PrintPreviewDialog from '@/components/PrintPreviewDialog.vue'
 import CatalogArticlesPanel from './CatalogArticlesPanel.vue'
 import CatalogCopyPanel from './CatalogCopyPanel.vue'
+import CatalogDigitalFilesPanel from './CatalogDigitalFilesPanel.vue'
+import CatalogEntryPanel from './CatalogEntryPanel.vue'
 import CatalogExportTagPanel from './CatalogExportTagPanel.vue'
 import type { AuthoritySuggestion, CatalogDetail, MarcTag } from '@/types/api'
 
 const queryClient = useQueryClient()
 const route = useRoute()
-const router = useRouter()
 
 type CatalogSubTab =
   | 'entry'
@@ -61,49 +62,6 @@ const mainTab = computed<CatalogSubTab>(() => {
     'articles',
   ]
   return valid.includes(t as CatalogSubTab) ? (t as CatalogSubTab) : 'catalogs'
-})
-
-const newEntryForm = ref({
-  title: '',
-  author: '',
-  publisher: '',
-  publish_year: String(new Date().getFullYear()),
-  isbn: '',
-  subject: '',
-  dewey_no: '',
-  call_number: '',
-})
-
-const createEntryMutation = useMutation({
-  mutationFn: () =>
-    catalogService.create({
-      title: newEntryForm.value.title.trim(),
-      author: newEntryForm.value.author.trim() || undefined,
-      publisher: newEntryForm.value.publisher.trim() || undefined,
-      publish_year: newEntryForm.value.publish_year.trim() || undefined,
-      isbn: newEntryForm.value.isbn.trim() || undefined,
-      subject: newEntryForm.value.subject.trim() || undefined,
-      dewey_no: newEntryForm.value.dewey_no.trim() || undefined,
-      call_number: newEntryForm.value.call_number.trim() || undefined,
-    }),
-  onSuccess: (res) => {
-    newEntryForm.value = {
-      title: '',
-      author: '',
-      publisher: '',
-      publish_year: String(new Date().getFullYear()),
-      isbn: '',
-      subject: '',
-      dewey_no: '',
-      call_number: '',
-    }
-    feedback.value = { type: 'success', message: `Katalog baru (${res.data.bibid}) berhasil dibuat.` }
-    queryClient.invalidateQueries({ queryKey: ['catalogs'] })
-    router.push({ name: 'catalogs', query: { tab: 'catalogs' } })
-  },
-  onError: (err) => {
-    feedback.value = { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal membuat katalog.' }
-  },
 })
 
 const copyCatalogMutation = useMutation({
@@ -461,77 +419,13 @@ const displayedCatalogs = computed(() => {
 
     <CatalogExportTagPanel v-else-if="mainTab === 'export-tag'" />
 
-    <!-- ENTRI KATALOG (AACR / RDA) -->
-    <section
-      v-else-if="mainTab === 'entry' || mainTab === 'entry-rda'"
-      class="rounded-xl border border-slate-200 bg-white p-6 shadow-xs dark:border-slate-800 dark:bg-slate-900"
-    >
-      <div class="mb-4 flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-3 dark:border-slate-800">
-        <div>
-          <h2 class="text-base font-semibold">
-            {{ mainTab === 'entry-rda' ? 'Entri Katalog (RDA)' : 'Entri Katalog (AACR2)' }}
-          </h2>
-          <p class="text-xs text-slate-500">
-            {{
-              mainTab === 'entry-rda'
-                ? 'Form pengkatalogan berbasis standar Resource Description and Access (RDA).'
-                : 'Form pengkatalogan bibliografis standar AACR2.'
-            }}
-          </p>
-        </div>
-        <StatusBadge
-          :variant="mainTab === 'entry-rda' ? 'primary' : 'neutral'"
-          :label="mainTab === 'entry-rda' ? 'Standar RDA' : 'Standar AACR2'"
-        />
-      </div>
+    <CatalogDigitalFilesPanel v-else-if="mainTab === 'digital'" />
 
-      <form class="grid gap-4 sm:grid-cols-2" @submit.prevent="createEntryMutation.mutate()">
-        <div class="sm:col-span-2">
-          <label class="mb-1 block text-xs font-semibold">Judul Utama *</label>
-          <input v-model="newEntryForm.title" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold">Tajuk Pengarang</label>
-          <input v-model="newEntryForm.author" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold">ISBN / ISSN</label>
-          <input v-model="newEntryForm.isbn" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold">Penerbit</label>
-          <input v-model="newEntryForm.publisher" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold">Tahun Terbit</label>
-          <input v-model="newEntryForm.publish_year" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div>
-          <label class="mb-1 block text-xs font-semibold">Subjek</label>
-          <input v-model="newEntryForm.subject" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label class="mb-1 block text-xs font-semibold">No. Klas DDC</label>
-            <input v-model="newEntryForm.dewey_no" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-          </div>
-          <div>
-            <label class="mb-1 block text-xs font-semibold">No. Panggil</label>
-            <input v-model="newEntryForm.call_number" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />
-          </div>
-        </div>
-        <div class="flex justify-end gap-2 sm:col-span-2">
-          <button
-            type="submit"
-            :disabled="createEntryMutation.isPending.value || !newEntryForm.title.trim()"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
-          >
-            <Plus class="h-3.5 w-3.5" />
-            {{ createEntryMutation.isPending.value ? 'Menyimpan...' : 'Simpan Katalog' }}
-          </button>
-        </div>
-      </form>
-    </section>
+    <CatalogEntryPanel
+      v-else-if="mainTab === 'entry' || mainTab === 'entry-rda'"
+      :is-rda="mainTab === 'entry-rda'"
+      @created="feedback = { type: 'success', message: $event }"
+    />
 
     <template v-else>
     <!-- Pipeline Filter Pills -->
@@ -633,9 +527,7 @@ const displayedCatalogs = computed(() => {
         {{
           mainTab === 'basket'
             ? 'Keranjang katalog masih kosong. Centang katalog pada Daftar Katalog untuk menambahkannya ke keranjang.'
-            : mainTab === 'digital'
-              ? 'Belum ada katalog yang memiliki berkas konten digital pada halaman ini.'
-              : 'Tidak ada katalog pada status ini.'
+            : 'Tidak ada katalog pada status ini.'
         }}
       </div>
       <div

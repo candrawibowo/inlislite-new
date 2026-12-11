@@ -10,28 +10,40 @@ import type {
 } from '@/types/api'
 
 export const catalogService = {
-  list(params: { page?: number; search?: string; workflow_status?: string } = {}) {
+  list(params: { page?: number; search?: string; workflow_status?: string; compact?: boolean } = {}) {
     const query = new URLSearchParams()
     if (params.page) query.set('page', String(params.page))
     if (params.search) query.set('search', params.search)
     if (params.workflow_status) query.set('workflow_status', params.workflow_status)
+    if (params.compact) query.set('compact', '1')
     const qs = query.toString()
     return apiRequest<ApiPaginated<CatalogListItem>>(`/catalogs${qs ? `?${qs}` : ''}`)
+  },
+  listDigitalFiles(params: { page?: number; search?: string } = {}) {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.search) query.set('search', params.search)
+    const qs = query.toString()
+    return apiRequest<
+      ApiPaginated<{
+        id: number
+        catalog_id: number
+        bibid: string | null
+        catalog_title: string
+        file_name: string
+        file_url: string
+        file_type: string
+        file_size: number
+        is_publish: boolean
+        created_at: string | null
+      }>
+    >(`/catalogs/digital-files${qs ? `?${qs}` : ''}`)
   },
   get(id: number) {
     return apiRequest<ApiSuccess<CatalogDetail>>(`/catalogs/${id}`)
   },
-  create(payload: {
-    title: string
-    author?: string
-    publisher?: string
-    publish_year?: string
-    isbn?: string
-    subject?: string
-    dewey_no?: string
-    call_number?: string
-  }) {
-    return apiRequest<ApiSuccess<{ id: number; bibid: string }>>('/catalogs', {
+  create(payload: Record<string, unknown>) {
+    return apiRequest<ApiSuccess<{ id: number; bibid: string; barcodes?: string[] }>>('/catalogs', {
       method: 'POST',
       body: JSON.stringify(payload),
     })

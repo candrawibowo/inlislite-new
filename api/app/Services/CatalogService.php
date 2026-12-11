@@ -17,7 +17,13 @@ class CatalogService
 
     public function generateBibId(): string
     {
-        return 'BIB-'.date('Y').'-'.str_pad((string) (Catalog::count() + 1), 5, '0', STR_PAD_LEFT);
+        $next = (int) Catalog::max('ID') + 1;
+        do {
+            $bibId = 'BIB-'.date('Y').'-'.str_pad((string) $next, 5, '0', STR_PAD_LEFT);
+            $next++;
+        } while (Catalog::where('BIBID', $bibId)->exists());
+
+        return $bibId;
     }
 
     public function generateBarcode(): string
