@@ -1,0 +1,10 @@
+.env
+.env.*
+!.env.example
+!.env.supabase.example
+database/*.sqlite
+database/*.sqlite-journal
+storage/*.key
+tests/
+vendor/
+node_modules/

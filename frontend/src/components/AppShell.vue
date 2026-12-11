@@ -1,0 +1,462 @@
+<script setup lang="ts">
+import { computed, ref, watch, onMounted } from 'vue'
+import { useRoute, useRouter, RouterLink, RouterView } from 'vue-router'
+import {
+  Activity,
+  BookOpenCheck,
+  LayoutDashboard,
+  Users,
+  ArrowLeftRight,
+  PackagePlus,
+  Library,
+  ClipboardCheck,
+  Globe,
+  FileText,
+  BookOpen,
+  BarChart3,
+  Settings,
+  ChevronDown,
+  ChevronRight,
+  KeyRound,
+  LogOut,
+  Moon,
+  Sun,
+  Menu,
+  X,
+} from 'lucide-vue-next'
+import { useAuthStore } from '@/features/auth/authStore'
+
+const route = useRoute()
+const router = useRouter()
+const auth = useAuthStore()
+
+const isDark = ref(false)
+const mobileNavOpen = ref(false)
+const profileMenuOpen = ref(false)
+
+const userInitials = computed(() => {
+  const name = auth.user?.name?.trim() || 'P'
+  const parts = name.split(/\s+/)
+  return parts.length >= 2
+    ? `${parts[0][0]}${parts[1][0]}`.toUpperCase()
+    : name.slice(0, 2).toUpperCase()
+})
+
+interface NavChild {
+  label: string
+  labelEn: string
+  path: string
+  tab: string
+}
+
+interface NavItem {
+  name: string
+  label: string
+  labelEn: string
+  to: string
+  icon: unknown
+  children?: NavChild[]
+}
+
+const navItems: NavItem[] = [
+  { name: 'dashboard', label: 'Beranda', labelEn: 'Home', to: '/', icon: LayoutDashboard },
+  {
+    name: 'acquisitions',
+    label: 'Akuisisi',
+    labelEn: 'Acquisitions',
+    to: '/acquisitions',
+    icon: PackagePlus,
+    children: [
+      { label: 'Usulan Koleksi', labelEn: 'Proposals', path: '/acquisitions', tab: 'proposals' },
+      { label: 'Daftar Koleksi', labelEn: 'Collection List', path: '/acquisitions', tab: 'inventory' },
+      { label: 'Kardeks, Jilid & Import', labelEn: 'Cardex & Import', path: '/acquisitions', tab: 'cardex' },
+    ],
+  },
+  {
+    name: 'catalogs',
+    label: 'Katalog',
+    labelEn: 'Catalog',
+    to: '/catalogs',
+    icon: Library,
+    children: [
+      { label: 'Daftar Katalog MARC', labelEn: 'MARC Catalogs', path: '/catalogs', tab: 'catalogs' },
+      { label: 'Artikel Katalog', labelEn: 'Catalog Articles', path: '/catalogs', tab: 'articles' },
+    ],
+  },
+  {
+    name: 'members',
+    label: 'Keanggotaan',
+    labelEn: 'Members',
+    to: '/members',
+    icon: Users,
+    children: [
+      { label: 'Daftar Anggota', labelEn: 'Member List', path: '/members', tab: 'list' },
+      { label: 'Sumbangan & Import CSV', labelEn: 'Donations & CSV', path: '/members', tab: 'extended' },
+    ],
+  },
+  {
+    name: 'circulation',
+    label: 'Sirkulasi',
+    labelEn: 'Circulation',
+    to: '/circulation',
+    icon: ArrowLeftRight,
+    children: [
+      { label: 'Peminjaman Koleksi', labelEn: 'Loans', path: '/circulation', tab: 'loan' },
+      { label: 'Pengembalian & Denda', labelEn: 'Returns & Fines', path: '/circulation', tab: 'return' },
+      { label: 'Perpanjangan, Booking & Opname', labelEn: 'Renewals & Opname', path: '/circulation', tab: 'extended' },
+    ],
+  },
+  { name: 'guestbook', label: 'Buku Tamu', labelEn: 'Guestbook', to: '/guestbook', icon: ClipboardCheck },
+  {
+    name: 'opac',
+    label: 'Opac',
+    labelEn: 'OPAC',
+    to: '/opac',
+    icon: Globe,
+    children: [
+      { label: 'Koleksi Tayang OPAC', labelEn: 'Published OPAC', path: '/opac', tab: 'published' },
+      { label: 'Riwayat Pencarian OPAC', labelEn: 'Search History', path: '/opac', tab: 'history' },
+    ],
+  },
+  {
+    name: 'digital',
+    label: 'Layanan Koleksi Digital',
+    labelEn: 'Digital Collection',
+    to: '/digital',
+    icon: FileText,
+    children: [
+      { label: 'Daftar Koleksi Digital', labelEn: 'Digital Assets', path: '/digital', tab: 'digital' },
+      { label: 'Riwayat Pencarian LKD', labelEn: 'LKD History', path: '/digital', tab: 'history' },
+    ],
+  },
+  { name: 'read-on-location', label: 'Baca Ditempat', labelEn: 'Read On Location', to: '/read-on-location', icon: BookOpen },
+  { name: 'reports', label: 'Laporan', labelEn: 'Reports', to: '/reports', icon: BarChart3 },
+  {
+    name: 'administration',
+    label: 'Administrasi',
+    labelEn: 'Administration',
+    to: '/administration',
+    icon: Settings,
+    children: [
+      { label: 'Pengaturan Sistem', labelEn: 'System Settings', path: '/administration', tab: 'settings' },
+      { label: 'Master Data & Utilitas', labelEn: 'Master Data & Tools', path: '/administration', tab: 'masters' },
+      { label: 'User, Role & Audit Log', labelEn: 'Users, Roles & Audit', path: '/administration', tab: 'rbac' },
+      { label: 'Mutasi & SMS Gateway', labelEn: 'Transfers & SMS', path: '/administration', tab: 'ops' },
+    ],
+  },
+]
+
+const openGroups = ref<Record<string, boolean>>({})
+
+watch(
+  () => route.name,
+  (name) => {
+    if (name) {
+      openGroups.value[String(name)] = true
+    }
+  },
+  { immediate: true },
+)
+
+function toggleGroup(name: string) {
+  openGroups.value[name] = !openGroups.value[name]
+}
+
+function isChildActive(item: NavItem, child: NavChild): boolean {
+  if (route.name !== item.name) return false
+  const currentTab = typeof route.query.tab === 'string' ? route.query.tab : item.children?.[0]?.tab
+  return currentTab === child.tab
+}
+
+function toggleDarkMode() {
+  isDark.value = !isDark.value
+  document.documentElement.classList.toggle('dark', isDark.value)
+  localStorage.setItem('inislite_theme', isDark.value ? 'dark' : 'light')
+}
+
+function goToProfile(tab: 'password' | 'logs') {
+  profileMenuOpen.value = false
+  router.push({ name: 'profile', query: { tab } })
+}
+
+async function handleLogout() {
+  profileMenuOpen.value = false
+  await auth.logout()
+  router.push({ name: 'login' })
+}
+
+onMounted(() => {
+  const saved = localStorage.getItem('inislite_theme')
+  isDark.value = saved === 'dark'
+  document.documentElement.classList.toggle('dark', isDark.value)
+})
+</script>
+
+<template>
+  <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <!-- Skip link for keyboard accessibility -->
+    <a
+      href="#main-content"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+    >
+      Lewati ke konten utama
+    </a>
+
+    <div class="flex min-h-screen">
+      <!-- Desktop Sidebar -->
+      <aside
+        class="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:flex lg:h-screen"
+      >
+        <div class="flex h-14 items-center gap-3 border-b border-slate-200 px-6 dark:border-slate-800">
+          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+            <BookOpenCheck class="h-4 w-4" aria-hidden="true" />
+          </div>
+          <div>
+            <p class="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">INLISLite</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">Back Office</p>
+          </div>
+        </div>
+
+        <nav aria-label="Navigasi Utama" class="flex-1 space-y-0.5 overflow-y-auto p-3">
+          <div v-for="item in navItems" :key="item.name">
+            <!-- Direct Link (no children) -->
+            <RouterLink
+              v-if="!item.children"
+              :to="item.to"
+              class="flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
+              :class="
+                route.name === item.name
+                  ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                  : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+              "
+              :aria-current="route.name === item.name ? 'page' : undefined"
+            >
+              <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span>{{ item.label }}</span>
+            </RouterLink>
+
+            <!-- Accordion Group -->
+            <div v-else>
+              <button
+                type="button"
+                class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
+                :class="
+                  route.name === item.name
+                    ? 'bg-blue-50/70 text-[#2563EB] dark:bg-blue-500/10 dark:text-blue-300'
+                    : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                "
+                :aria-expanded="Boolean(openGroups[item.name])"
+                @click="toggleGroup(item.name)"
+              >
+                <span class="flex items-center gap-3">
+                  <component :is="item.icon" class="h-4 w-4 shrink-0" aria-hidden="true" />
+                  <span class="text-left">{{ item.label }}</span>
+                </span>
+                <ChevronRight
+                  class="h-3.5 w-3.5 shrink-0 transition-transform duration-150"
+                  :class="openGroups[item.name] ? 'rotate-90' : ''"
+                  aria-hidden="true"
+                />
+              </button>
+
+              <ul
+                v-if="openGroups[item.name]"
+                class="mt-0.5 space-y-0.5 border-l border-slate-200 pl-3 ml-5 dark:border-slate-800"
+              >
+                <li v-for="child in item.children" :key="child.tab">
+                  <RouterLink
+                    :to="{ path: child.path, query: { tab: child.tab } }"
+                    class="block rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
+                    :class="
+                      isChildActive(item, child)
+                        ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                    "
+                  >
+                    {{ child.label }}
+                  </RouterLink>
+                </li>
+              </ul>
+            </div>
+          </div>
+        </nav>
+
+        <div class="border-t border-slate-200 p-4 dark:border-slate-800">
+          <RouterLink
+            :to="{ name: 'profile' }"
+            class="block rounded-lg bg-slate-50 px-3 py-2 transition-colors hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800"
+          >
+            <p class="truncate text-xs font-semibold text-slate-900 dark:text-slate-100">{{ auth.user?.name ?? 'Petugas' }}</p>
+            <p class="truncate text-xs text-slate-500 dark:text-slate-400">{{ auth.user?.role ?? 'Admin' }}</p>
+          </RouterLink>
+        </div>
+      </aside>
+
+      <!-- Mobile Drawer -->
+      <div
+        v-if="mobileNavOpen"
+        class="fixed inset-0 z-40 flex lg:hidden"
+        role="dialog"
+        aria-modal="true"
+        aria-label="Menu Navigasi"
+      >
+        <div class="fixed inset-0 bg-slate-900/50" @click="mobileNavOpen = false" />
+        <aside class="relative z-10 flex w-72 flex-col overflow-y-auto bg-white p-4 dark:bg-slate-900">
+          <div class="mb-4 flex items-center justify-between">
+            <span class="text-sm font-semibold">INLISLite Back Office</span>
+            <button
+              type="button"
+              aria-label="Tutup menu"
+              class="rounded-lg p-1.5 hover:bg-slate-100 dark:hover:bg-slate-800"
+              @click="mobileNavOpen = false"
+            >
+              <X class="h-5 w-5" />
+            </button>
+          </div>
+          <nav aria-label="Navigasi Mobile" class="space-y-0.5">
+            <div v-for="item in navItems" :key="item.name">
+              <RouterLink
+                v-if="!item.children"
+                :to="item.to"
+                class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium"
+                :class="
+                  route.name === item.name
+                    ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                    : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
+                "
+                @click="mobileNavOpen = false"
+              >
+                <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
+                <span>{{ item.label }}</span>
+              </RouterLink>
+              <div v-else>
+                <button
+                  type="button"
+                  class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-sm font-medium text-slate-700 dark:text-slate-200"
+                  @click="toggleGroup(item.name)"
+                >
+                  <span class="flex items-center gap-3">
+                    <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
+                    <span>{{ item.label }}</span>
+                  </span>
+                  <ChevronRight class="h-4 w-4 transition-transform" :class="openGroups[item.name] ? 'rotate-90' : ''" />
+                </button>
+                <ul v-if="openGroups[item.name]" class="ml-7 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-800">
+                  <li v-for="child in item.children" :key="child.tab">
+                    <RouterLink
+                      :to="{ path: child.path, query: { tab: child.tab } }"
+                      class="block rounded-md px-2 py-1.5 text-xs"
+                      :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                      @click="mobileNavOpen = false"
+                    >
+                      {{ child.label }}
+                    </RouterLink>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </nav>
+        </aside>
+      </div>
+
+      <!-- Main Column -->
+      <div class="flex min-w-0 flex-1 flex-col">
+        <header
+          class="flex h-14 items-center justify-between border-b border-slate-200 bg-white px-4 dark:border-slate-800 dark:bg-slate-900 sm:px-6"
+        >
+          <div class="flex items-center gap-3">
+            <button
+              type="button"
+              aria-label="Buka menu navigasi"
+              class="rounded-lg p-2 text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800 lg:hidden"
+              @click="mobileNavOpen = true"
+            >
+              <Menu class="h-5 w-5" />
+            </button>
+          </div>
+
+          <div class="flex items-center gap-2.5">
+            <!-- Theme Toggle -->
+            <button
+              type="button"
+              :aria-label="isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+              :title="isDark ? 'Mode Terang' : 'Mode Gelap'"
+              class="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-slate-200 text-slate-600 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              @click="toggleDarkMode"
+            >
+              <Sun v-if="isDark" class="h-4 w-4" aria-hidden="true" />
+              <Moon v-else class="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <!-- User Profile Menu -->
+            <div class="relative">
+              <button
+                type="button"
+                class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-800"
+                @click="profileMenuOpen = !profileMenuOpen"
+              >
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
+                  {{ userInitials }}
+                </span>
+                <span class="hidden sm:block">
+                  <span class="block max-w-32 truncate text-xs font-semibold leading-tight text-slate-800 dark:text-slate-100">
+                    {{ auth.user?.name ?? 'Petugas' }}
+                  </span>
+                  <span class="block text-[10px] leading-tight text-slate-500 dark:text-slate-400">
+                    {{ auth.user?.role ?? 'Admin' }}
+                  </span>
+                </span>
+                <ChevronDown class="h-3.5 w-3.5 text-slate-400" aria-hidden="true" />
+              </button>
+
+              <div
+                v-if="profileMenuOpen"
+                class="fixed inset-0 z-30"
+                @click="profileMenuOpen = false"
+              />
+
+              <div
+                v-if="profileMenuOpen"
+                class="absolute right-0 z-40 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-1.5 shadow-lg dark:border-slate-700 dark:bg-slate-900"
+              >
+                <div class="border-b border-slate-100 px-3 py-2 dark:border-slate-800">
+                  <p class="truncate text-xs font-semibold text-slate-900 dark:text-white">{{ auth.user?.name ?? 'Petugas' }}</p>
+                  <p class="truncate text-[11px] text-slate-500">{{ auth.user?.email ?? '-' }}</p>
+                </div>
+                <button
+                  type="button"
+                  class="mt-1 flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  @click="goToProfile('password')"
+                >
+                  <KeyRound class="h-3.5 w-3.5 text-slate-500" />
+                  Profil &amp; Ganti Password
+                </button>
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800"
+                  @click="goToProfile('logs')"
+                >
+                  <Activity class="h-3.5 w-3.5 text-slate-500" />
+                  Log Aktivitas Saya
+                </button>
+                <div class="my-1 border-t border-slate-100 dark:border-slate-800" />
+                <button
+                  type="button"
+                  class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                  @click="handleLogout"
+                >
+                  <LogOut class="h-3.5 w-3.5" />
+                  Keluar
+                </button>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <main id="main-content" class="flex-1 p-4 sm:p-5 lg:px-6 lg:py-5">
+          <RouterView />
+        </main>
+      </div>
+    </div>
+  </div>
+</template>

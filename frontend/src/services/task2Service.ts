@@ -1,0 +1,235 @@
+import { apiRequest, getStoredToken, ApiClientError } from './apiClient'
+import type { ApiSuccess } from '@/types/api'
+
+const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v2'
+
+export interface MemberGuestItem {
+  id: number
+  member_no: string | null
+  visitor_name: string
+  visitor_type: string
+  purpose: string
+  location: string
+  visited_at: string | null
+}
+
+export interface MemberDonationItem {
+  id: number
+  member_no: string | null
+  donor_name: string
+  item_title: string
+  quantity: number
+  notes: string | null
+  donated_at: string | null
+}
+
+export interface CardexItem {
+  id: number
+  serial_title: string
+  issn: string | null
+  volume: string | null
+  issue_number: string | null
+  publish_date: string | null
+  received_at: string | null
+  is_bound: boolean
+  binding_code: string | null
+}
+
+export interface ArticleItem {
+  id: number
+  catalog_id: number | null
+  title: string
+  author: string | null
+  subject: string | null
+  pages: string | null
+  publish_year: string | null
+  abstract: string | null
+}
+
+export interface SurveyQuestionItem {
+  id: number
+  question_text: string
+  question_type: 'RATING' | 'CHOICE' | 'TEXT'
+  options: string[]
+  sort_order: number
+}
+
+async function downloadWithAuth(endpoint: string, filename: string) {
+  const token = getStoredToken()
+  const res = await fetch(`${API_BASE}${endpoint}`, {
+    headers: token ? { Authorization: `Bearer ${token}` } : {},
+  })
+  if (!res.ok) {
+    throw new ApiClientError('DOWNLOAD_FAILED', `Gagal mengunduh ${filename}.`, res.status)
+  }
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = filename
+  link.click()
+  URL.revokeObjectURL(url)
+}
+
+export const task2Service = {
+  listGuests() {
+    return apiRequest<ApiSuccess<MemberGuestItem[]>>('/members/guests')
+  },
+  createGuest(payload: { member_no?: string; visitor_name?: string; purpose?: string; location?: string }) {
+    return apiRequest<ApiSuccess<{ id: number }>>('/members/guests', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  listDonations() {
+    return apiRequest<ApiSuccess<MemberDonationItem[]>>('/members/donations')
+  },
+  createDonation(payload: { member_no?: string; donor_name: string; item_title: string; quantity?: number; notes?: string }) {
+    return apiRequest<ApiSuccess<{ id: number }>>('/members/donations', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  importMembersCsv(csvText: string) {
+    return apiRequest<ApiSuccess<{ imported: number; skipped: number }>>('/members/import-csv', {
+      method: 'POST',
+      body: JSON.stringify({ csv_text: csvText }),
+    })
+  },
+  listCardex() {
+    return apiRequest<ApiSuccess<CardexItem[]>>('/acquisitions/cardex')
+  },
+  createCardex(payload: { serial_title: string; issn?: string; volume?: string; issue_number?: string; publish_date?: string }) {
+    return apiRequest<ApiSuccess<{ id: number }>>('/acquisitions/cardex', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  bindCardex(id: number) {
+    return apiRequest<ApiSuccess<{ binding_code: string }>>(`/acquisitions/cardex/${id}/bind`, {
+      method: 'PATCH',
+    })
+  },
+  importCollectionsCsv(csvText: string) {
+    return apiRequest<ApiSuccess<{ imported: number }>>('/acquisitions/collections/import-csv', {
+      method: 'POST',
+      body: JSON.stringify({ csv_text: csvText }),
+    })
+  },
+  async downloadCollectionExcelTemplate() {
+    const token = getStoredToken()
+    const res = await fetch(`${API_BASE}/acquisitions/collections/import-template`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+    if (!res.ok) {
+      throw new ApiClientError('DOWNLOAD_FAILED', 'Gagal mengunduh template Excel.', res.status)
+    }
+    const blob = await res.blob()
+    const url = URL.createObjectURL(blob)
+    const link = document.createElement('a')
+    link.href = url
+    link.download = 'sample_data_koleksi_AACR.xlsx'
+    link.click()
+    URL.revokeObjectURL(url)
+  },
+  async importCollectionsExcel(file: File) {
+    const token = getStoredToken()
+    const fd = new FormData()
+    fd.append('file', file)
+    const headers = new Headers({ Accept: 'application/json' })
+    if (token) headers.set('Authorization', `Bearer ${token}`)
+    const res = await fetch(`${API_BASE}/acquisitions/collections/import-excel`, {
+      method: 'POST',
+      headers,
+      body: fd,
+    })
+    const body = await res.json().catch(() => null)
+    if (!res.ok) {
+      throw new ApiClientError(
+        body?.error?.code ?? 'EXCEL_IMPORT_FAILED',
+        body?.error?.message ?? body?.message ?? 'Import Excel gagal.',
+        res.status,
+      )
+    }
+    return body as ApiSuccess<{ imported: number; skipped: number; errors: string[] }>
+  },
+  copyCatalog(id: number) {
+    return apiRequest<ApiSuccess<{ id: number; bibid: string }>>(`/catalogs/${id}/copy`, {
+      method: 'POST',
+    })
+  },
+  listArticles() {
+    return apiRequest<ApiSuccess<ArticleItem[]>>('/catalogs/articles')
+  },
+  createArticle(payload: { title: string; author?: string; subject?: string; pages?: string; publish_year?: string; abstract?: string }) {
+    return apiRequest<ApiSuccess<{ id: number }>>('/catalogs/articles', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  exportMarc() {
+    return apiRequest<ApiSuccess<{ exported_at: string; total_records: number; records: unknown[] }>>('/catalogs/export-marc')
+  },
+  importMarc(marcText: string) {
+    return apiRequest<ApiSuccess<{ imported: number }>>('/catalogs/import-marc', {
+      method: 'POST',
+      body: JSON.stringify({ marc_text: marcText }),
+    })
+  },
+  downloadMemberExcelTemplate() {
+    return downloadWithAuth('/members/import-template', 'sample_data_anggota_inlislite.xlsx')
+  },
+  async importMembersExcel(file: File) {
+    const token = getStoredToken()
+    const fd = new FormData()
+    fd.append('file', file)
+
+    const res = await fetch(`${API_BASE}/members/import-excel`, {
+      method: 'POST',
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+      body: fd,
+    })
+
+    const payload = await res.json().catch(() => null)
+    if (!res.ok) {
+      throw new ApiClientError(
+        payload?.error?.code ?? 'IMPORT_EXCEL_ERROR',
+        payload?.error?.message ?? 'Gagal mengimpor file Excel anggota.',
+        res.status,
+      )
+    }
+
+    return payload as ApiSuccess<{ imported: number; skipped: number }>
+  },
+  exportGuests(format: 'xlsx' | 'csv' = 'xlsx') {
+    const ext = format === 'csv' ? 'csv' : 'xlsx'
+    return downloadWithAuth(`/members/guests/export?format=${ext}`, `buku-tamu-inlislite.${ext}`)
+  },
+  exportMembers() {
+    return downloadWithAuth('/members/export', 'daftar-anggota-inlislite.xlsx')
+  },
+  exportCollections() {
+    return downloadWithAuth('/acquisitions/collections/export', 'daftar-koleksi-inlislite.xlsx')
+  },
+  createLocker(code: string, name: string) {
+    return apiRequest<ApiSuccess<{ id: number; code: string }>>('/lockers', {
+      method: 'POST',
+      body: JSON.stringify({ code, name }),
+    })
+  },
+  updateLockerStatus(id: number, status: 'AVAILABLE' | 'MAINTENANCE') {
+    return apiRequest<ApiSuccess<{ id: number; status: string }>>(`/lockers/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ status }),
+    })
+  },
+  listSurveyQuestions(surveyId: number) {
+    return apiRequest<ApiSuccess<SurveyQuestionItem[]>>(`/surveys/${surveyId}/questions`)
+  },
+  createSurveyQuestion(surveyId: number, payload: { question_text: string; question_type: 'RATING' | 'CHOICE' | 'TEXT'; options?: string[] }) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/surveys/${surveyId}/questions`, {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+}
