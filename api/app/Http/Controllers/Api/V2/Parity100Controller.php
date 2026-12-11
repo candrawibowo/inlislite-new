@@ -154,7 +154,7 @@ class Parity100Controller extends Controller
             return ApiResponse::error('COLLECTION_NOT_FOUND', 'Barcode koleksi tidak ditemukan.', 404);
         }
 
-        $code = 'TRF-'.date('Y').'-'.str_pad((string) (CollectionTransfer::count() + 1), 4, '0', STR_PAD_LEFT);
+        $code = 'TRF-'.date('Y').'-'.str_pad((string) ((int) CollectionTransfer::max('ID') + 1), 4, '0', STR_PAD_LEFT);
         $transfer = CollectionTransfer::create([
             'TransferCode' => $code,
             'Collection_id' => $collection->ID,

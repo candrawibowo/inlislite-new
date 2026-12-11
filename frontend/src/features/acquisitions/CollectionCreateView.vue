@@ -6,8 +6,19 @@ import { ArrowLeft, BookOpen, CheckCircle2, ChevronDown, Eye, Plus, Save, Sparkl
 import StatusBadge from '@/components/StatusBadge.vue'
 import { acquisitionService } from '@/services/acquisitionService'
 
+import { useToast } from '@/composables/useToast'
+
+const props = withDefaults(
+  defineProps<{
+    embedded?: boolean
+    isRda?: boolean
+  }>(),
+  { embedded: false, isRda: false },
+)
+
 const router = useRouter()
 const queryClient = useQueryClient()
+const toast = useToast()
 
 const feedback = ref<{ type: 'success' | 'error'; message: string } | null>(null)
 const syncNoInduk = ref(true)
@@ -18,7 +29,7 @@ const openSections = reactive({
 })
 
 const form = reactive({
-  worksheet_name: 'Monograf',
+  worksheet_name: 'Monograf(Buku, Jurnal, Laporan, dll)',
   title: '',
   author: '',
   publisher: '',
@@ -90,6 +101,7 @@ const createMutation = useMutation({
   onSuccess: (res) => {
     queryClient.invalidateQueries({ queryKey: ['acquisition-collections'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
+    toast.success('Data telah disimpan', `Koleksi "${res.data.title}" berhasil disimpan.`)
     router.push({ name: 'collection-detail', params: { id: res.data.id } })
   },
   onError: (err: Error) => {
@@ -110,6 +122,7 @@ const statusLabelPreview = computed(() => {
     <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white px-4 py-3 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div class="flex items-center gap-3">
         <button
+          v-if="!props.embedded"
           type="button"
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
           @click="router.push({ name: 'acquisitions', query: { tab: 'inventory' } })"
@@ -118,7 +131,12 @@ const statusLabelPreview = computed(() => {
           Kembali ke Daftar Koleksi
         </button>
         <div>
-          <h1 class="text-base font-bold text-slate-900 dark:text-white">Entri Koleksi Baru</h1>
+          <div class="flex items-center gap-2">
+            <h1 class="text-base font-bold text-slate-900 dark:text-white">
+              {{ props.isRda ? 'Entri Koleksi (RDA)' : 'Entri Koleksi' }}
+            </h1>
+            <StatusBadge :variant="props.isRda ? 'primary' : 'neutral'" :label="props.isRda ? 'Mode RDA' : 'Mode AACR2'" />
+          </div>
           <p class="text-xs text-slate-500">Pilih Jenis Bahan, isi Data Bibliografis, dan lengkapi Data Pengadaan.</p>
         </div>
       </div>
@@ -152,12 +170,13 @@ const statusLabelPreview = computed(() => {
               v-model="form.worksheet_name"
               class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
             >
-              <option value="Monograf">Monograf</option>
-              <option value="Terbitan Berkala">Terbitan Berkala</option>
-              <option value="Bahan Grafis">Bahan Grafis</option>
+              <option value="Monograf(Buku, Jurnal, Laporan, dll)">Monograf(Buku, Jurnal, Laporan, dll)</option>
+              <option value="Terbitan Berkala(Surat Kabar, Majalah, dll)">Terbitan Berkala(Surat Kabar, Majalah, dll)</option>
+              <option value="Skripsi(Karya Akademik Mahasiswa S1)">Skripsi(Karya Akademik Mahasiswa S1)</option>
+              <option value="Tesis(Karya Akademik Mahasiswa S2)">Tesis(Karya Akademik Mahasiswa S2)</option>
+              <option value="Bahan Grafis(Foto, Lukisan, dll)">Bahan Grafis(Foto, Lukisan, dll)</option>
               <option value="Rekaman Video">Rekaman Video</option>
-              <option value="Sumber Elektronik">Sumber Elektronik</option>
-              <option value="Bahan Kartografis">Bahan Kartografis</option>
+              <option value="Musik">Musik</option>
             </select>
           </div>
         </section>

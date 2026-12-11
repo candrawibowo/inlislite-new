@@ -42,12 +42,13 @@ export const acquisitionService = {
       },
     )
   },
-  listCollections(params: { page?: number; search?: string; sort?: string; dir?: 'asc' | 'desc' } = {}) {
+  listCollections(params: { page?: number; search?: string; sort?: string; dir?: 'asc' | 'desc'; quarantined?: boolean } = {}) {
     const query = new URLSearchParams()
     if (params.page) query.set('page', String(params.page))
     if (params.search) query.set('search', params.search)
     if (params.sort) query.set('sort', params.sort)
     if (params.dir) query.set('dir', params.dir)
+    if (params.quarantined) query.set('quarantined', '1')
     const qs = query.toString()
     return apiRequest<ApiPaginated<CollectionInventoryItem>>(
       `/acquisitions/collections${qs ? `?${qs}` : ''}`,
@@ -102,6 +103,11 @@ export const acquisitionService = {
   },
   quarantineCollection(id: number) {
     return apiRequest<ApiSuccess<CollectionDetail>>(`/acquisitions/collections/${id}/quarantine`, {
+      method: 'POST',
+    })
+  },
+  restoreCollection(id: number) {
+    return apiRequest<ApiSuccess<CollectionDetail>>(`/acquisitions/collections/${id}/restore`, {
       method: 'POST',
     })
   },

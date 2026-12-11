@@ -2,23 +2,81 @@
 import { ref, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
-import { Plus, Check, X, PackageCheck, Search, Loader2, Printer } from 'lucide-vue-next'
+import { Plus, Check, X, PackageCheck, Search, Loader2, Printer, ShoppingBasket } from 'lucide-vue-next'
 import { acquisitionService } from '@/services/acquisitionService'
 import { adminMediaService } from '@/services/adminMediaService'
 import { task2Service } from '@/services/task2Service'
 import { ApiClientError } from '@/services/apiClient'
+import { useToast } from '@/composables/useToast'
 import StatusBadge from '@/components/StatusBadge.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import PrintPreviewDialog from '@/components/PrintPreviewDialog.vue'
 import CardexImportPanel from './CardexImportPanel.vue'
+import CollectionCreateView from './CollectionCreateView.vue'
+import AcquisitionSourcesPanel from './AcquisitionSourcesPanel.vue'
+import AcquisitionBasketPanel from './AcquisitionBasketPanel.vue'
+import AcquisitionQuarantinePanel from './AcquisitionQuarantinePanel.vue'
+import AcquisitionShipmentsPanel from './AcquisitionShipmentsPanel.vue'
+import type { CollectionInventoryItem } from '@/types/api'
+
+type AcquisitionTab =
+  | 'sources'
+  | 'entry'
+  | 'entry-rda'
+  | 'inventory'
+  | 'binding'
+  | 'cardex'
+  | 'proposals'
+  | 'import'
+  | 'basket'
+  | 'quarantine'
+  | 'shipments'
 
 const route = useRoute()
 const queryClient = useQueryClient()
-const activeTab = computed<'proposals' | 'inventory' | 'cardex'>(() => {
-  const t = route.query.tab
-  if (t === 'inventory' || t === 'cardex') return t
-  return 'proposals'
+const toast = useToast()
+
+const activeTab = computed<AcquisitionTab>(() => {
+  const t = String(route.query.tab ?? 'inventory')
+  const valid: AcquisitionTab[] = [
+    'sources',
+    'entry',
+    'entry-rda',
+    'inventory',
+    'binding',
+    'cardex',
+    'proposals',
+    'import',
+    'basket',
+    'quarantine',
+    'shipments',
+  ]
+  return valid.includes(t as AcquisitionTab) ? (t as AcquisitionTab) : 'inventory'
 })
+
+const basketItems = ref<CollectionInventoryItem[]>(
+  JSON.parse(localStorage.getItem('inislite_collection_basket') ?? '[]') as CollectionInventoryItem[],
+)
+
+function saveBasket() {
+  localStorage.setItem('inislite_collection_basket', JSON.stringify(basketItems.value))
+}
+
+function toggleBasketItem(item: CollectionInventoryItem) {
+  const idx = basketItems.value.findIndex((b) => b.id === item.id)
+  if (idx >= 0) {
+    basketItems.value.splice(idx, 1)
+    toast.info('Dikeluarkan dari Keranjang', `${item.barcode} dihapus dari Keranjang Koleksi.`)
+  } else {
+    basketItems.value.push(item)
+    toast.success('Ditambahkan ke Keranjang', `${item.barcode} masuk ke Keranjang Koleksi.`)
+  }
+  saveBasket()
+}
+
+function isInBasket(id: number): boolean {
+  return basketItems.value.some((b) => b.id === id)
+}
 
 // --- PROPOSALS ---
 const proposalSearch = ref('')
@@ -198,7 +256,7 @@ function proposalBadge(status: string) {
           Buat Usulan
         </button>
         <button
-          v-else
+          v-else-if="activeTab === 'inventory'"
           type="button"
           class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-white px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           @click="openPrintLabels"
@@ -231,8 +289,24 @@ function proposalBadge(status: string) {
       {{ feedback.message }}
     </div>
 
-    <!-- TAB 1: PROPOSALS -->
-    <template v-if="activeTab === 'proposals'">
+    <!-- SUB-MENU KHUSUS -->
+    <AcquisitionSourcesPanel v-if="activeTab === 'sources'" />
+
+    <CollectionCreateView v-else-if="activeTab === 'entry' || activeTab === 'entry-rda'" :embedded="true" :is-rda="activeTab === 'entry-rda'" />
+
+    <AcquisitionBasketPanel
+      v-else-if="activeTab === 'basket'"
+      :items="basketItems"
+      @remove="(id) => { basketItems = basketItems.filter((b) => b.id !== id); saveBasket() }"
+      @clear="() => { basketItems = []; saveBasket() }"
+    />
+
+    <AcquisitionQuarantinePanel v-else-if="activeTab === 'quarantine'" />
+
+    <AcquisitionShipmentsPanel v-else-if="activeTab === 'shipments'" />
+
+    <!-- TAB: PROPOSALS -->
+    <template v-else-if="activeTab === 'proposals'">
       <div class="flex flex-col gap-3 sm:flex-row">
         <div class="relative flex-1">
           <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
@@ -419,6 +493,7 @@ function proposalBadge(status: string) {
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
                   <button type="button" class="hover:text-[#2563EB]" @click="toggleCollectionSort('ISOPAC')">OPAC</button>
                 </th>
+                <th scope="col" class="whitespace-nowrap px-3 py-3 text-right font-semibold">Keranjang</th>
               </tr>
             </thead>
             <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -455,6 +530,21 @@ function proposalBadge(status: string) {
                 <td class="whitespace-nowrap px-3 py-2.5">
                   <StatusBadge :variant="c.is_opac ? 'success' : 'neutral'" :label="c.is_opac ? 'Tampil' : 'Tidak'" />
                 </td>
+                <td class="whitespace-nowrap px-3 py-2.5 text-right">
+                  <button
+                    type="button"
+                    class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition"
+                    :class="
+                      isInBasket(c.id)
+                        ? 'border-blue-300 bg-blue-50 text-[#2563EB] dark:border-blue-800 dark:bg-blue-950/40'
+                        : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
+                    "
+                    @click="toggleBasketItem(c)"
+                  >
+                    <ShoppingBasket class="h-3 w-3" />
+                    {{ isInBasket(c.id) ? 'Di Keranjang' : 'Keranjang' }}
+                  </button>
+                </td>
               </tr>
             </tbody>
           </table>
@@ -470,8 +560,8 @@ function proposalBadge(status: string) {
       </section>
     </template>
 
-    <!-- TAB 3: CARDEX & IMPORT -->
-    <CardexImportPanel v-else />
+    <!-- TAB: CARDEX / BINDING / IMPORT -->
+    <CardexImportPanel v-else :mode="activeTab === 'binding' ? 'binding' : activeTab === 'import' ? 'import' : 'cardex'" />
 
     <!-- Dialog Buat Usulan -->
     <dialog

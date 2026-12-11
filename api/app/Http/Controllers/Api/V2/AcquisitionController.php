@@ -160,7 +160,10 @@ class AcquisitionController extends Controller
         ];
         $orderColumn = $sortMap[$sort] ?? 'ID';
 
-        $query = Collection::with('catalog');
+        $query = Collection::with('catalog:ID,BIBID,Publisher,PublishYear,WorkflowStatus');
+        if ($request->boolean('quarantined')) {
+            $query->whereNotNull('QuarantinedAt');
+        }
         if ($search !== '') {
             $query->where(function ($q) use ($search) {
                 $q->where('NomorBarcode', 'like', "%{$search}%")
@@ -190,6 +193,7 @@ class AcquisitionController extends Controller
             'location_name' => $c->LocationName,
             'is_opac' => (bool) $c->IsOPAC,
             'catalog_id' => $c->Catalog_id,
+            'quarantined_at' => $c->QuarantinedAt?->toIso8601String(),
             'workflow_status' => $c->catalog?->WorkflowStatus ?? Catalog::STATUS_READY,
             'status_id' => $c->Status_id,
             'status_label' => $c->status_label,
@@ -487,6 +491,33 @@ class AcquisitionController extends Controller
         return ApiResponse::success(
             $this->formatCollectionDetail($collection),
             'Eksemplar koleksi berhasil dipindahkan ke karantina.'
+        );
+    }
+
+    public function restoreCollection(Request $request, int $id): JsonResponse
+    {
+        $collection = Collection::with('catalog')->find($id);
+        if (! $collection) {
+            return ApiResponse::error('NOT_FOUND', 'Eksemplar koleksi tidak ditemukan.', 404);
+        }
+
+        DB::transaction(function () use ($request, $collection) {
+            $collection->update([
+                'QuarantinedAt' => null,
+                'IsOPAC' => true,
+                'Status_id' => Collection::STATUS_AVAILABLE,
+            ]);
+
+            $this->recordCollectionAudit($request, 'collection.restore', $collection->ID, [
+                'barcode' => $collection->NomorBarcode,
+            ]);
+        });
+
+        $collection->refresh()->load('catalog.collections');
+
+        return ApiResponse::success(
+            $this->formatCollectionDetail($collection),
+            'Eksemplar koleksi berhasil dipulihkan dari karantina.'
         );
     }
 

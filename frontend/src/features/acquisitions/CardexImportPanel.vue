@@ -8,6 +8,13 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import { useClientPagination } from '@/utils/paginate'
 
+const props = withDefaults(
+  defineProps<{
+    mode?: 'cardex' | 'binding' | 'import' | 'all'
+  }>(),
+  { mode: 'all' },
+)
+
 const queryClient = useQueryClient()
 const feedback = ref<{ type: 'success' | 'error'; message: string } | null>(null)
 const excelErrors = ref<string[]>([])
@@ -101,7 +108,10 @@ async function downloadTemplate() {
     </div>
 
     <!-- Import Excel Resmi Format INLISLite v3 AACR -->
-    <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section
+      v-if="props.mode === 'import' || props.mode === 'all'"
+      class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+    >
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="flex items-center gap-2 text-base font-semibold">
@@ -147,9 +157,18 @@ async function downloadTemplate() {
       </ul>
     </section>
 
-    <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
-      <h2 class="text-base font-semibold">Kardeks Terbitan Berkala &amp; Koleksi Jilid</h2>
-      <form class="grid gap-2 sm:grid-cols-12" @submit.prevent="createCardexMutation.mutate()">
+    <section
+      v-if="props.mode === 'cardex' || props.mode === 'binding' || props.mode === 'all'"
+      class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+    >
+      <h2 class="text-base font-semibold">
+        {{ props.mode === 'binding' ? 'Jilid Koleksi (Terbitan Berkala)' : 'Kardeks Terbitan Berkala' }}
+      </h2>
+      <form
+        v-if="props.mode !== 'binding'"
+        class="grid gap-2 sm:grid-cols-12"
+        @submit.prevent="createCardexMutation.mutate()"
+      >
         <input v-model="cardexForm.serial_title" required placeholder="Judul Terbitan Berkala" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-4" />
         <input v-model="cardexForm.issn" placeholder="ISSN" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-2" />
         <input v-model="cardexForm.volume" placeholder="Volume" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-2" />
@@ -200,7 +219,10 @@ async function downloadTemplate() {
       />
     </section>
 
-    <section class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
+    <section
+      v-if="props.mode === 'import' || props.mode === 'all'"
+      class="space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
+    >
       <h2 class="text-base font-semibold">Import Massal Koleksi (CSV)</h2>
       <p class="text-xs text-slate-500">Format: <code>title,author,call_number</code> — otomatis membuat draft katalog + barcode.</p>
       <textarea v-model="csvText" rows="4" class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs dark:border-slate-700 dark:bg-slate-950" />

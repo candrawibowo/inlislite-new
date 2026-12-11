@@ -74,6 +74,7 @@ Route::prefix('v2')->group(function () {
             Route::get('/collections/{id}', [AcquisitionController::class, 'showCollection']);
             Route::put('/collections/{id}', [AcquisitionController::class, 'updateCollection']);
             Route::post('/collections/{id}/quarantine', [AcquisitionController::class, 'quarantineCollection']);
+            Route::post('/collections/{id}/restore', [AcquisitionController::class, 'restoreCollection']);
             Route::post('/collections/{id}/change-title', [AcquisitionController::class, 'changeCollectionTitle']);
             Route::get('/cardex', [Task2ExtendedController::class, 'listCardex']);
             Route::post('/cardex', [Task2ExtendedController::class, 'storeCardex']);
