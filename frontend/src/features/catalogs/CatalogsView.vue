@@ -28,6 +28,8 @@ import StatusBadge from '@/components/StatusBadge.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import PrintPreviewDialog from '@/components/PrintPreviewDialog.vue'
 import CatalogArticlesPanel from './CatalogArticlesPanel.vue'
+import CatalogCopyPanel from './CatalogCopyPanel.vue'
+import CatalogExportTagPanel from './CatalogExportTagPanel.vue'
 import type { AuthoritySuggestion, CatalogDetail, MarcTag } from '@/types/api'
 
 const queryClient = useQueryClient()
@@ -454,6 +456,10 @@ const displayedCatalogs = computed(() => {
     </div>
 
     <CatalogArticlesPanel v-if="mainTab === 'articles'" />
+
+    <CatalogCopyPanel v-else-if="mainTab === 'copy'" />
+
+    <CatalogExportTagPanel v-else-if="mainTab === 'export-tag'" />
 
     <!-- ENTRI KATALOG (AACR / RDA) -->
     <section

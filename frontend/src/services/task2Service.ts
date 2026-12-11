@@ -170,6 +170,10 @@ export const task2Service = {
   exportMarc() {
     return apiRequest<ApiSuccess<{ exported_at: string; total_records: number; records: unknown[] }>>('/catalogs/export-marc')
   },
+  exportCatalogTagsExcel(ids?: number[]) {
+    const qs = ids && ids.length > 0 ? `?ids=${ids.join(',')}` : ''
+    return downloadWithAuth(`/catalogs/export-tags-excel${qs}`, 'ExportDataTagKatalog.xlsx')
+  },
   importMarc(marcText: string) {
     return apiRequest<ApiSuccess<{ imported: number }>>('/catalogs/import-marc', {
       method: 'POST',

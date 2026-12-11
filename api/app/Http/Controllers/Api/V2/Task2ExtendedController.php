@@ -771,6 +771,35 @@ class Task2ExtendedController extends Controller
         return $this->downloadSpreadsheet($headers, $data, 'daftar-anggota-inlislite.xlsx', 'Anggota');
     }
 
+    public function exportCatalogTagsExcel(Request $request): BinaryFileResponse
+    {
+        $idsParam = trim((string) $request->query('ids', ''));
+        $query = Catalog::orderByDesc('ID');
+        if ($idsParam !== '') {
+            $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
+            if (count($ids) > 0) {
+                $query->whereIn('ID', $ids);
+            }
+        }
+
+        $headers = ['ID', 'BIBID', 'Control Number', '020 (ISBN)', '082 (DDC)', '100 (Pengarang)', '245 (Judul)', '260 (Penerbit)', 'Tahun Terbit', '650 (Subjek)', 'No. Panggil'];
+        $data = $query->get()->map(fn (Catalog $c) => [
+            $c->ID,
+            $c->BIBID,
+            $c->ControlNumber,
+            $c->ISBN ?? '-',
+            $c->DeweyNo ?? '-',
+            $c->Author ?? '-',
+            $c->Title,
+            $c->Publisher ?? '-',
+            $c->PublishYear ?? '-',
+            $c->Subject ?? '-',
+            $c->CallNumber ?? '-',
+        ])->all();
+
+        return $this->downloadSpreadsheet($headers, $data, 'ExportDataTagKatalog.xlsx', 'Data Tag Katalog');
+    }
+
     public function exportCollections(): BinaryFileResponse
     {
         $headers = [

@@ -84,6 +84,7 @@ Route::prefix('v2')->group(function () {
             Route::get('/articles', [Task2ExtendedController::class, 'listArticles']);
             Route::post('/articles', [Task2ExtendedController::class, 'storeArticle']);
             Route::get('/export-marc', [Task2ExtendedController::class, 'exportMarc']);
+            Route::get('/export-tags-excel', [Task2ExtendedController::class, 'exportCatalogTagsExcel']);
             Route::post('/import-marc', [Task2ExtendedController::class, 'importMarc']);
             Route::get('/', [CatalogController::class, 'index']);
             Route::post('/', [CatalogController::class, 'store']);
