@@ -16,7 +16,7 @@ use App\Http\Controllers\Api\V2\Task2ExtendedController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('v2')->group(function () {
-    Route::post('/auth/login', [AuthController::class, 'login']);
+    Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);

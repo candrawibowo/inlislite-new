@@ -30,7 +30,10 @@ class AuthController extends Controller
             return ApiResponse::error('USER_INACTIVE', 'Akun petugas ini sedang dinonaktifkan.', 403);
         }
 
-        $token = $user->createToken('backoffice-spa')->plainTextToken;
+        // Batasi masa berlaku token & hapus token lama agar tabel personal_access_tokens
+        // tidak membengkak (lookup token dilakukan di setiap request API).
+        $user->tokens()->where('name', 'backoffice-spa')->delete();
+        $token = $user->createToken('backoffice-spa', ['*'], now()->addHours(12))->plainTextToken;
 
         $request->setUserResolver(fn () => $user);
         AuditLogger::record($request, 'LOGIN', 'auth', $user->id, ['email' => $user->email]);
