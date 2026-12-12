@@ -274,24 +274,30 @@ onMounted(() => {
                 />
               </button>
 
-              <ul
-                v-if="openGroups[item.name]"
-                class="mt-0.5 space-y-0.5 border-l border-slate-200 pl-3 ml-5 dark:border-slate-800"
+              <div
+                class="accordion-panel"
+                :class="openGroups[item.name] ? 'is-open' : ''"
+                :aria-hidden="!openGroups[item.name]"
               >
-                <li v-for="child in item.children" :key="child.tab">
-                  <RouterLink
-                    :to="{ path: child.path, query: { tab: child.tab } }"
-                    class="block rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
-                    :class="
-                      isChildActive(item, child)
-                        ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
-                        : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
-                    "
-                  >
-                    {{ child.label }}
-                  </RouterLink>
-                </li>
-              </ul>
+                <div class="accordion-inner">
+                  <ul class="mt-0.5 space-y-0.5 border-l border-slate-200 pl-3 ml-5 dark:border-slate-800">
+                    <li v-for="child in item.children" :key="child.tab">
+                      <RouterLink
+                        :to="{ path: child.path, query: { tab: child.tab } }"
+                        :tabindex="openGroups[item.name] ? 0 : -1"
+                        class="block rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
+                        :class="
+                          isChildActive(item, child)
+                            ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                            : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                        "
+                      >
+                        {{ child.label }}
+                      </RouterLink>
+                    </li>
+                  </ul>
+                </div>
+              </div>
             </div>
           </div>
         </nav>
@@ -356,18 +362,27 @@ onMounted(() => {
                   </span>
                   <ChevronRight class="h-4 w-4 transition-transform" :class="openGroups[item.name] ? 'rotate-90' : ''" />
                 </button>
-                <ul v-if="openGroups[item.name]" class="ml-7 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-800">
-                  <li v-for="child in item.children" :key="child.tab">
-                    <RouterLink
-                      :to="{ path: child.path, query: { tab: child.tab } }"
-                      class="block rounded-md px-2 py-1.5 text-xs"
-                      :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
-                      @click="mobileNavOpen = false"
-                    >
-                      {{ child.label }}
-                    </RouterLink>
-                  </li>
-                </ul>
+                <div
+                  class="accordion-panel"
+                  :class="openGroups[item.name] ? 'is-open' : ''"
+                  :aria-hidden="!openGroups[item.name]"
+                >
+                  <div class="accordion-inner">
+                    <ul class="ml-7 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-800">
+                      <li v-for="child in item.children" :key="child.tab">
+                        <RouterLink
+                          :to="{ path: child.path, query: { tab: child.tab } }"
+                          :tabindex="openGroups[item.name] ? 0 : -1"
+                          class="block rounded-md px-2 py-1.5 text-xs"
+                          :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                          @click="mobileNavOpen = false"
+                        >
+                          {{ child.label }}
+                        </RouterLink>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
               </div>
             </div>
           </nav>
@@ -481,6 +496,23 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.accordion-panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  transition: grid-template-rows 0.18s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.16s ease;
+}
+
+.accordion-panel.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.accordion-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+
 .page-fade-enter-active,
 .page-fade-leave-active {
   transition: opacity 0.14s ease, transform 0.14s ease;
@@ -493,6 +525,7 @@ onMounted(() => {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .accordion-panel,
   .page-fade-enter-active,
   .page-fade-leave-active {
     transition: none;
