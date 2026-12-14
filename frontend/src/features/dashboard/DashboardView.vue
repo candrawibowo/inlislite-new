@@ -85,7 +85,7 @@ const catalogStatusTotal = computed(() =>
       </div>
 
       <RouterLink
-        to="/circulation"
+        to="/backoffice/circulation"
         class="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#1D4ED8]"
       >
         <ArrowLeftRight class="h-4 w-4" aria-hidden="true" />
@@ -136,7 +136,7 @@ const catalogStatusTotal = computed(() =>
       >
         <!-- Card 1: Jumlah Judul (#2563EB) -->
         <RouterLink
-          to="/catalogs"
+          to="/backoffice/catalogs"
           class="block rounded-xl border border-[#2563EB] bg-[#2563EB] p-5 text-white shadow-xs transition hover:border-[#1D4ED8] hover:bg-[#1D4ED8]"
         >
           <p class="text-[13px] font-medium text-blue-100">Jumlah Judul</p>
@@ -150,7 +150,7 @@ const catalogStatusTotal = computed(() =>
 
         <!-- Card 2: Jumlah Eksemplar -->
         <RouterLink
-          to="/acquisitions"
+          to="/backoffice/acquisitions"
           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
         >
           <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Jumlah Eksemplar</p>
@@ -164,7 +164,7 @@ const catalogStatusTotal = computed(() =>
 
         <!-- Card 3: Anggota Aktif -->
         <RouterLink
-          to="/members"
+          to="/backoffice/members"
           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
         >
           <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Anggota Aktif</p>
@@ -178,7 +178,7 @@ const catalogStatusTotal = computed(() =>
 
         <!-- Card 4: Sedang Dipinjam -->
         <RouterLink
-          to="/circulation"
+          to="/backoffice/circulation"
           class="block rounded-xl border border-slate-200 bg-white p-5 shadow-xs transition hover:border-slate-300 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-slate-700"
         >
           <p class="text-[13px] font-medium text-slate-500 dark:text-slate-400">Sedang Dipinjam</p>

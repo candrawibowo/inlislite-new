@@ -59,104 +59,104 @@ interface NavItem {
 }
 
 const navItems: NavItem[] = [
-  { name: 'dashboard', label: 'Beranda', labelEn: 'Home', to: '/', icon: LayoutDashboard },
+  { name: 'dashboard', label: 'Beranda', labelEn: 'Home', to: '/backoffice', icon: LayoutDashboard },
   {
     name: 'acquisitions',
     label: 'Akuisisi',
     labelEn: 'Acquisitions',
-    to: '/acquisitions',
+    to: '/backoffice/acquisitions',
     icon: PackagePlus,
     children: [
-      { label: 'Daftar Nama Sumber Perolehan', labelEn: 'Acquisition Sources', path: '/acquisitions', tab: 'sources' },
-      { label: 'Entri Koleksi', labelEn: 'Collection Entry', path: '/acquisitions', tab: 'entry' },
-      { label: 'Entri Koleksi (RDA)', labelEn: 'Collection Entry (RDA)', path: '/acquisitions', tab: 'entry-rda' },
-      { label: 'Daftar Koleksi', labelEn: 'Collection List', path: '/acquisitions', tab: 'inventory' },
-      { label: 'Jilid Koleksi', labelEn: 'Collection Binding', path: '/acquisitions', tab: 'binding' },
-      { label: 'Kardeks Terbitan Berkala', labelEn: 'Serial Cardex', path: '/acquisitions', tab: 'cardex' },
-      { label: 'Daftar Usulan Koleksi', labelEn: 'Proposal List', path: '/acquisitions', tab: 'proposals' },
-      { label: 'Import Data dari Excel', labelEn: 'Import from Excel', path: '/acquisitions', tab: 'import' },
-      { label: 'Keranjang Koleksi', labelEn: 'Collection Basket', path: '/acquisitions', tab: 'basket' },
-      { label: 'Karantina Koleksi', labelEn: 'Collection Quarantine', path: '/acquisitions', tab: 'quarantine' },
-      { label: 'Pengiriman Koleksi', labelEn: 'Collection Shipments', path: '/acquisitions', tab: 'shipments' },
+      { label: 'Daftar Nama Sumber Perolehan', labelEn: 'Acquisition Sources', path: '/backoffice/acquisitions', tab: 'sources' },
+      { label: 'Entri Koleksi', labelEn: 'Collection Entry', path: '/backoffice/acquisitions', tab: 'entry' },
+      { label: 'Entri Koleksi (RDA)', labelEn: 'Collection Entry (RDA)', path: '/backoffice/acquisitions', tab: 'entry-rda' },
+      { label: 'Daftar Koleksi', labelEn: 'Collection List', path: '/backoffice/acquisitions', tab: 'inventory' },
+      { label: 'Jilid Koleksi', labelEn: 'Collection Binding', path: '/backoffice/acquisitions', tab: 'binding' },
+      { label: 'Kardeks Terbitan Berkala', labelEn: 'Serial Cardex', path: '/backoffice/acquisitions', tab: 'cardex' },
+      { label: 'Daftar Usulan Koleksi', labelEn: 'Proposal List', path: '/backoffice/acquisitions', tab: 'proposals' },
+      { label: 'Import Data dari Excel', labelEn: 'Import from Excel', path: '/backoffice/acquisitions', tab: 'import' },
+      { label: 'Keranjang Koleksi', labelEn: 'Collection Basket', path: '/backoffice/acquisitions', tab: 'basket' },
+      { label: 'Karantina Koleksi', labelEn: 'Collection Quarantine', path: '/backoffice/acquisitions', tab: 'quarantine' },
+      { label: 'Pengiriman Koleksi', labelEn: 'Collection Shipments', path: '/backoffice/acquisitions', tab: 'shipments' },
     ],
   },
   {
     name: 'catalogs',
     label: 'Katalog',
     labelEn: 'Catalog',
-    to: '/catalogs',
+    to: '/backoffice/catalogs',
     icon: Library,
     children: [
-      { label: 'Entri Katalog', labelEn: 'Catalog Entry', path: '/catalogs', tab: 'entry' },
-      { label: 'Entri Katalog (RDA)', labelEn: 'Catalog Entry (RDA)', path: '/catalogs', tab: 'entry-rda' },
-      { label: 'Salin Katalog', labelEn: 'Copy Catalog', path: '/catalogs', tab: 'copy' },
-      { label: 'Daftar Katalog', labelEn: 'Catalog List', path: '/catalogs', tab: 'catalogs' },
-      { label: 'Export Data Tag Katalog', labelEn: 'Export Catalog Tags', path: '/catalogs', tab: 'export-tag' },
-      { label: 'Daftar Konten Digital', labelEn: 'Digital Contents', path: '/catalogs', tab: 'digital' },
-      { label: 'Keranjang Katalog', labelEn: 'Catalog Basket', path: '/catalogs', tab: 'basket' },
-      { label: 'Karantina Katalog', labelEn: 'Catalog Quarantine', path: '/catalogs', tab: 'quarantine' },
-      { label: 'Daftar Koleksi Artikel', labelEn: 'Article Collections', path: '/catalogs', tab: 'articles' },
+      { label: 'Entri Katalog', labelEn: 'Catalog Entry', path: '/backoffice/catalogs', tab: 'entry' },
+      { label: 'Entri Katalog (RDA)', labelEn: 'Catalog Entry (RDA)', path: '/backoffice/catalogs', tab: 'entry-rda' },
+      { label: 'Salin Katalog', labelEn: 'Copy Catalog', path: '/backoffice/catalogs', tab: 'copy' },
+      { label: 'Daftar Katalog', labelEn: 'Catalog List', path: '/backoffice/catalogs', tab: 'catalogs' },
+      { label: 'Export Data Tag Katalog', labelEn: 'Export Catalog Tags', path: '/backoffice/catalogs', tab: 'export-tag' },
+      { label: 'Daftar Konten Digital', labelEn: 'Digital Contents', path: '/backoffice/catalogs', tab: 'digital' },
+      { label: 'Keranjang Katalog', labelEn: 'Catalog Basket', path: '/backoffice/catalogs', tab: 'basket' },
+      { label: 'Karantina Katalog', labelEn: 'Catalog Quarantine', path: '/backoffice/catalogs', tab: 'quarantine' },
+      { label: 'Daftar Koleksi Artikel', labelEn: 'Article Collections', path: '/backoffice/catalogs', tab: 'articles' },
     ],
   },
   {
     name: 'members',
     label: 'Keanggotaan',
     labelEn: 'Members',
-    to: '/members',
+    to: '/backoffice/members',
     icon: Users,
     children: [
-      { label: 'Daftar Anggota', labelEn: 'Member List', path: '/members', tab: 'list' },
-      { label: 'Sumbangan & Import CSV', labelEn: 'Donations & CSV', path: '/members', tab: 'extended' },
+      { label: 'Daftar Anggota', labelEn: 'Member List', path: '/backoffice/members', tab: 'list' },
+      { label: 'Sumbangan & Import CSV', labelEn: 'Donations & CSV', path: '/backoffice/members', tab: 'extended' },
     ],
   },
   {
     name: 'circulation',
     label: 'Sirkulasi',
     labelEn: 'Circulation',
-    to: '/circulation',
+    to: '/backoffice/circulation',
     icon: ArrowLeftRight,
     children: [
-      { label: 'Peminjaman Koleksi', labelEn: 'Loans', path: '/circulation', tab: 'loan' },
-      { label: 'Pengembalian & Denda', labelEn: 'Returns & Fines', path: '/circulation', tab: 'return' },
-      { label: 'Perpanjangan, Booking & Opname', labelEn: 'Renewals & Opname', path: '/circulation', tab: 'extended' },
+      { label: 'Peminjaman Koleksi', labelEn: 'Loans', path: '/backoffice/circulation', tab: 'loan' },
+      { label: 'Pengembalian & Denda', labelEn: 'Returns & Fines', path: '/backoffice/circulation', tab: 'return' },
+      { label: 'Perpanjangan, Booking & Opname', labelEn: 'Renewals & Opname', path: '/backoffice/circulation', tab: 'extended' },
     ],
   },
-  { name: 'guestbook', label: 'Buku Tamu', labelEn: 'Guestbook', to: '/guestbook', icon: ClipboardCheck },
+  { name: 'guestbook', label: 'Buku Tamu', labelEn: 'Guestbook', to: '/backoffice/guestbook', icon: ClipboardCheck },
   {
     name: 'opac',
     label: 'Opac',
     labelEn: 'OPAC',
-    to: '/opac',
+    to: '/backoffice/opac',
     icon: Globe,
     children: [
-      { label: 'Koleksi Tayang OPAC', labelEn: 'Published OPAC', path: '/opac', tab: 'published' },
-      { label: 'Riwayat Pencarian OPAC', labelEn: 'Search History', path: '/opac', tab: 'history' },
+      { label: 'Koleksi Tayang OPAC', labelEn: 'Published OPAC', path: '/backoffice/opac', tab: 'published' },
+      { label: 'Riwayat Pencarian OPAC', labelEn: 'Search History', path: '/backoffice/opac', tab: 'history' },
     ],
   },
   {
     name: 'digital',
     label: 'Layanan Koleksi Digital',
     labelEn: 'Digital Collection',
-    to: '/digital',
+    to: '/backoffice/digital',
     icon: FileText,
     children: [
-      { label: 'Daftar Koleksi Digital', labelEn: 'Digital Assets', path: '/digital', tab: 'digital' },
-      { label: 'Riwayat Pencarian LKD', labelEn: 'LKD History', path: '/digital', tab: 'history' },
+      { label: 'Daftar Koleksi Digital', labelEn: 'Digital Assets', path: '/backoffice/digital', tab: 'digital' },
+      { label: 'Riwayat Pencarian LKD', labelEn: 'LKD History', path: '/backoffice/digital', tab: 'history' },
     ],
   },
-  { name: 'read-on-location', label: 'Baca Ditempat', labelEn: 'Read On Location', to: '/read-on-location', icon: BookOpen },
-  { name: 'reports', label: 'Laporan', labelEn: 'Reports', to: '/reports', icon: BarChart3 },
+  { name: 'read-on-location', label: 'Baca Ditempat', labelEn: 'Read On Location', to: '/backoffice/read-on-location', icon: BookOpen },
+  { name: 'reports', label: 'Laporan', labelEn: 'Reports', to: '/backoffice/reports', icon: BarChart3 },
   {
     name: 'administration',
     label: 'Administrasi',
     labelEn: 'Administration',
-    to: '/administration',
+    to: '/backoffice/administration',
     icon: Settings,
     children: [
-      { label: 'Pengaturan Sistem', labelEn: 'System Settings', path: '/administration', tab: 'settings' },
-      { label: 'Master Data & Utilitas', labelEn: 'Master Data & Tools', path: '/administration', tab: 'masters' },
-      { label: 'User, Role & Audit Log', labelEn: 'Users, Roles & Audit', path: '/administration', tab: 'rbac' },
-      { label: 'Mutasi & SMS Gateway', labelEn: 'Transfers & SMS', path: '/administration', tab: 'ops' },
+      { label: 'Pengaturan Sistem', labelEn: 'System Settings', path: '/backoffice/administration', tab: 'settings' },
+      { label: 'Master Data & Utilitas', labelEn: 'Master Data & Tools', path: '/backoffice/administration', tab: 'masters' },
+      { label: 'User, Role & Audit Log', labelEn: 'Users, Roles & Audit', path: '/backoffice/administration', tab: 'rbac' },
+      { label: 'Mutasi & SMS Gateway', labelEn: 'Transfers & SMS', path: '/backoffice/administration', tab: 'ops' },
     ],
   },
 ]
@@ -302,7 +302,14 @@ onMounted(() => {
           </div>
         </nav>
 
-        <div class="border-t border-slate-200 p-4 dark:border-slate-800">
+        <div class="space-y-2 border-t border-slate-200 p-4 dark:border-slate-800">
+          <RouterLink
+            to="/"
+            class="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+          >
+            <Globe class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+            <span>Portal Layanan Utama</span>
+          </RouterLink>
           <RouterLink
             :to="{ name: 'profile' }"
             class="block rounded-lg bg-slate-50 px-3 py-2 transition-colors hover:bg-slate-100 dark:bg-slate-800/60 dark:hover:bg-slate-800"

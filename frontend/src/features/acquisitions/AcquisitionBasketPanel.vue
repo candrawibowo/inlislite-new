@@ -52,7 +52,7 @@ const count = computed(() => props.items.length)
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
           <tr v-for="item in props.items" :key="item.id">
             <td class="px-3 py-2.5 font-mono font-semibold text-[#2563EB]">
-              <RouterLink :to="`/acquisitions/collections/${item.id}`" class="hover:underline">{{ item.barcode }}</RouterLink>
+              <RouterLink :to="`/backoffice/acquisitions/collections/${item.id}`" class="hover:underline">{{ item.barcode }}</RouterLink>
             </td>
             <td class="px-3 py-2.5 font-mono">{{ item.no_induk }}</td>
             <td class="px-3 py-2.5">

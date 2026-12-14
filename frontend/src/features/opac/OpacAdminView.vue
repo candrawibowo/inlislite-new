@@ -36,7 +36,7 @@ const historyPager = useClientPagination(historyItems, 10)
         </p>
       </div>
       <RouterLink
-        to="/catalogs"
+        to="/backoffice/catalogs"
         class="rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
       >
         Kelola di Katalog

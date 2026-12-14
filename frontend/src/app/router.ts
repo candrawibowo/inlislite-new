@@ -5,13 +5,105 @@ const router = createRouter({
   history: createWebHistory(),
   routes: [
     {
+      path: '/',
+      name: 'portal',
+      component: () => import('@/features/portal/PortalView.vue'),
+      meta: { title: 'INLISLite Portal Layanan Perpustakaan' },
+    },
+    {
+      path: '/opac',
+      name: 'public-opac',
+      component: () => import('@/features/portal/OpacView.vue'),
+      meta: {
+        title: 'OPAC - INLISLite Portal Layanan',
+      },
+    },
+    {
+      path: '/opac/:id',
+      name: 'public-opac-detail',
+      component: () => import('@/features/portal/OpacDetailView.vue'),
+      meta: {
+        title: 'Detail Katalog OPAC - INLISLite Portal Layanan',
+      },
+    },
+    {
+      path: '/layanan-digital',
+      name: 'public-digital',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Layanan Koleksi Digital - INLISLite Portal Layanan',
+        serviceTitle: 'Layanan Koleksi Digital',
+        serviceDescription: 'Akses e-book, repositori PDF, dan konten digital perpustakaan.',
+      },
+    },
+    {
+      path: '/artikel',
+      name: 'public-articles',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Artikel - INLISLite Portal Layanan',
+        serviceTitle: 'Indeks Artikel',
+        serviceDescription: 'Penelusuran indeks artikel jurnal, majalah, dan terbitan berkala.',
+      },
+    },
+    {
+      path: '/buku-tamu',
+      name: 'public-guestbook',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Buku Tamu - INLISLite Portal Layanan',
+        serviceTitle: 'Buku Tamu Pengunjung',
+        serviceDescription: 'Pencatatan kunjungan harian anggota maupun non-anggota perpustakaan.',
+      },
+    },
+    {
+      path: '/baca-ditempat',
+      name: 'public-read-on-location',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Baca Ditempat - INLISLite Portal Layanan',
+        serviceTitle: 'Layanan Baca Ditempat',
+        serviceDescription: 'Pencatatan pemanfaatan koleksi yang dibaca langsung di ruang layanan.',
+      },
+    },
+    {
+      path: '/pendaftaran-anggota',
+      name: 'public-member-register',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Pendaftaran Anggota - INLISLite Portal Layanan',
+        serviceTitle: 'Pendaftaran Anggota Mandiri',
+        serviceDescription: 'Formulir pendaftaran anggota baru perpustakaan secara online.',
+      },
+    },
+    {
+      path: '/keanggotaan-online',
+      name: 'public-member-portal',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Keanggotaan Online - INLISLite Portal Layanan',
+        serviceTitle: 'Keanggotaan Online',
+        serviceDescription: 'Portal mandiri untuk cek status keanggotaan, pinjaman aktif, dan jatuh tempo.',
+      },
+    },
+    {
+      path: '/statistik',
+      name: 'public-statistics',
+      component: () => import('@/features/portal/PortalServicePlaceholder.vue'),
+      meta: {
+        title: 'Statistik - INLISLite Portal Layanan',
+        serviceTitle: 'Statistik Perpustakaan',
+        serviceDescription: 'Ringkasan publik statistik koleksi, kunjungan, dan sirkulasi perpustakaan.',
+      },
+    },
+    {
       path: '/login',
       name: 'login',
       component: () => import('@/features/auth/LoginView.vue'),
       meta: { guestOnly: true, title: 'Masuk - INLISLite Back Office' },
     },
     {
-      path: '/',
+      path: '/backoffice',
       component: () => import('@/components/AppShell.vue'),
       meta: { requiresAuth: true },
       children: [
