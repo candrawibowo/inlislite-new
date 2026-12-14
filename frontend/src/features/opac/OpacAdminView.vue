@@ -11,6 +11,24 @@ import { useClientPagination } from '@/utils/paginate'
 const route = useRoute()
 const activeTab = computed<'published' | 'history'>(() => (route.query.tab === 'history' ? 'history' : 'published'))
 const publishedPage = ref(1)
+const copiedOai = ref(false)
+
+const oaiEndpointUrl = computed(() => {
+  const apiBase = (import.meta.env.VITE_API_BASE_URL || 'http://127.0.0.1:8000/api/v2').replace(/\/api\/v2\/?$/, '')
+  return `${apiBase}/oai`
+})
+
+async function copyOaiUrl(): Promise<void> {
+  try {
+    await navigator.clipboard.writeText(oaiEndpointUrl.value)
+    copiedOai.value = true
+    window.setTimeout(() => {
+      copiedOai.value = false
+    }, 2000)
+  } catch {
+    // Ignore clipboard error
+  }
+}
 
 const publishedQuery = useQuery({
   queryKey: computed(() => ['opac-published-catalogs', publishedPage.value]),
@@ -41,6 +59,35 @@ const historyPager = useClientPagination(historyItems, 10)
       >
         Kelola di Katalog
       </RouterLink>
+    </div>
+
+    <!-- Endpoint OAI-PMH 2.0 untuk Indonesia OneSearch (Perpusnas) -->
+    <div class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-blue-50/70 px-4 py-3 text-[13px] dark:border-blue-900/60 dark:bg-blue-950/30">
+      <div class="min-w-0">
+        <p class="font-medium text-slate-900 dark:text-white">
+          OAI-PMH 2.0 Data Provider (Indonesia OneSearch / Perpusnas)
+        </p>
+        <p class="mt-0.5 truncate font-mono text-xs text-slate-600 dark:text-slate-300">
+          {{ oaiEndpointUrl }}?verb=Identify
+        </p>
+      </div>
+      <div class="flex items-center gap-2">
+        <button
+          type="button"
+          class="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-[#2563EB] transition hover:bg-blue-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-400"
+          @click="copyOaiUrl"
+        >
+          {{ copiedOai ? 'Tersalin' : 'Salin URL OAI' }}
+        </button>
+        <a
+          :href="`${oaiEndpointUrl}?verb=Identify`"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#1D4ED8]"
+        >
+          Uji Identify
+        </a>
+      </div>
     </div>
 
     <section

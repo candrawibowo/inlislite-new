@@ -236,5 +236,12 @@ const services: PortalServiceItem[] = [
         </div>
       </div>
     </main>
+
+    <!-- Footer Atribusi INLISLite (Ketentuan Open Source Perpusnas) -->
+    <footer class="relative z-10 border-t border-slate-200/70 bg-white/70 py-3 text-center text-[11px] text-slate-600 backdrop-blur-sm dark:border-slate-800/70 dark:bg-slate-900/70 dark:text-slate-400">
+      <span>INLISLite Integrated Library System</span>
+      <span class="mx-1.5">•</span>
+      <span>© Perpustakaan Nasional Republik Indonesia</span>
+    </footer>
   </div>
 </template>

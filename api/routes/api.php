@@ -9,6 +9,7 @@ use App\Http\Controllers\Api\V2\CirculationExtendedController;
 use App\Http\Controllers\Api\V2\DashboardController;
 use App\Http\Controllers\Api\V2\MediaPrintController;
 use App\Http\Controllers\Api\V2\MemberController;
+use App\Http\Controllers\Api\V2\OaiPmhController;
 use App\Http\Controllers\Api\V2\Parity100Controller;
 use App\Http\Controllers\Api\V2\PublicOpacController;
 use App\Http\Controllers\Api\V2\ReportSettingController;
@@ -19,11 +20,12 @@ use Illuminate\Support\Facades\Route;
 Route::prefix('v2')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
 
-    // Public Portal Endpoints (OPAC)
+    // Public Portal Endpoints (OPAC & OAI-PMH)
     Route::prefix('public/opac')->middleware('throttle:60,1')->group(function () {
         Route::get('/catalogs', [PublicOpacController::class, 'index']);
         Route::get('/catalogs/{id}', [PublicOpacController::class, 'show']);
     });
+    Route::match(['get', 'post'], '/public/oai', [OaiPmhController::class, 'handle'])->middleware('throttle:60,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
