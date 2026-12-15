@@ -49,9 +49,12 @@ Route::prefix('v2')->group(function () {
         Route::get('/members/export', [Task2ExtendedController::class, 'exportMembers']);
 
         Route::get('/members', [MemberController::class, 'index']);
+        Route::get('/members/renewals', [MemberController::class, 'renewals']);
+        Route::post('/members/batch-action', [MemberController::class, 'batchAction']);
         Route::post('/members', [MemberController::class, 'store']);
         Route::get('/members/{id}', [MemberController::class, 'show']);
         Route::patch('/members/{id}', [MemberController::class, 'update']);
+        Route::delete('/members/{id}', [MemberController::class, 'destroy']);
 
         Route::prefix('circulation')->group(function () {
             Route::get('/loans', [CirculationController::class, 'recentLoans']);

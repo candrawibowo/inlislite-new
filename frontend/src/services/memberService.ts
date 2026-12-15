@@ -9,13 +9,59 @@ export interface MemberQuery {
 }
 
 export interface CreateMemberPayload {
-  fullname: string
+  member_no?: string
+  identity_type?: string
   identity_no: string
-  email?: string
-  phone?: string
+  fullname: string
+  place_of_birth?: string
+  date_of_birth?: string
   address?: string
+  province?: string
+  city?: string
+  address_now?: string
+  province_now?: string
+  city_now?: string
+  phone?: string
+  home_phone?: string
+  gender?: string
+  education_level?: string
+  job_name?: string
+  email?: string
+  mother_name?: string
+  institution_name?: string
+  institution_address?: string
+  institution_phone?: string
+  emergency_name?: string
+  emergency_address?: string
+  emergency_phone?: string
+  emergency_relation?: string
+  jenis_anggota_id?: number
+  marital_status?: string
+  religion?: string
+  unit_kerja?: string
+  register_date?: string
+  end_date?: string
+  status_id?: number
+  notes?: string
+  registration_fee?: number
+  is_paid?: boolean
+  loan_locations?: string[]
+  loan_collection_types?: string[]
   max_quota?: number
   duration_months?: number
+}
+
+export interface MemberRenewalItem {
+  id: number
+  member_no: string
+  fullname: string
+  register_date: string | null
+  end_date: string | null
+  status_id: number
+  status_label: string
+  fee: number
+  is_paid: boolean
+  updated_at: string | null
 }
 
 export const memberService = {
@@ -44,6 +90,28 @@ export const memberService = {
     return apiRequest<ApiSuccess<MemberItem>>(`/members/${id}`, {
       method: 'PATCH',
       body: JSON.stringify({ clear_suspend: true }),
+    })
+  },
+  listRenewals(params: { page?: number; per_page?: number; search?: string } = {}) {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.per_page) query.set('per_page', String(params.per_page))
+    if (params.search) query.set('search', params.search)
+    const qs = query.toString()
+    return apiRequest<ApiPaginated<MemberRenewalItem>>(`/members/renewals${qs ? `?${qs}` : ''}`)
+  },
+  batchAction(payload: { action: 'activate' | 'suspend' | 'extend'; member_ids: number[]; extend_months?: number }) {
+    return apiRequest<ApiSuccess<{ affected: number }>>('/members/batch-action', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
+  get(id: number) {
+    return apiRequest<ApiSuccess<Record<string, unknown>>>(`/members/${id}`)
+  },
+  remove(id: number) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/members/${id}`, {
+      method: 'DELETE',
     })
   },
 }

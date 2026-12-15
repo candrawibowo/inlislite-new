@@ -105,8 +105,12 @@ const navItems: NavItem[] = [
     to: '/backoffice/members',
     icon: Users,
     children: [
-      { label: 'Daftar Anggota', labelEn: 'Member List', path: '/backoffice/members', tab: 'list' },
-      { label: 'Sumbangan & Import CSV', labelEn: 'Donations & CSV', path: '/backoffice/members', tab: 'extended' },
+      { label: 'Entri Anggota', labelEn: 'Entry Member', path: '/backoffice/members', tab: 'entry' },
+      { label: 'Daftar Anggota', labelEn: 'List Member', path: '/backoffice/members', tab: 'list' },
+      { label: 'Import Data dari Excel', labelEn: 'Import Excel', path: '/backoffice/members', tab: 'import' },
+      { label: 'Daftar Sumbangan', labelEn: 'Donations', path: '/backoffice/members', tab: 'donations' },
+      { label: 'Daftar Perpanjangan', labelEn: 'Renewals', path: '/backoffice/members', tab: 'renewals' },
+      { label: 'Keranjang Anggota', labelEn: 'Member Basket', path: '/backoffice/members', tab: 'basket' },
     ],
   },
   {

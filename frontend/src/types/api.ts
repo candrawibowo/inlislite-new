@@ -41,6 +41,8 @@ export interface MemberItem {
   email: string | null
   phone: string | null
   address: string | null
+  jenis_anggota_id?: number
+  jenis_anggota_label?: string
   status_id: number
   status_label: string
   register_date: string | null

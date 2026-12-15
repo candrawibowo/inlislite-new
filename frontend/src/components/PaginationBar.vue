@@ -1,25 +1,31 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, unref, type Ref } from 'vue'
 import { ChevronLeft, ChevronRight } from 'lucide-vue-next'
 
 const props = withDefaults(
   defineProps<{
     page: number
-    perPage?: number
+    perPage?: number | Ref<number>
     total: number
     totalPages: number
+    perPageOptions?: number[]
+    showPerPage?: boolean
   }>(),
   {
     perPage: 10,
+    perPageOptions: () => [10, 20, 50, 100],
+    showPerPage: false,
   },
 )
 
 const emit = defineEmits<{
   (e: 'update:page', value: number): void
+  (e: 'update:perPage', value: number): void
 }>()
 
-const startItem = computed(() => (props.total === 0 ? 0 : (props.page - 1) * props.perPage + 1))
-const endItem = computed(() => Math.min(props.page * props.perPage, props.total))
+const resolvedPerPage = computed(() => unref(props.perPage))
+const startItem = computed(() => (props.total === 0 ? 0 : (props.page - 1) * resolvedPerPage.value + 1))
+const endItem = computed(() => Math.min(props.page * resolvedPerPage.value, props.total))
 
 const visiblePages = computed(() => {
   const total = Math.max(1, props.totalPages)
@@ -39,10 +45,23 @@ const visiblePages = computed(() => {
     v-if="total > 0"
     class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 text-xs text-slate-600 dark:border-slate-800 dark:text-slate-400"
   >
-    <p class="tabular-nums">
-      Menampilkan <span class="font-semibold text-slate-900 dark:text-slate-100">{{ startItem }}–{{ endItem }}</span>
-      dari <span class="font-semibold text-slate-900 dark:text-slate-100">{{ total }}</span> data
-    </p>
+    <div class="flex flex-wrap items-center gap-3">
+      <p class="tabular-nums">
+        Menampilkan <span class="font-semibold text-slate-900 dark:text-slate-100">{{ startItem }}–{{ endItem }}</span>
+        dari <span class="font-semibold text-slate-900 dark:text-slate-100">{{ total }}</span> data
+      </p>
+
+      <label v-if="showPerPage" class="inline-flex items-center gap-1.5">
+        <span>Tampilkan:</span>
+        <select
+          :value="resolvedPerPage"
+          class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          @change="emit('update:perPage', Number(($event.target as HTMLSelectElement).value))"
+        >
+          <option v-for="opt in perPageOptions" :key="opt" :value="opt">{{ opt }}</option>
+        </select>
+      </label>
+    </div>
 
     <div class="flex items-center gap-1">
       <button
