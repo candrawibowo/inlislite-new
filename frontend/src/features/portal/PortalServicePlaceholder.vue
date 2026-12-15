@@ -24,7 +24,7 @@ const serviceDesc = computed(() =>
           </div>
           <div>
             <p class="text-sm font-semibold leading-tight">{{ serviceTitle }}</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">INLISLite Portal Layanan</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">INLISLite Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit</p>
           </div>
         </div>
 

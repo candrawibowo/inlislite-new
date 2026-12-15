@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
-import { Copy, FileUp, Loader2, Search } from 'lucide-vue-next'
+import { Copy, FileUp, Globe, Loader2, Search } from 'lucide-vue-next'
 import { catalogService } from '@/services/catalogService'
 import { task2Service } from '@/services/task2Service'
 import { ApiClientError } from '@/services/apiClient'
@@ -10,10 +10,14 @@ import PaginationBar from '@/components/PaginationBar.vue'
 const queryClient = useQueryClient()
 
 const worksheetName = ref('Monograf')
-const sourceType = ref<'file' | 'internal'>('file')
+const sourceType = ref<'file' | 'internal' | 'external'>('external')
 const fileFormat = ref<'MARC21MRC' | 'MARC21XML' | 'DUBLINXML' | 'MODSXML'>('MARC21MRC')
 const marcText = ref('')
 const feedback = ref<{ type: 'success' | 'error'; message: string } | null>(null)
+
+const externalSource = ref<'openlibrary' | 'google_books' | 'loc_sru'>('openlibrary')
+const externalQueryText = ref('')
+const externalSearchTrigger = ref('')
 
 const search = ref('')
 const page = ref(1)
@@ -46,6 +50,30 @@ const copyCatalogMutation = useMutation({
     feedback.value = { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal menyalin katalog.' }
   },
 })
+
+const externalSearchQuery = useQuery({
+  queryKey: computed(() => ['external-catalog-search', externalSource.value, externalSearchTrigger.value]),
+  queryFn: () => task2Service.searchExternalCatalogs(externalSource.value, externalSearchTrigger.value),
+  enabled: computed(() => sourceType.value === 'external' && externalSearchTrigger.value.trim().length > 0),
+})
+
+const copyExternalMutation = useMutation({
+  mutationFn: (item: Parameters<typeof task2Service.copyExternalCatalog>[0]) => task2Service.copyExternalCatalog(item),
+  onSuccess: (res) => {
+    feedback.value = { type: 'success', message: `${res.message} (${res.data.bibid})` }
+    queryClient.invalidateQueries({ queryKey: ['catalogs'] })
+  },
+  onError: (err) => {
+    feedback.value = { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal menyalin katalog eksternal.' }
+  },
+})
+
+function submitExternalSearch(): void {
+  const q = externalQueryText.value.trim()
+  if (!q) return
+  feedback.value = null
+  externalSearchTrigger.value = q
+}
 
 function onRecordFileChange(e: Event) {
   const input = e.target as HTMLInputElement
@@ -96,13 +124,106 @@ function onRecordFileChange(e: Event) {
           v-model="sourceType"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
+          <option value="external">Katalog Eksternal (ISBN / SRU MARCXML)</option>
           <option value="file">File Record (MARC21 / XML)</option>
           <option value="internal">Salin dari Katalog Tersedia</option>
         </select>
       </div>
 
+      <!-- MODE 3: KATALOG EKSTERNAL (ISBN / SRU) -->
+      <template v-if="sourceType === 'external'">
+        <div class="space-y-4 border-t border-slate-100 pt-4 dark:border-slate-800">
+          <div class="grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Server Sumber</label>
+            <select
+              v-model="externalSource"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+            >
+              <option value="openlibrary">OpenLibrary (ISBN &amp; Judul)</option>
+              <option value="google_books">Google Books (ISBN &amp; Judul)</option>
+              <option value="loc_sru">Library of Congress (SRU MARCXML)</option>
+            </select>
+          </div>
+
+          <form class="grid grid-cols-1 items-center gap-3 sm:grid-cols-12" @submit.prevent="submitExternalSearch">
+            <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">ISBN / Kata Kunci</label>
+            <div class="flex gap-2 sm:col-span-9">
+              <div class="relative flex-1">
+                <Globe class="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  v-model="externalQueryText"
+                  type="search"
+                  placeholder="Masukkan ISBN (cth: 9786020332956) atau judul buku..."
+                  class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                />
+              </div>
+              <button
+                type="submit"
+                :disabled="!externalQueryText.trim() || externalSearchQuery.isFetching.value"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+              >
+                <Loader2 v-if="externalSearchQuery.isFetching.value" class="h-3.5 w-3.5 animate-spin" />
+                <Search v-else class="h-3.5 w-3.5" />
+                Cari Eksternal
+              </button>
+            </div>
+          </form>
+
+          <div
+            v-if="externalSearchQuery.isError.value"
+            class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300"
+          >
+            {{ externalSearchQuery.error.value instanceof ApiClientError ? externalSearchQuery.error.value.message : 'Gagal mengambil data katalog eksternal.' }}
+          </div>
+
+          <div v-else-if="externalSearchQuery.data.value" class="overflow-x-auto rounded-lg border border-slate-200 dark:border-slate-800">
+            <table class="w-full text-left text-xs">
+              <thead class="bg-slate-50 uppercase text-slate-500 dark:bg-slate-800/80">
+                <tr>
+                  <th class="px-3 py-2.5">Judul &amp; ISBN</th>
+                  <th class="px-3 py-2.5">Pengarang</th>
+                  <th class="px-3 py-2.5">Penerbit / Tahun</th>
+                  <th class="px-3 py-2.5">Sumber</th>
+                  <th class="px-3 py-2.5 text-right">Aksi</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
+                <tr v-if="externalSearchQuery.data.value.data.items.length === 0">
+                  <td colspan="5" class="px-3 py-6 text-center text-slate-500">
+                    Tidak ditemukan rekod untuk kata kunci tersebut.
+                  </td>
+                </tr>
+                <tr v-for="(item, idx) in externalSearchQuery.data.value.data.items" :key="idx">
+                  <td class="px-3 py-2.5">
+                    <p class="font-semibold text-slate-900 dark:text-white">{{ item.title }}</p>
+                    <p class="font-mono text-[11px] text-slate-500">
+                      {{ item.isbn ? `ISBN: ${item.isbn}` : '-' }}
+                      <span v-if="item.dewey_no"> • DDC: {{ item.dewey_no }}</span>
+                    </p>
+                  </td>
+                  <td class="px-3 py-2.5">{{ item.author ?? '-' }}</td>
+                  <td class="px-3 py-2.5">{{ item.publisher ?? '-' }} ({{ item.publish_year ?? '-' }})</td>
+                  <td class="px-3 py-2.5 text-[11px] text-slate-500">{{ item.source }}</td>
+                  <td class="px-3 py-2.5 text-right">
+                    <button
+                      type="button"
+                      :disabled="copyExternalMutation.isPending.value"
+                      class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                      @click="copyExternalMutation.mutate(item)"
+                    >
+                      <Copy class="h-3.5 w-3.5" />
+                      Salin ke Katalog
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </template>
+
       <!-- MODE 1: FILE RECORD -->
-      <template v-if="sourceType === 'file'">
+      <template v-else-if="sourceType === 'file'">
         <div class="grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
           <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Format File</label>
           <select

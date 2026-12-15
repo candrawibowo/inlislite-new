@@ -1,33 +1,20 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { RouterLink, useRoute } from 'vue-router'
+import { computed, onMounted, ref } from 'vue'
+import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import {
-  ArrowLeft,
-  ArrowRight,
-  Bookmark,
-  BookOpen,
-  LayoutGrid,
-  List,
-  Moon,
-  Search,
-  Sun,
-  Trash2,
-  TrendingUp,
-  X,
-} from 'lucide-vue-next'
-import { publicOpacService } from '@/services/publicOpacService'
+import { ArrowLeft, Bookmark, BookOpen, ChevronLeft, ChevronRight, Moon, Plus, Search, SlidersHorizontal, Sun, Trash2 } from 'lucide-vue-next'
+import portalLibraryBg from '@/assets/portal-library-bg.webp'
+import { getOpacBookCover } from '@/utils/opacCover'
 import { useOpacTampung } from '@/composables/useOpacTampung'
-import PaginationBar from '@/components/PaginationBar.vue'
-import StatusBadge from '@/components/StatusBadge.vue'
+import { publicOpacService, type OpacBrowseTag, type OpacSearchRule } from '@/services/publicOpacService'
+import OpacBrowsePanel from './components/OpacBrowsePanel.vue'
+import OpacResultsPanel from './components/OpacResultsPanel.vue'
 
-const route = useRoute()
-const { tampungList, isInTampung, toggleTampung, clearTampung } = useOpacTampung()
-
+const { tampungList: tampungItems } = useOpacTampung()
 const isDark = ref(false)
+
 onMounted(() => {
-  const saved = localStorage.getItem('inislite_theme')
-  isDark.value = saved === 'dark'
+  isDark.value = localStorage.getItem('inislite_theme') === 'dark'
   document.documentElement.classList.toggle('dark', isDark.value)
 })
 
@@ -37,499 +24,501 @@ function toggleTheme(): void {
   localStorage.setItem('inislite_theme', isDark.value ? 'dark' : 'light')
 }
 
-const searchInput = ref(typeof route.query.search === 'string' ? route.query.search : '')
-const debouncedSearch = ref(searchInput.value.trim())
-const searchField = ref(typeof route.query.field === 'string' ? route.query.field : 'all')
-const selectedCategory = ref('')
-const availableOnly = ref(false)
-const sortBy = ref<'popular' | 'latest' | 'title'>('popular')
-const viewMode = ref<'1col' | '2col'>('1col')
-const showTampungModal = ref(false)
-const page = ref(1)
+// Draft form state
+const searchInput = ref('')
+const fieldInput = ref('all')
+const showSpecific = ref(false)
+const yearInput = ref('')
+const availableOnlyInput = ref(false)
+const sortInput = ref('popular')
+const extraRules = ref<OpacSearchRule[]>([])
+const activeLandingSection = ref<'latest' | 'browse'>('latest')
 
-watch(
-  () => [route.query.search, route.query.field],
-  ([qSearch, qField]) => {
-    if (typeof qSearch === 'string') {
-      searchInput.value = qSearch
-      debouncedSearch.value = qSearch.trim()
-      page.value = 1
-    }
-    if (typeof qField === 'string') {
-      searchField.value = qField
-    }
-  },
-)
+// Carousel index for Koleksi Terbaru
+const latestIndex = ref(0)
 
-let debounceTimer: number | undefined
-watch(searchInput, (val) => {
-  if (debounceTimer) window.clearTimeout(debounceTimer)
-  debounceTimer = window.setTimeout(() => {
-    debouncedSearch.value = val.trim()
-    page.value = 1
-  }, 300)
-})
-onBeforeUnmount(() => {
-  if (debounceTimer) window.clearTimeout(debounceTimer)
+const latestQuery = useQuery({
+  queryKey: ['opac-preview-2-latest'],
+  queryFn: () => publicOpacService.list({ sort: 'latest', per_page: 6 }),
+  staleTime: 120_000,
 })
 
-const opacQuery = useQuery({
-  queryKey: computed(() => [
-    'public-opac',
-    {
-      page: page.value,
-      search: debouncedSearch.value,
-      field: searchField.value,
-      category: selectedCategory.value,
-      availableOnly: availableOnly.value,
-      sort: sortBy.value,
-    },
-  ]),
-  queryFn: () =>
-    publicOpacService.list({
-      page: page.value,
-      search: debouncedSearch.value || undefined,
-      field: searchField.value,
-      category: selectedCategory.value || undefined,
-      available_only: availableOnly.value,
-      sort: sortBy.value,
-    }),
-})
+const latestItems = computed(() => (latestQuery.data.value?.data ?? []).slice(0, 5))
+const currentLatest = computed(() => latestItems.value[latestIndex.value] ?? null)
 
-const items = computed(() => opacQuery.data.value?.data ?? [])
-const meta = computed(() => opacQuery.data.value?.meta)
-const categoryFacets = computed(() => opacQuery.data.value?.facets?.categories ?? [])
-
-function selectCategory(cat: string): void {
-  selectedCategory.value = cat
-  page.value = 1
+function prevLatest(): void {
+  if (latestItems.value.length === 0) return
+  latestIndex.value = (latestIndex.value - 1 + latestItems.value.length) % latestItems.value.length
 }
 
-function searchByAuthor(author: string): void {
-  searchInput.value = author
-  debouncedSearch.value = author
-  searchField.value = 'author'
-  page.value = 1
+function nextLatest(): void {
+  if (latestItems.value.length === 0) return
+  latestIndex.value = (latestIndex.value + 1) % latestItems.value.length
+}
+
+// Active query state
+const hasSearched = ref(false)
+const page = ref(1)
+const selectedCategory = ref('')
+const activeParams = ref<{
+  search: string
+  field: string
+  year: string
+  availableOnly: boolean
+  sort: string
+  rules: OpacSearchRule[]
+  browseTag?: OpacBrowseTag
+  browseLabel?: string
+}>({
+  search: '',
+  field: 'all',
+  year: '',
+  availableOnly: false,
+  sort: 'popular',
+  rules: [],
+})
+
+function addKeywordRule(): void {
+  extraRules.value.push({ logic: 'AND', field: 'all', value: '' })
+}
+
+function removeKeywordRule(idx: number): void {
+  extraRules.value.splice(idx, 1)
 }
 
 function submitSearch(): void {
-  if (debounceTimer) window.clearTimeout(debounceTimer)
-  debouncedSearch.value = searchInput.value.trim()
   page.value = 1
+  selectedCategory.value = ''
+  activeParams.value = {
+    search: searchInput.value.trim(),
+    field: fieldInput.value,
+    year: yearInput.value.trim(),
+    availableOnly: availableOnlyInput.value,
+    sort: sortInput.value,
+    rules: extraRules.value.filter((r) => r.value.trim() !== '').map((r) => ({ ...r, value: r.value.trim() })),
+  }
+  hasSearched.value = true
 }
 
-function resetFilters(): void {
-  searchInput.value = ''
-  debouncedSearch.value = ''
-  searchField.value = 'all'
-  selectedCategory.value = ''
-  availableOnly.value = false
-  sortBy.value = 'popular'
+function handleBrowseSelect(payload: { tag: OpacBrowseTag; label: string }): void {
   page.value = 1
+  selectedCategory.value = ''
+  activeParams.value = {
+    search: '',
+    field: 'all',
+    year: payload.tag === 'PublishYear' ? payload.label : '',
+    availableOnly: false,
+    sort: 'title',
+    rules: [],
+    browseTag: payload.tag,
+    browseLabel: payload.label,
+  }
+  hasSearched.value = true
 }
+
+function resetSearch(): void {
+  searchInput.value = ''
+  fieldInput.value = 'all'
+  yearInput.value = ''
+  availableOnlyInput.value = false
+  sortInput.value = 'popular'
+  extraRules.value = []
+  selectedCategory.value = ''
+  page.value = 1
+  hasSearched.value = false
+}
+
+const activeFilterLabel = computed(() => {
+  if (activeParams.value.browseLabel) {
+    const tagNames: Record<OpacBrowseTag, string> = {
+      Author: 'Pengarang',
+      Subject: 'Subyek',
+      Publisher: 'Penerbit',
+      PublishLocation: 'Tempat Terbit',
+      PublishYear: 'Tahun Terbit',
+      Alphabetical: 'Abjad',
+    }
+    return `${tagNames[activeParams.value.browseTag!]}: ${activeParams.value.browseLabel}`
+  }
+  if (activeParams.value.search) return `"${activeParams.value.search}"`
+  if (activeParams.value.rules.length > 0) return `${activeParams.value.rules.length} kriteria spesifik`
+  return 'Semua Koleksi'
+})
+
+const resultsQuery = useQuery({
+  queryKey: computed(() => ['opac-preview-2', hasSearched.value, page.value, selectedCategory.value, activeParams.value]),
+  enabled: computed(() => hasSearched.value),
+  queryFn: () =>
+    publicOpacService.list({
+      page: page.value,
+      search: activeParams.value.search || undefined,
+      field: activeParams.value.field,
+      category: selectedCategory.value || undefined,
+      year: activeParams.value.year || undefined,
+      author: activeParams.value.browseTag === 'Author' ? activeParams.value.browseLabel : undefined,
+      subject: activeParams.value.browseTag === 'Subject' ? activeParams.value.browseLabel : undefined,
+      publisher: activeParams.value.browseTag === 'Publisher' ? activeParams.value.browseLabel : undefined,
+      publish_location: activeParams.value.browseTag === 'PublishLocation' ? activeParams.value.browseLabel : undefined,
+      alpha: activeParams.value.browseTag === 'Alphabetical' ? activeParams.value.browseLabel : undefined,
+      rules: activeParams.value.rules.length > 0 ? activeParams.value.rules : undefined,
+      available_only: activeParams.value.availableOnly,
+      sort: activeParams.value.sort,
+    }),
+})
 </script>
 
 <template>
-  <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
-    <!-- Header OPAC (Sticky Top) -->
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6">
+  <div class="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
+    <!-- Top Header ala Portal Institusional (Referensi Desain 2) -->
+    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+      <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div class="flex items-center gap-2.5">
           <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
             <BookOpen class="h-4 w-4" aria-hidden="true" />
           </div>
-          <div>
-            <p class="text-sm font-semibold leading-tight">OPAC Perpustakaan</p>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400">Online Public Access Catalog</p>
+          <div class="min-w-0">
+            <p class="truncate text-xs font-semibold text-slate-900 sm:text-sm dark:text-white">
+              INLISLite • Perpustakaan Pusat Penelitian Kelapa Sawit
+            </p>
+            <p class="text-[10px] text-slate-500 dark:text-slate-400">
+              Online Public Access Catalog
+            </p>
           </div>
         </div>
 
-        <div class="flex items-center gap-2">
-          <button
-            type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-            @click="showTampungModal = true"
-          >
-            <Bookmark class="h-3.5 w-3.5 text-[#2563EB]" />
-            <span>Tampung</span>
-            <span class="rounded-full bg-blue-50 px-1.5 py-0.5 text-[10px] font-bold text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-300">
-              {{ tampungList.length }}
+        <div class="flex items-center gap-4">
+          <!-- Menu Navigasi Horizontal di Pojok Kanan -->
+          <nav class="hidden items-center gap-5 text-xs font-medium md:flex">
+            <button
+              type="button"
+              class="border-b-2 py-4 transition"
+              :class="!hasSearched && activeLandingSection === 'latest' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              @click="resetSearch(); activeLandingSection = 'latest'"
+            >
+              Beranda
+            </button>
+            <button
+              type="button"
+              class="border-b-2 py-4 transition"
+              :class="!hasSearched && activeLandingSection === 'browse' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              @click="resetSearch(); activeLandingSection = 'browse'"
+            >
+              Browse Katalog
+            </button>
+            <RouterLink to="/" class="text-slate-600 hover:text-slate-900 dark:text-slate-300">
+              Portal Layanan
+            </RouterLink>
+          </nav>
+
+          <div class="flex items-center gap-2">
+            <span class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
+              <Bookmark class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+              <span>Tampung ({{ tampungItems.length }})</span>
             </span>
-          </button>
-
-          <button
-            type="button"
-            class="rounded-lg border border-slate-200 bg-white p-1.5 text-slate-600 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
-            :aria-label="isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
-            @click="toggleTheme"
-          >
-            <Sun v-if="isDark" class="h-4 w-4" aria-hidden="true" />
-            <Moon v-else class="h-4 w-4" aria-hidden="true" />
-          </button>
-
-          <RouterLink
-            to="/"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
-          >
-            <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
-            <span class="hidden sm:inline">Kembali ke Portal</span>
-          </RouterLink>
+            <RouterLink
+              to="/"
+              class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium text-slate-700 hover:bg-slate-50 md:hidden dark:border-slate-700 dark:text-slate-200"
+            >
+              <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Portal</span>
+            </RouterLink>
+            <button
+              type="button"
+              class="rounded-lg border border-slate-200 p-1.5 text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800"
+              :aria-label="isDark ? 'Aktifkan mode terang' : 'Aktifkan mode gelap'"
+              @click="toggleTheme"
+            >
+              <Sun v-if="isDark" class="h-4 w-4" aria-hidden="true" />
+              <Moon v-else class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
 
-    <!-- Sticky Search & Filter Bar -->
-    <div class="sticky top-14 z-20 border-b border-slate-200/90 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
-      <div class="mx-auto max-w-6xl space-y-3 px-4 py-3.5 sm:px-6">
-        <form class="flex flex-col gap-2 sm:flex-row" @submit.prevent="submitSearch">
-          <div class="relative flex-1">
-            <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-            <input
-              v-model="searchInput"
-              type="search"
-              placeholder="Cari judul buku, pengarang, subjek, ISBN, atau nomor panggil..."
-              aria-label="Cari katalog OPAC"
-              class="w-full rounded-xl border border-slate-300 bg-white py-2 pl-10 pr-4 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
-            />
-          </div>
+    <!-- Hero Banner + Search + Koleksi Terbaru Carousel (jika belum mencari) -->
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#0F172A] text-white">
+      <div
+        aria-hidden="true"
+        class="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20"
+        :style="{ backgroundImage: `url(${portalLibraryBg})` }"
+      />
 
-          <select
-            v-model="searchField"
-            aria-label="Ruas pencarian"
-            class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-medium outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
-            @change="page = 1"
-          >
-            <option value="all">Semua Ruas</option>
-            <option value="title">Judul</option>
-            <option value="author">Pengarang</option>
-            <option value="publisher">Penerbit</option>
-            <option value="subject">Subjek</option>
-            <option value="isbn">ISBN / ISSN</option>
-            <option value="call_number">No. Panggil / DDC</option>
-          </select>
-
-          <button
-            type="submit"
-            class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8]"
-          >
-            <Search class="h-3.5 w-3.5" />
-            Cari Koleksi
-          </button>
-        </form>
-
-        <!-- Baris Filter Ringkas (Tersedia & Urutkan) -->
-        <div class="flex flex-wrap items-center justify-end gap-3">
-          <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-slate-600 dark:text-slate-300">
-            <input
-              v-model="availableOnly"
-              type="checkbox"
-              class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
-              @change="page = 1"
-            />
-            <span>Tersedia di rak saja</span>
-          </label>
-
-          <select
-            v-model="sortBy"
-            aria-label="Urutkan hasil"
-            class="rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
-            @change="page = 1"
-          >
-            <option value="popular">Paling Sering Dipinjam</option>
-            <option value="latest">Koleksi Terbaru</option>
-            <option value="title">Judul (A–Z)</option>
-          </select>
-        </div>
-      </div>
-    </div>
-
-    <main class="mx-auto max-w-6xl space-y-4 px-4 py-6 sm:px-6">
-      <!-- Filter Jenis/Kategori tepat di atas baris Menampilkan X dari Y -->
-      <div class="flex flex-wrap items-center gap-1.5">
-        <button
-          type="button"
-          class="rounded-full px-3 py-1 text-xs font-medium transition"
-          :class="
-            selectedCategory === ''
-              ? 'bg-[#2563EB] text-white'
-              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-          "
-          @click="selectCategory('')"
-        >
-          Semua Jenis
-        </button>
-        <button
-          v-for="cat in categoryFacets"
-          :key="cat.name"
-          type="button"
-          class="rounded-full px-3 py-1 text-xs font-medium transition"
-          :class="
-            selectedCategory === cat.name
-              ? 'bg-[#2563EB] text-white'
-              : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
-          "
-          @click="selectCategory(cat.name)"
-        >
-          {{ cat.name }} <span class="opacity-75">({{ cat.total }})</span>
-        </button>
-      </div>
-
-      <!-- Result Header + View Option (1/2 Kolom) sejajar kanan -->
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-slate-400">
-        <div class="flex flex-wrap items-center gap-3">
-          <p v-if="meta">
-            Menampilkan <span class="font-semibold text-slate-900 dark:text-slate-100">{{ items.length }}</span> dari
-            <span class="font-semibold text-slate-900 dark:text-slate-100">{{ meta.total }}</span> judul katalog
-            <span v-if="debouncedSearch"> untuk "<span class="font-medium text-[#2563EB]">{{ debouncedSearch }}</span>"</span>
+      <div class="relative z-10 mx-auto max-w-6xl px-4 py-8 sm:px-6" :class="hasSearched ? 'py-5' : 'py-10'">
+        <div v-if="!hasSearched" class="text-center">
+          <h1 class="text-3xl font-extrabold tracking-[0.28em] sm:text-4xl">
+            OPAC
+          </h1>
+          <p class="mt-1 text-xs font-medium uppercase tracking-widest text-blue-100">
+            Online Public Access Catalog
           </p>
-          <button
-            v-if="debouncedSearch || selectedCategory || availableOnly || sortBy !== 'popular'"
-            type="button"
-            class="font-semibold text-[#2563EB] hover:underline"
-            @click="resetFilters"
-          >
-            Reset filter
-          </button>
+          <p class="mt-0.5 text-xs text-blue-200">
+            Perpustakaan Pusat Penelitian Kelapa Sawit
+          </p>
         </div>
 
-        <!-- View Option: 1 Kolom vs 2 Kolom -->
-        <div class="inline-flex rounded-lg border border-slate-200 bg-white p-0.5 dark:border-slate-700 dark:bg-slate-900" role="group" aria-label="Pilihan tampilan">
-          <button
-            type="button"
-            title="Tampilan 1 Kolom"
-            class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition"
-            :class="viewMode === '1col' ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400' : 'text-slate-500 hover:text-slate-800'"
-            @click="viewMode = '1col'"
-          >
-            <List class="h-3.5 w-3.5" />
-            <span>1 Kolom</span>
-          </button>
-          <button
-            type="button"
-            title="Tampilan 2 Kolom"
-            class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition"
-            :class="viewMode === '2col' ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/20 dark:text-blue-400' : 'text-slate-500 hover:text-slate-800'"
-            @click="viewMode = '2col'"
-          >
-            <LayoutGrid class="h-3.5 w-3.5" />
-            <span>2 Kolom</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Loading Skeleton -->
-      <div v-if="opacQuery.isLoading.value" class="grid gap-3.5" :class="viewMode === '2col' ? 'md:grid-cols-2' : 'grid-cols-1'">
-        <div
-          v-for="i in 4"
-          :key="i"
-          class="h-32 animate-pulse rounded-xl border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900"
-        />
-      </div>
-
-      <!-- Empty State -->
-      <div
-        v-else-if="items.length === 0"
-        class="rounded-2xl border border-slate-200 bg-white p-10 text-center dark:border-slate-800 dark:bg-slate-900"
-      >
-        <p class="text-sm font-semibold text-slate-700 dark:text-slate-200">Koleksi tidak ditemukan</p>
-        <p class="mt-1 text-xs text-slate-500">Coba ubah kata kunci, ruas pencarian, atau reset filter kategori.</p>
-      </div>
-
-      <!-- List Hasil Pencarian (1 Kolom atau 2 Kolom) -->
-      <div
-        v-else
-        class="grid gap-3.5"
-        :class="viewMode === '2col' ? 'md:grid-cols-2' : 'grid-cols-1'"
-      >
-        <article
-          v-for="item in items"
-          :key="item.id"
-          class="group flex flex-col justify-between gap-4 rounded-xl border border-slate-200 bg-white p-4 shadow-xs transition hover:border-[#2563EB]/60 hover:shadow-md dark:border-slate-800 dark:bg-slate-900 dark:hover:border-blue-500/60"
-          :class="viewMode === '1col' ? 'sm:flex-row sm:items-stretch sm:p-5' : 'p-5'"
+        <!-- Bar Pencarian ala Referensi 2 (Cari + Spesifik) -->
+        <form
+          class="mx-auto max-w-3xl rounded-2xl bg-white/15 p-2 backdrop-blur-md ring-1 ring-white/25"
+          :class="hasSearched ? '' : 'mt-6'"
+          @submit.prevent="submitSearch"
         >
-          <div class="flex min-w-0 flex-1 items-start gap-4">
-            <!-- Mini DDC Spine -->
-            <div class="hidden h-24 w-16 shrink-0 flex-col items-center justify-center rounded-xl border border-blue-100 bg-gradient-to-b from-blue-50 to-slate-50 px-1.5 text-center dark:border-blue-900/50 dark:from-blue-950/40 dark:to-slate-900 sm:flex">
-              <span class="text-[9px] font-semibold uppercase tracking-wider text-slate-400">DDC</span>
-              <span class="mt-0.5 w-full truncate font-mono text-xs font-bold text-[#2563EB] dark:text-blue-400">
-                {{ item.dewey_no || 'Umum' }}
-              </span>
-              <span v-if="item.publish_year" class="mt-1 text-[10px] font-medium tabular-nums text-slate-500">
-                {{ item.publish_year }}
-              </span>
-            </div>
-
-            <!-- Metadata Bibliografis -->
-            <div class="min-w-0 flex-1 space-y-2">
-              <div class="flex flex-wrap items-center gap-1.5">
-                <span
-                  v-for="cat in item.categories"
-                  :key="cat"
-                  class="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:bg-slate-800 dark:text-slate-300"
-                >
-                  {{ cat }}
-                </span>
-                <span
-                  v-for="mt in item.media_types"
-                  :key="mt"
-                  class="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300"
-                >
-                  {{ mt }}
-                </span>
-                <span v-if="item.call_number" class="font-mono text-[11px] text-slate-500">
-                  {{ item.call_number }}
-                </span>
-              </div>
-
-              <RouterLink
-                :to="`/opac/${item.id}`"
-                class="block text-base font-semibold leading-snug tracking-tight text-slate-900 transition group-hover:text-[#2563EB] dark:text-white dark:group-hover:text-blue-400"
-              >
-                {{ item.title }}<span v-if="item.sub_title" class="font-normal text-slate-500"> : {{ item.sub_title }}</span>
-              </RouterLink>
-
-              <div class="grid gap-1 text-xs text-slate-600 dark:text-slate-300" :class="viewMode === '1col' ? 'sm:grid-cols-2 sm:gap-x-6' : 'grid-cols-1'">
-                <p class="truncate">
-                  <span class="text-slate-400">Pengarang:</span>
-                  <button
-                    v-if="item.author"
-                    type="button"
-                    class="ml-1 font-medium text-[#2563EB] hover:underline dark:text-blue-400"
-                    @click="searchByAuthor(item.author)"
-                  >
-                    {{ item.author }}
-                  </button>
-                  <span v-else class="ml-1">-</span>
-                </p>
-                <p class="truncate">
-                  <span class="text-slate-400">Penerbit:</span>
-                  <span class="ml-1">{{ [item.publish_location, item.publisher].filter(Boolean).join(': ') || '-' }}</span>
-                </p>
-                <p v-if="item.subject" class="truncate">
-                  <span class="text-slate-400">Subjek:</span>
-                  <span class="ml-1">{{ item.subject }}</span>
-                </p>
-                <p v-if="item.isbn" class="truncate font-mono text-[11px]">
-                  <span class="font-sans text-slate-400">ISBN:</span> {{ item.isbn }}
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <!-- Status, Frekuensi Pinjam & CTA Utama yang Jelas -->
-          <div
-            class="flex shrink-0 justify-between gap-3 border-t border-slate-100 pt-3 dark:border-slate-800"
-            :class="viewMode === '1col' ? 'sm:w-52 sm:flex-col sm:items-end sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0' : 'items-center'"
-          >
-            <div class="flex flex-wrap items-center gap-1.5" :class="viewMode === '1col' ? 'sm:justify-end' : ''">
-              <span
-                class="inline-flex items-center gap-1 rounded-full border border-slate-200 bg-slate-50 px-2.5 py-1 text-[11px] font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-              >
-                <TrendingUp class="h-3 w-3 text-[#2563EB]" />
-                Dipinjam {{ item.loans_count }}×
-              </span>
-
-              <StatusBadge
-                :variant="item.available_copies > 0 ? 'success' : 'warning'"
-                :label="
-                  item.available_copies > 0
-                    ? `Tersedia ${item.available_copies}/${item.total_copies} eks`
-                    : `Dipinjam (${item.total_copies} eks)`
-                "
+          <div class="flex flex-col gap-2 sm:flex-row">
+            <div class="relative flex-1">
+              <Search class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden="true" />
+              <input
+                v-model="searchInput"
+                type="search"
+                placeholder="Cari buku, jurnal, penulis, atau kata kunci..."
+                class="h-11 w-full rounded-xl bg-white pl-10 pr-4 text-sm text-slate-900 outline-none placeholder:text-slate-400"
               />
             </div>
 
-            <div class="flex items-center gap-2">
+            <div class="flex gap-2">
               <button
-                type="button"
-                title="Simpan ke daftar Tampung"
-                class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border px-3 text-xs font-semibold transition"
-                :class="
-                  isInTampung(item.id)
-                    ? 'border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300'
-                    : 'border-slate-200 bg-white text-slate-600 hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'
-                "
-                @click="
-                  toggleTampung({
-                    id: item.id,
-                    bibid: item.bibid,
-                    title: item.title,
-                    author: item.author,
-                    call_number: item.call_number,
-                  })
-                "
+                type="submit"
+                class="inline-flex h-11 flex-1 items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-5 text-sm font-semibold text-slate-950 transition hover:bg-amber-300 sm:flex-initial"
               >
-                <Bookmark class="h-3.5 w-3.5" />
-                <span v-if="viewMode === '1col'">{{ isInTampung(item.id) ? 'Ditampung' : 'Tampung' }}</span>
+                <Search class="h-4 w-4" aria-hidden="true" />
+                <span>Cari</span>
               </button>
 
-              <RouterLink
-                :to="`/opac/${item.id}`"
-                class="inline-flex h-8 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+              <button
+                type="button"
+                class="inline-flex h-11 items-center justify-center gap-1.5 rounded-xl bg-white/20 px-4 text-sm font-medium text-white ring-1 ring-white/30 transition hover:bg-white/30"
+                @click="showSpecific = !showSpecific"
               >
-                <span>Lihat Detail</span>
-                <ArrowRight class="h-3.5 w-3.5" />
-              </RouterLink>
+                <SlidersHorizontal class="h-4 w-4" aria-hidden="true" />
+                <span>Spesifik</span>
+              </button>
             </div>
           </div>
-        </article>
+
+          <!-- Panel Spesifik (Ruas, Filter, Tambah Kata Kunci) -->
+          <div
+            v-if="showSpecific"
+            class="mt-2 rounded-xl bg-white p-3.5 text-slate-900 shadow-lg dark:bg-slate-900 dark:text-slate-100"
+          >
+            <div class="grid gap-2.5 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500">Ruas Pencarian</label>
+                <select
+                  v-model="fieldInput"
+                  class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="all">Semua Ruas</option>
+                  <option value="title">Judul</option>
+                  <option value="author">Pengarang</option>
+                  <option value="publisher">Penerbit</option>
+                  <option value="subject">Subyek</option>
+                  <option value="isbn">ISBN / ISSN</option>
+                  <option value="call_number">No. Panggil</option>
+                </select>
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500">Tahun Terbit</label>
+                <input
+                  v-model="yearInput"
+                  type="text"
+                  placeholder="Mis. 2024"
+                  class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-[11px] font-medium text-slate-500">Urutan</label>
+                <select
+                  v-model="sortInput"
+                  class="h-9 w-full rounded-lg border border-slate-200 bg-slate-50 px-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="popular">Sering Dipinjam</option>
+                  <option value="latest">Koleksi Terbaru</option>
+                  <option value="title">Judul (A–Z)</option>
+                </select>
+              </div>
+            </div>
+
+            <div v-if="extraRules.length > 0" class="mt-2.5 space-y-2 border-t border-slate-100 pt-2.5 dark:border-slate-800">
+              <div v-for="(rule, idx) in extraRules" :key="idx" class="flex flex-wrap items-center gap-2">
+                <select
+                  v-model="rule.logic"
+                  class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs font-semibold dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="AND">DAN</option>
+                  <option value="OR">ATAU</option>
+                </select>
+                <select
+                  v-model="rule.field"
+                  class="h-8 rounded-lg border border-slate-200 bg-slate-50 px-2 text-xs dark:border-slate-700 dark:bg-slate-800"
+                >
+                  <option value="all">Semua Ruas</option>
+                  <option value="title">Judul</option>
+                  <option value="author">Pengarang</option>
+                  <option value="subject">Subyek</option>
+                </select>
+                <input
+                  v-model="rule.value"
+                  type="text"
+                  placeholder="Kata kunci tambahan..."
+                  class="h-8 flex-1 rounded-lg border border-slate-200 bg-white px-2.5 text-xs dark:border-slate-700 dark:bg-slate-800"
+                />
+                <button type="button" class="text-rose-600" @click="removeKeywordRule(idx)">
+                  <Trash2 class="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800">
+              <div class="flex items-center gap-3">
+                <button type="button" class="inline-flex items-center gap-1 font-medium text-[#2563EB]" @click="addKeywordRule">
+                  <Plus class="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Tambah kata kunci</span>
+                </button>
+                <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-600 dark:text-slate-300">
+                  <input v-model="availableOnlyInput" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+                  <span>Tersedia saja</span>
+                </label>
+              </div>
+              <button type="button" class="text-slate-500 hover:underline" @click="resetSearch">
+                Reset
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <!-- Showcase Carousel Koleksi Terbaru (Maksimal 5, Tinggi Tetap) -->
+        <div v-if="!hasSearched && activeLandingSection === 'latest'" class="mt-8">
+          <div class="flex items-center justify-center gap-2">
+            <h2 class="text-center text-base font-semibold tracking-tight text-white">
+              Koleksi Terbaru
+            </h2>
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-blue-100">
+              Top {{ latestItems.length }}
+            </span>
+          </div>
+
+          <div v-if="currentLatest" class="mx-auto mt-4 flex max-w-2xl items-center gap-3">
+            <button
+              type="button"
+              aria-label="Koleksi sebelumnya"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 transition hover:bg-white/25"
+              @click="prevLatest"
+            >
+              <ChevronLeft class="h-4 w-4" aria-hidden="true" />
+            </button>
+
+            <div class="flex-1 overflow-hidden rounded-2xl bg-white text-slate-900 shadow-xl sm:flex sm:h-[264px] dark:bg-slate-900 dark:text-slate-100">
+              <!-- Thumbnail Sampul Buku (Compressed WebP) -->
+              <div class="relative h-44 shrink-0 overflow-hidden bg-slate-100 sm:h-full sm:w-44 dark:bg-slate-800">
+                <img
+                  :src="getOpacBookCover(currentLatest.id, currentLatest.cover_url)"
+                  :alt="currentLatest.title"
+                  loading="lazy"
+                  class="h-full w-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
+                <span class="absolute left-2.5 top-2.5 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white shadow-xs">
+                  {{ currentLatest.media_types[0] || 'Buku' }}
+                </span>
+                <span class="absolute bottom-2.5 left-2.5 right-2.5 rounded-md bg-white/90 px-2 py-1 text-center text-[11px] font-semibold text-slate-800 backdrop-blur-xs dark:bg-slate-900/90 dark:text-slate-200">
+                  {{ currentLatest.available_copies }}/{{ currentLatest.total_copies }} Tersedia
+                </span>
+              </div>
+
+              <div class="flex min-w-0 flex-1 flex-col justify-between p-5">
+                <div class="min-w-0">
+                  <div class="h-[22px]">
+                    <span
+                      v-if="currentLatest.categories[0]"
+                      class="inline-block max-w-full truncate rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300"
+                    >
+                      {{ currentLatest.categories[0] }}
+                    </span>
+                  </div>
+                  <h3 class="mt-1.5 h-11 line-clamp-2 text-base font-bold leading-snug">
+                    <RouterLink :to="`/opac/${currentLatest.id}`" class="hover:text-[#2563EB] hover:underline">
+                      {{ currentLatest.title }}
+                    </RouterLink>
+                  </h3>
+
+                  <dl class="mt-2.5 grid grid-cols-2 gap-x-4 gap-y-2 text-xs">
+                    <div class="min-w-0">
+                      <dt class="text-[10px] font-semibold uppercase text-slate-400">Penulis</dt>
+                      <dd class="truncate font-medium">{{ currentLatest.author || '-' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                      <dt class="text-[10px] font-semibold uppercase text-slate-400">No. Panggil</dt>
+                      <dd class="truncate font-mono">{{ currentLatest.call_number || '-' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                      <dt class="text-[10px] font-semibold uppercase text-slate-400">Penerbit</dt>
+                      <dd class="truncate">{{ currentLatest.publisher || '-' }}</dd>
+                    </div>
+                    <div class="min-w-0">
+                      <dt class="text-[10px] font-semibold uppercase text-slate-400">Tahun Terbit</dt>
+                      <dd>{{ currentLatest.publish_year || '-' }}</dd>
+                    </div>
+                  </dl>
+                </div>
+
+                <div class="mt-3 flex items-center justify-between border-t border-slate-100 pt-2.5 dark:border-slate-800">
+                  <div class="flex items-center gap-1.5">
+                    <button
+                      v-for="(_, idx) in latestItems"
+                      :key="idx"
+                      type="button"
+                      :aria-label="`Koleksi ${idx + 1}`"
+                      class="h-2 rounded-full transition-all"
+                      :class="idx === latestIndex ? 'w-5 bg-[#2563EB]' : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'"
+                      @click="latestIndex = idx"
+                    />
+                  </div>
+                  <RouterLink
+                    :to="`/opac/${currentLatest.id}`"
+                    class="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                  >
+                    Lihat Detail
+                  </RouterLink>
+                </div>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              aria-label="Koleksi berikutnya"
+              class="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/15 text-white ring-1 ring-white/25 transition hover:bg-white/25"
+              @click="nextLatest"
+            >
+              <ChevronRight class="h-4 w-4" aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <main v-if="hasSearched || activeLandingSection === 'browse'" class="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:px-6">
+      <!-- Mode Browse (hanya tampil saat klik menu Browse Katalog) -->
+      <div v-if="!hasSearched && activeLandingSection === 'browse'">
+        <OpacBrowsePanel @select="handleBrowseSelect" />
       </div>
 
-      <PaginationBar
-        v-if="meta"
-        :page="meta.page"
-        :per-page="meta.per_page"
-        :total="meta.total"
-        :total-pages="meta.total_pages"
-        @update:page="page = $event"
-      />
+      <!-- Mode Hasil -->
+      <div v-else-if="hasSearched">
+        <OpacResultsPanel
+          :data="resultsQuery.data.value"
+          :loading="resultsQuery.isPending.value"
+          :error="resultsQuery.isError.value"
+          :page="page"
+          :selected-category="selectedCategory"
+          :active-filter-label="activeFilterLabel"
+          @update:page="page = $event"
+          @update:category="selectedCategory = $event; page = 1"
+          @reset="resetSearch"
+        />
+      </div>
     </main>
 
-    <!-- Modal Daftar Tampung OPAC -->
-    <div
-      v-if="showTampungModal"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
-      @click.self="showTampungModal = false"
-    >
-      <div class="w-full max-w-xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">
-        <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
-          <h3 class="text-sm font-bold">Daftar Tampung OPAC ({{ tampungList.length }})</h3>
-          <div class="flex items-center gap-2">
-            <button
-              v-if="tampungList.length > 0"
-              type="button"
-              class="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium text-rose-600 hover:bg-rose-50"
-              @click="clearTampung"
-            >
-              <Trash2 class="h-3.5 w-3.5" />
-              Kosongkan
-            </button>
-            <button type="button" class="rounded p-1 text-slate-400 hover:bg-slate-100" @click="showTampungModal = false">
-              <X class="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        <div v-if="tampungList.length === 0" class="py-8 text-center text-xs text-slate-400">
-          Belum ada koleksi di daftar tampung. Klik tombol <strong>Tampung</strong> pada buku yang ingin disimpan.
-        </div>
-
-        <div v-else class="max-h-80 divide-y divide-slate-100 overflow-y-auto dark:divide-slate-800">
-          <div v-for="t in tampungList" :key="t.id" class="flex items-center justify-between gap-3 py-2.5">
-            <RouterLink :to="`/opac/${t.id}`" class="min-w-0 flex-1 hover:text-[#2563EB]" @click="showTampungModal = false">
-              <p class="truncate text-xs font-semibold">{{ t.title }}</p>
-              <p class="truncate text-[11px] text-slate-500">{{ t.author ?? '-' }} • {{ t.call_number ?? t.bibid }}</p>
-            </RouterLink>
-            <button
-              type="button"
-              class="rounded p-1 text-slate-400 hover:text-rose-600"
-              @click="toggleTampung(t)"
-            >
-              <Trash2 class="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </div>
-    </div>
+    <footer class="mt-auto border-t border-slate-200/70 bg-white/70 py-4 text-center text-[11px] text-slate-500 dark:border-slate-800 dark:bg-slate-900/70 dark:text-slate-400">
+      INLISLite • Perpustakaan Pusat Penelitian Kelapa Sawit • © Perpustakaan Nasional Republik Indonesia
+    </footer>
   </div>
 </template>

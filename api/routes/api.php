@@ -4,6 +4,7 @@ use App\Http\Controllers\Api\V2\AcquisitionController;
 use App\Http\Controllers\Api\V2\AdminRbacController;
 use App\Http\Controllers\Api\V2\AuthController;
 use App\Http\Controllers\Api\V2\CatalogController;
+use App\Http\Controllers\Api\V2\ExternalCatalogController;
 use App\Http\Controllers\Api\V2\CirculationController;
 use App\Http\Controllers\Api\V2\CirculationExtendedController;
 use App\Http\Controllers\Api\V2\DashboardController;
@@ -23,6 +24,7 @@ Route::prefix('v2')->group(function () {
     // Public Portal Endpoints (OPAC & OAI-PMH)
     Route::prefix('public/opac')->middleware('throttle:60,1')->group(function () {
         Route::get('/catalogs', [PublicOpacController::class, 'index']);
+        Route::get('/browse', [PublicOpacController::class, 'browse']);
         Route::get('/catalogs/{id}', [PublicOpacController::class, 'show']);
     });
     Route::match(['get', 'post'], '/public/oai', [OaiPmhController::class, 'handle'])->middleware('throttle:60,1');
@@ -97,6 +99,8 @@ Route::prefix('v2')->group(function () {
             Route::get('/export-marc', [Task2ExtendedController::class, 'exportMarc']);
             Route::get('/export-tags-excel', [Task2ExtendedController::class, 'exportCatalogTagsExcel']);
             Route::post('/import-marc', [Task2ExtendedController::class, 'importMarc']);
+            Route::get('/external-search', [ExternalCatalogController::class, 'search']);
+            Route::post('/external-copy', [ExternalCatalogController::class, 'store']);
             Route::get('/', [CatalogController::class, 'index']);
             Route::post('/', [CatalogController::class, 'store']);
             Route::post('/batch-action', [CatalogController::class, 'batchAction']);

@@ -22,6 +22,12 @@ class PublicOpacController extends Controller
         $field = (string) $request->query('field', 'all');
         $category = trim((string) $request->query('category', ''));
         $year = trim((string) $request->query('year', ''));
+        $authorFilter = trim((string) $request->query('author', ''));
+        $subjectFilter = trim((string) $request->query('subject', ''));
+        $publisherFilter = trim((string) $request->query('publisher', ''));
+        $locationFilter = trim((string) $request->query('publish_location', ''));
+        $alphaFilter = trim((string) $request->query('alpha', ''));
+        $rulesJson = (string) $request->query('rules', '');
         $availableOnly = $request->boolean('available_only');
         $sort = (string) $request->query('sort', 'popular');
         $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
@@ -29,6 +35,12 @@ class PublicOpacController extends Controller
         $isDefaultListing = $search === ''
             && $category === ''
             && $year === ''
+            && $authorFilter === ''
+            && $subjectFilter === ''
+            && $publisherFilter === ''
+            && $locationFilter === ''
+            && $alphaFilter === ''
+            && $rulesJson === ''
             && ! $availableOnly
             && $sort === 'popular'
             && $page === 1
@@ -58,6 +70,7 @@ class PublicOpacController extends Controller
                 'CallNumber',
                 'PhysicalPages',
                 'OnlineLocation',
+                'CoverURL',
                 'WorkflowStatus',
                 'IsOPAC',
             ])
@@ -100,6 +113,55 @@ class PublicOpacController extends Controller
 
         if ($year !== '') {
             $query->where('PublishYear', $year);
+        }
+
+        if ($authorFilter !== '') {
+            $query->where('Author', $authorFilter);
+        }
+
+        if ($subjectFilter !== '') {
+            $query->where('Subject', $subjectFilter);
+        }
+
+        if ($publisherFilter !== '') {
+            $query->where('Publisher', $publisherFilter);
+        }
+
+        if ($locationFilter !== '') {
+            $query->where('PublishLocation', $locationFilter);
+        }
+
+        if ($alphaFilter !== '') {
+            $query->where('Title', $likeOp, $alphaFilter.'%');
+        }
+
+        if ($rulesJson !== '') {
+            $rules = json_decode($rulesJson, true);
+            if (is_array($rules)) {
+                foreach ($rules as $rule) {
+                    $val = trim((string) ($rule['value'] ?? ''));
+                    $rField = (string) ($rule['field'] ?? 'all');
+                    $logic = strtoupper((string) ($rule['logic'] ?? 'AND'));
+                    if ($val === '') {
+                        continue;
+                    }
+                    $method = $logic === 'OR' ? 'orWhere' : 'where';
+                    $query->{$method}(function ($q) use ($val, $rField, $likeOp) {
+                        match ($rField) {
+                            'title' => $q->where('Title', $likeOp, "%{$val}%")->orWhere('SubTitle', $likeOp, "%{$val}%"),
+                            'author' => $q->where('Author', $likeOp, "%{$val}%"),
+                            'publisher' => $q->where('Publisher', $likeOp, "%{$val}%"),
+                            'subject' => $q->where('Subject', $likeOp, "%{$val}%"),
+                            'isbn' => $q->where('ISBN', $likeOp, "%{$val}%")->orWhere('ISSN', $likeOp, "%{$val}%"),
+                            'call_number' => $q->where('CallNumber', $likeOp, "%{$val}%")->orWhere('DeweyNo', $likeOp, "%{$val}%"),
+                            default => $q->where('Title', $likeOp, "%{$val}%")
+                                ->orWhere('Author', $likeOp, "%{$val}%")
+                                ->orWhere('Subject', $likeOp, "%{$val}%")
+                                ->orWhere('Publisher', $likeOp, "%{$val}%"),
+                        };
+                    });
+                }
+            }
         }
 
         if ($availableOnly) {
@@ -174,6 +236,7 @@ class PublicOpacController extends Controller
                 'call_number' => $c->CallNumber,
                 'physical_pages' => $c->PhysicalPages,
                 'online_location' => $c->OnlineLocation,
+                'cover_url' => $c->CoverURL,
                 'categories' => $categories,
                 'media_types' => $mediaTypes,
                 'total_copies' => $cols->count(),
@@ -210,6 +273,60 @@ class PublicOpacController extends Controller
         return response()->json($payload);
     }
 
+    public function browse(Request $request): JsonResponse
+    {
+        $tag = (string) $request->query('tag', 'Subject');
+        $allowed = ['Author', 'Subject', 'Publisher', 'PublishLocation', 'PublishYear', 'Alphabetical'];
+        if (! in_array($tag, $allowed, true)) {
+            return ApiResponse::error('INVALID_BROWSE_TAG', 'Kategori browse tidak valid.', 422);
+        }
+
+        $items = Cache::remember("public_opac_browse_{$tag}_v1", 120, function () use ($tag) {
+            if ($tag === 'Alphabetical') {
+                $titles = Catalog::query()
+                    ->where('IsOPAC', true)
+                    ->where('WorkflowStatus', '!=', Catalog::STATUS_QUARANTINE)
+                    ->whereNotNull('Title')
+                    ->where('Title', '!=', '')
+                    ->pluck('Title');
+
+                $counts = [];
+                foreach ($titles as $title) {
+                    $first = mb_strtoupper(mb_substr(trim((string) $title), 0, 1));
+                    if ($first !== '' && preg_match('/^[A-Z0-9]$/', $first)) {
+                        $counts[$first] = ($counts[$first] ?? 0) + 1;
+                    }
+                }
+                ksort($counts);
+
+                return collect($counts)
+                    ->map(fn ($total, $letter) => ['label' => (string) $letter, 'total' => (int) $total])
+                    ->values()
+                    ->all();
+            }
+
+            return Catalog::query()
+                ->where('IsOPAC', true)
+                ->where('WorkflowStatus', '!=', Catalog::STATUS_QUARANTINE)
+                ->whereNotNull($tag)
+                ->where($tag, '!=', '')
+                ->select("{$tag} as label", DB::raw('COUNT(*) as total'))
+                ->groupBy($tag)
+                ->orderByDesc('total')
+                ->orderBy($tag)
+                ->limit(60)
+                ->get()
+                ->map(fn ($row) => ['label' => (string) $row->label, 'total' => (int) $row->total])
+                ->values()
+                ->all();
+        });
+
+        return ApiResponse::success([
+            'tag' => $tag,
+            'items' => $items,
+        ]);
+    }
+
     public function show(int $id): JsonResponse
     {
         $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
@@ -237,6 +354,7 @@ class PublicOpacController extends Controller
                 'AccompanyingMaterial',
                 'Notes',
                 'OnlineLocation',
+                'CoverURL',
                 'MarcTags',
                 'WorkflowStatus',
                 'IsOPAC',
@@ -365,6 +483,7 @@ class PublicOpacController extends Controller
             'accompanying_material' => $catalog->AccompanyingMaterial,
             'notes' => $catalog->Notes,
             'online_location' => $catalog->OnlineLocation,
+            'cover_url' => $catalog->CoverURL,
             'loans_count' => $loansCount,
             'marc_tags' => $marcTags,
             'digital_files' => $catalog->digitalFiles->map(fn ($f) => [

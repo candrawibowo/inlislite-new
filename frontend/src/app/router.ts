@@ -8,14 +8,14 @@ const router = createRouter({
       path: '/',
       name: 'portal',
       component: () => import('@/features/portal/PortalView.vue'),
-      meta: { title: 'INLISLite Portal Layanan Perpustakaan' },
+      meta: { title: 'INLISLite Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit' },
     },
     {
       path: '/opac',
       name: 'public-opac',
       component: () => import('@/features/portal/OpacView.vue'),
       meta: {
-        title: 'OPAC - INLISLite Portal Layanan',
+        title: 'OPAC - INLISLite Perpustakaan Pusat Penelitian Kelapa Sawit',
       },
     },
     {
@@ -23,7 +23,7 @@ const router = createRouter({
       name: 'public-opac-detail',
       component: () => import('@/features/portal/OpacDetailView.vue'),
       meta: {
-        title: 'Detail Katalog OPAC - INLISLite Portal Layanan',
+        title: 'Detail Katalog OPAC - INLISLite Perpustakaan Pusat Penelitian Kelapa Sawit',
       },
     },
     {

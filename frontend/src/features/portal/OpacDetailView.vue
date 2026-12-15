@@ -23,6 +23,7 @@ import {
 import { publicOpacService } from '@/services/publicOpacService'
 import { useOpacTampung } from '@/composables/useOpacTampung'
 import { useToast } from '@/composables/useToast'
+import { getOpacBookCover } from '@/utils/opacCover'
 import StatusBadge from '@/components/StatusBadge.vue'
 
 const route = useRoute()
@@ -269,14 +270,25 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
 
           <!-- Isi Informasi Sesuai INLISLite 3 -->
           <div class="mt-5 grid grid-cols-1 gap-6 lg:grid-cols-12">
-            <!-- Cover / Spine Ringkas -->
-            <div class="flex flex-col items-center justify-center rounded-xl border border-blue-100 bg-gradient-to-br from-blue-50 to-slate-50 p-6 text-center dark:border-blue-900/40 dark:from-blue-950/30 dark:to-slate-900 lg:col-span-3">
-              <BookOpen class="h-12 w-12 text-[#2563EB]" />
-              <p class="mt-3 text-xs font-bold uppercase tracking-wider text-slate-500">{{ detail.jenis_bahan }}</p>
-              <p class="mt-1 font-mono text-sm font-bold text-[#2563EB] dark:text-blue-400">
-                {{ detail.call_number || detail.dewey_no || 'Umum' }}
-              </p>
-              <p class="mt-1 font-mono text-[11px] text-slate-400">{{ detail.bibid }}</p>
+            <!-- Cover / Thumbnail Konsisten dengan Halaman Awal OPAC -->
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900 lg:col-span-3">
+              <div class="relative aspect-[3/4] w-full overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <img
+                  :src="getOpacBookCover(detail.id, detail.cover_url)"
+                  :alt="detail.title"
+                  class="h-full w-full object-cover"
+                />
+                <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
+                <span class="absolute left-3 top-3 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
+                  {{ detail.jenis_bahan }}
+                </span>
+                <div class="absolute bottom-3 left-3 right-3 text-white">
+                  <p class="font-mono text-xs font-bold">
+                    {{ detail.call_number || detail.dewey_no || 'Umum' }}
+                  </p>
+                  <p class="font-mono text-[10px] text-slate-200">{{ detail.bibid }}</p>
+                </div>
+              </div>
             </div>
 
             <!-- Tabel Metadata -->

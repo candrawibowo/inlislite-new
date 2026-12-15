@@ -158,6 +158,49 @@ export const task2Service = {
       method: 'POST',
     })
   },
+  searchExternalCatalogs(source: 'openlibrary' | 'google_books' | 'loc_sru', query: string) {
+    const qs = new URLSearchParams({ source, query }).toString()
+    return apiRequest<
+      ApiSuccess<{
+        source: string
+        query: string
+        items: Array<{
+          source: string
+          title: string
+          sub_title: string | null
+          author: string | null
+          publisher: string | null
+          publish_location: string | null
+          publish_year: string | null
+          isbn: string | null
+          subject: string | null
+          dewey_no: string | null
+          physical_pages: string | null
+          cover_url: string | null
+          marc_tags: Array<{ tag: string; ind1: string; ind2: string; value: string }> | null
+        }>
+      }>
+    >(`/catalogs/external-search?${qs}`)
+  },
+  copyExternalCatalog(payload: {
+    title: string
+    sub_title?: string | null
+    author?: string | null
+    publisher?: string | null
+    publish_location?: string | null
+    publish_year?: string | null
+    isbn?: string | null
+    subject?: string | null
+    dewey_no?: string | null
+    physical_pages?: string | null
+    cover_url?: string | null
+    marc_tags?: Array<{ tag: string; ind1: string; ind2: string; value: string }> | null
+  }) {
+    return apiRequest<ApiSuccess<{ id: number; bibid: string; title: string }>>('/catalogs/external-copy', {
+      method: 'POST',
+      body: JSON.stringify(payload),
+    })
+  },
   listArticles() {
     return apiRequest<ApiSuccess<ArticleItem[]>>('/catalogs/articles')
   },

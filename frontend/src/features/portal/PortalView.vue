@@ -138,7 +138,7 @@ const services: PortalServiceItem[] = [
               INLISLite
             </span>
             <span class="hidden text-xs text-slate-500 dark:text-slate-400 sm:inline">
-              Portal Layanan Perpustakaan
+              Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
             </span>
           </div>
         </div>
