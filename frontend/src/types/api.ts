@@ -124,22 +124,41 @@ export interface MemberEligibility {
     id: number
     member_no: string
     fullname: string
+    identity_no?: string | null
     email: string | null
+    phone?: string | null
+    address?: string | null
+    photo_url?: string | null
+    jenis_anggota_label?: string | null
+    register_date?: string | null
     status_id: number
     status_label: string
     end_date: string | null
     max_quota: number
     active_loans_count: number
     remaining_quota: number
+    loan_locations?: string[]
+    loan_collection_types?: string[]
   }
   active_loans: Array<{
     loan_item_id: number
     loan_id: string
     barcode: string | null
     title: string | null
+    author?: string | null
+    publisher?: string | null
     loan_date: string | null
     due_date: string | null
+    late_days?: number
     is_overdue: boolean
+  }>
+  loan_history?: Array<{
+    id: number
+    barcode: string | null
+    title: string | null
+    call_number: string | null
+    loan_date: string | null
+    actual_return: string | null
   }>
 }
 

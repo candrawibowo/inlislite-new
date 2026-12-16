@@ -54,8 +54,20 @@ class CirculationService
             ];
         }
 
-        $activeCount = $member->activeLoans->count();
+        $activeLoans = $member->activeLoans()
+            ->with(['collection:ID,NomorBarcode,Title,Author,Catalog_id', 'collection.catalog:ID,Publisher'])
+            ->get();
+        $activeCount = $activeLoans->count();
         $remainingQuota = max(0, $member->MaxLoanQuota - $activeCount);
+
+        $loanHistory = CollectionLoanItem::query()
+            ->select(['ID', 'CollectionLoan_id', 'Collection_id', 'LoanDate', 'ActualReturn'])
+            ->with(['collection:ID,NomorBarcode,Title,CallNumber'])
+            ->where('member_id', $member->ID)
+            ->where('LoanStatus', 'Return')
+            ->orderByDesc('ID')
+            ->limit(10)
+            ->get();
 
         if ($remainingQuota === 0) {
             $reasons[] = [
@@ -71,22 +83,41 @@ class CirculationService
                 'id' => $member->ID,
                 'member_no' => $member->MemberNo,
                 'fullname' => $member->Fullname,
+                'identity_no' => $member->IdentityNo,
                 'email' => $member->Email,
+                'phone' => $member->Phone,
+                'address' => $member->Address,
+                'photo_url' => $member->PhotoUrl,
+                'jenis_anggota_label' => $member->jenis_anggota_label,
+                'register_date' => $member->RegisterDate?->format('Y-m-d'),
                 'status_id' => $member->StatusAnggota_id,
                 'status_label' => $member->status_label,
                 'end_date' => $member->EndDate?->format('Y-m-d'),
                 'max_quota' => $member->MaxLoanQuota,
                 'active_loans_count' => $activeCount,
                 'remaining_quota' => $remainingQuota,
+                'loan_locations' => $member->LoanLocations ?? ['Perpustakaan Pusat Penelitian Kelapa Sawit', 'Perpustakaan Keliling 01'],
+                'loan_collection_types' => $member->LoanCollectionTypes ?? ['** Tidak Diketahui ***', 'Koleksi Umum', 'Koleksi Referensi'],
             ],
-            'active_loans' => $member->activeLoans->map(fn (CollectionLoanItem $item) => [
+            'active_loans' => $activeLoans->map(fn (CollectionLoanItem $item) => [
                 'loan_item_id' => $item->ID,
                 'loan_id' => $item->CollectionLoan_id,
                 'barcode' => $item->collection?->NomorBarcode,
                 'title' => $item->collection?->Title,
+                'author' => $item->collection?->Author,
+                'publisher' => $item->collection?->catalog?->Publisher,
                 'loan_date' => $item->LoanDate?->format('Y-m-d'),
                 'due_date' => $item->DueDate?->format('Y-m-d'),
+                'late_days' => $item->DueDate && Carbon::today()->gt($item->DueDate) ? Carbon::today()->diffInDays($item->DueDate) : 0,
                 'is_overdue' => $item->DueDate ? Carbon::today()->gt($item->DueDate) : false,
+            ])->values()->all(),
+            'loan_history' => $loanHistory->map(fn (CollectionLoanItem $h) => [
+                'id' => $h->ID,
+                'barcode' => $h->collection?->NomorBarcode,
+                'title' => $h->collection?->Title,
+                'call_number' => $h->collection?->CallNumber,
+                'loan_date' => $h->LoanDate?->format('Y-m-d'),
+                'actual_return' => $h->ActualReturn?->format('Y-m-d'),
             ])->values()->all(),
         ];
     }

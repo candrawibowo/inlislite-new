@@ -1,21 +1,70 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
-import { ScanBarcode, CheckCircle2, AlertCircle, Trash2, Loader2 } from 'lucide-vue-next'
+import { ScanBarcode, CheckCircle2, AlertCircle, Trash2, Loader2, Printer } from 'lucide-vue-next'
 import { circulationService } from '@/services/circulationService'
 import { ApiClientError } from '@/services/apiClient'
 import StatusBadge from '@/components/StatusBadge.vue'
-import CirculationExtendedPanel from './CirculationExtendedPanel.vue'
 import type { CollectionCheck, MemberEligibility, ReturnPreviewItem } from '@/types/api'
+
+const CirculationExtendedPanel = defineAsyncComponent(() => import('./CirculationExtendedPanel.vue'))
+const CirculationListPanel = defineAsyncComponent(() => import('./CirculationListPanel.vue'))
+const CirculationViolationsPanel = defineAsyncComponent(() => import('./CirculationViolationsPanel.vue'))
+const CirculationMemberInfoTabs = defineAsyncComponent(() => import('./CirculationMemberInfoTabs.vue'))
+const CirculationShipmentsPanel = defineAsyncComponent(() => import('./CirculationShipmentsPanel.vue'))
+
+type CirculationTab =
+  | 'loan'
+  | 'loan-continues'
+  | 'bookings'
+  | 'loan-list'
+  | 'extend'
+  | 'extend-list'
+  | 'return'
+  | 'return-continues'
+  | 'return-multiple'
+  | 'return-list'
+  | 'violations'
+  | 'opname'
+  | 'shipments'
 
 const route = useRoute()
 const queryClient = useQueryClient()
-const activeTab = computed<'loan' | 'return' | 'extended'>(() => {
-  const t = route.query.tab
-  if (t === 'return' || t === 'extended') return t
-  return 'loan'
+const activeTab = computed<CirculationTab>(() => {
+  const t = String(route.query.tab ?? 'loan')
+  const valid: CirculationTab[] = [
+    'loan', 'loan-continues', 'bookings', 'loan-list',
+    'extend', 'extend-list', 'return', 'return-continues',
+    'return-multiple', 'return-list', 'violations', 'opname', 'shipments',
+  ]
+  return valid.includes(t as CirculationTab) ? (t as CirculationTab) : 'loan'
 })
+
+const tabMeta = computed(() => {
+  const map: Record<CirculationTab, { title: string; subtitle: string }> = {
+    loan: { title: 'Entri Peminjaman', subtitle: 'Scan nomor anggota dan barcode koleksi untuk mencatat peminjaman.' },
+    'loan-continues': { title: 'Entri Peminjaman Susulan', subtitle: 'Catat peminjaman susulan dengan penyesuaian tanggal pinjam dan jatuh tempo.' },
+    bookings: { title: 'Daftar Koleksi Dipesan', subtitle: 'Kelola antrean koleksi yang dipesan melalui OPAC.' },
+    'loan-list': { title: 'Daftar Peminjaman', subtitle: 'Daftar seluruh koleksi yang sedang dipinjam anggota.' },
+    extend: { title: 'Entri Perpanjangan', subtitle: 'Perpanjang masa pinjam koleksi berdasarkan barcode.' },
+    'extend-list': { title: 'Daftar Perpanjangan', subtitle: 'Riwayat transaksi peminjaman yang pernah diperpanjang.' },
+    return: { title: 'Entri Pengembalian', subtitle: 'Scan barcode koleksi untuk pengembalian dan kalkulasi denda otomatis.' },
+    'return-continues': { title: 'Entri Pengembalian Susulan', subtitle: 'Catat pengembalian susulan per koleksi.' },
+    'return-multiple': { title: 'Entri Pengembalian Multiple', subtitle: 'Proses pengembalian banyak barcode sekaligus dalam satu transaksi.' },
+    'return-list': { title: 'Daftar Pengembalian', subtitle: 'Riwayat seluruh koleksi yang telah dikembalikan.' },
+    violations: { title: 'Data Pelanggaran', subtitle: 'Daftar denda keterlambatan, suspensi, dan status pelunasan.' },
+    opname: { title: 'Stock Opname', subtitle: 'Pemindaian dan pelaporan stok koleksi perpustakaan.' },
+    shipments: { title: 'Verifikasi Koleksi Siap Layan', subtitle: 'Verifikasi koleksi siap layan dari pengolahan ke sirkulasi.' },
+  }
+  return map[activeTab.value]
+})
+
+const isLoanTab = computed(() => activeTab.value === 'loan' || activeTab.value === 'loan-continues')
+const isReturnTab = computed(() => activeTab.value === 'return' || activeTab.value === 'return-continues' || activeTab.value === 'return-multiple')
+const continuesLoanDate = ref(new Date().toISOString().slice(0, 10))
+const continuesDueDate = ref(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10))
+const multipleBarcodesInput = ref('')
 
 // --- LOAN STATE (Stateless Cart in Vue, no $_SESSION) ---
 const memberNoInput = ref('')
@@ -104,18 +153,58 @@ async function handleCommitLoan() {
   loanSubmitting.value = true
   feedback.value = null
   try {
-    const res = await circulationService.createLoan(
-      eligibility.value.member.member_no,
-      loanCart.value.map((c) => c.barcode),
-    )
+    const barcodes = loanCart.value.map((c) => c.barcode)
+    const res =
+      activeTab.value === 'loan-continues'
+        ? await circulationService.createLoanContinues({
+            member_no: eligibility.value.member.member_no,
+            barcodes,
+            loan_date: continuesLoanDate.value || undefined,
+            due_date: continuesDueDate.value || undefined,
+          })
+        : await circulationService.createLoan(eligibility.value.member.member_no, barcodes)
     showFeedback('success', `Peminjaman ${res.data.loan_id} berhasil disimpan (${res.data.items.length} koleksi).`)
     loanCart.value = []
     await handleCheckMember()
     queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
+    queryClient.invalidateQueries({ queryKey: ['circulation-list'] })
   } catch (err) {
     showFeedback('error', err instanceof ApiClientError ? err.message : 'Gagal menyimpan peminjaman.')
   } finally {
     loanSubmitting.value = false
+  }
+}
+
+async function handleScanMultipleReturn() {
+  feedback.value = null
+  const barcodes = Array.from(
+    new Set(
+      multipleBarcodesInput.value
+        .split(/[\s,;]+/)
+        .map((b) => b.trim())
+        .filter(Boolean)
+    )
+  ).filter((b) => !returnItems.value.some((item) => item.barcode === b))
+
+  if (barcodes.length === 0) return
+
+  returnLoading.value = true
+  try {
+    const res = await circulationService.previewReturn(barcodes)
+    for (const item of res.data.items) {
+      returnItems.value.push({
+        ...item,
+        fine_amount: item.estimated_fine,
+        suspend_days: 0,
+        paid: true,
+        notes: item.late_days > 0 ? `Terlambat ${item.late_days} hari` : '',
+      })
+    }
+    multipleBarcodesInput.value = ''
+  } catch (err) {
+    showFeedback('error', err instanceof ApiClientError ? err.message : 'Gagal memeriksa barcode pengembalian multiple.')
+  } finally {
+    returnLoading.value = false
   }
 }
 
@@ -179,14 +268,17 @@ async function handleCommitReturn() {
     returnSubmitting.value = false
   }
 }
+function printPage(): void {
+  window.print()
+}
 </script>
 
 <template>
   <div class="space-y-6">
     <div>
-      <h1 class="text-2xl font-semibold tracking-tight">Sirkulasi Scan-First</h1>
+      <h1 class="text-2xl font-semibold tracking-tight">{{ tabMeta.title }}</h1>
       <p class="mt-1 text-sm text-slate-500 dark:text-slate-400">
-        Alur transaksi stateless tanpa PHP session dengan commit atomik untuk peminjaman, pengembalian, dan pelanggaran.
+        {{ tabMeta.subtitle }}
       </p>
     </div>
 
@@ -204,11 +296,20 @@ async function handleCommitReturn() {
     >
       <CheckCircle2 v-if="feedback.type === 'success'" class="h-4 w-4 shrink-0" />
       <AlertCircle v-else class="h-4 w-4 shrink-0" />
-      <span>{{ feedback.message }}</span>
+      <span class="flex-1">{{ feedback.message }}</span>
+      <button
+        v-if="feedback.type === 'success'"
+        type="button"
+        class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-semibold text-white hover:bg-emerald-700"
+        @click="printPage"
+      >
+        <Printer class="h-3.5 w-3.5" aria-hidden="true" />
+        <span>Cetak Slip / Struk</span>
+      </button>
     </div>
 
-    <!-- TAB 1: PEMINJAMAN SPLIT-PANE -->
-    <div v-if="activeTab === 'loan'" class="grid gap-6 lg:grid-cols-12">
+    <!-- TAB PEMINJAMAN & PEMINJAMAN SUSULAN -->
+    <div v-if="isLoanTab" class="grid gap-6 lg:grid-cols-12">
       <!-- Panel Kiri: Cek Anggota -->
       <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:col-span-5">
         <h2 class="text-base font-semibold">1. Identifikasi Anggota</h2>
@@ -264,9 +365,9 @@ async function handleCommitReturn() {
         </div>
       </section>
 
-      <!-- Panel Kanan: Keranjang Scan & Checkout -->
+      <!-- Panel Kanan: Input Nomor Barcode Koleksi -->
       <section class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900 lg:col-span-7">
-        <h2 class="text-base font-semibold">2. Scan Barcode Koleksi</h2>
+        <h2 class="text-base font-semibold">2. Input Nomor Barcode Koleksi</h2>
 
         <form class="flex gap-2" @submit.prevent="handleAddLoanBarcode">
           <input
@@ -317,6 +418,17 @@ async function handleCommitReturn() {
           </li>
         </ul>
 
+        <div v-if="activeTab === 'loan-continues'" class="grid gap-3 rounded-lg border border-blue-200/80 bg-blue-50/50 p-3 sm:grid-cols-2 dark:border-blue-900/50 dark:bg-blue-950/20">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Pinjam Susulan</label>
+            <input v-model="continuesLoanDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Harus Kembali</label>
+            <input v-model="continuesDueDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
+          </div>
+        </div>
+
         <div class="flex justify-end">
           <button
             type="button"
@@ -329,23 +441,47 @@ async function handleCommitReturn() {
           </button>
         </div>
       </section>
+
+      <!-- 4 Tab Informasi Anggota + Koleksi Yang Masih Dipinjam (INLISLite 3) -->
+      <CirculationMemberInfoTabs
+        v-if="eligibility"
+        :eligibility="eligibility"
+        class="lg:col-span-12"
+      />
     </div>
 
-    <!-- TAB 2: PENGEMBALIAN + PELANGGARAN ATOMIK -->
+    <!-- TAB PENGEMBALIAN (TUNGGAL, SUSULAN, MULTIPLE) -->
     <section
-      v-else-if="activeTab === 'return'"
+      v-else-if="isReturnTab"
       class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
     >
       <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 class="text-base font-semibold">Pengembalian & Pelanggaran Terpadu</h2>
+          <h2 class="text-base font-semibold">{{ tabMeta.title }}</h2>
           <p class="text-xs text-slate-500">
-            Coba scan <code>B0004</code> (data seeder terlambat 3 hari) untuk melihat kalkulasi denda & commit atomik.
+            {{ tabMeta.subtitle }}
           </p>
         </div>
       </div>
 
-      <form class="flex max-w-lg gap-2" @submit.prevent="handleScanReturnBarcode">
+      <form v-if="activeTab === 'return-multiple'" class="space-y-2" @submit.prevent="handleScanMultipleReturn">
+        <textarea
+          v-model="multipleBarcodesInput"
+          rows="3"
+          placeholder="Tempel banyak barcode sekaligus (pisahkan dengan baris baru, koma, atau spasi)..."
+          class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950"
+        />
+        <button
+          type="submit"
+          :disabled="returnLoading"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+        >
+          <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
+          <span>Periksa Semua Barcode</span>
+        </button>
+      </form>
+
+      <form v-else class="flex max-w-lg gap-2" @submit.prevent="handleScanReturnBarcode">
         <input
           v-model="returnBarcodeInput"
           type="text"
@@ -432,6 +568,17 @@ async function handleCommitReturn() {
           </div>
         </div>
 
+        <div v-if="activeTab === 'loan-continues'" class="grid gap-3 rounded-lg border border-blue-200/80 bg-blue-50/50 p-3 sm:grid-cols-2 dark:border-blue-900/50 dark:bg-blue-950/20">
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Pinjam Susulan</label>
+            <input v-model="continuesLoanDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
+          </div>
+          <div>
+            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Harus Kembali</label>
+            <input v-model="continuesDueDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
+          </div>
+        </div>
+
         <div class="flex justify-end">
           <button
             type="button"
@@ -446,9 +593,22 @@ async function handleCommitReturn() {
       </div>
     </section>
 
-    <!-- TAB 3: PERPANJANGAN, BOOKING & STOCK OPNAME -->
+    <!-- TAB DAFTAR (PEMINJAMAN, PENGEMBALIAN, PERPANJANGAN) -->
+    <CirculationListPanel
+      v-else-if="activeTab === 'loan-list' || activeTab === 'return-list' || activeTab === 'extend-list'"
+      :mode="activeTab"
+    />
+
+    <!-- TAB DATA PELANGGARAN -->
+    <CirculationViolationsPanel v-else-if="activeTab === 'violations'" />
+
+    <!-- TAB PENERIMAAN KOLEKSI -->
+    <CirculationShipmentsPanel v-else-if="activeTab === 'shipments'" />
+
+    <!-- TAB PERPANJANGAN, BOOKING & STOCK OPNAME -->
     <CirculationExtendedPanel
       v-else
+      :section="activeTab === 'extend' ? 'extend' : activeTab === 'bookings' ? 'bookings' : 'opname'"
       @notify="showFeedback($event.type, $event.message)"
     />
   </div>

@@ -3,11 +3,13 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
+use App\Models\Collection;
 use App\Models\CollectionLoanItem;
 use App\Services\CirculationService;
 use App\Support\ApiResponse;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use RuntimeException;
 
 class CirculationController extends Controller
@@ -108,10 +110,52 @@ class CirculationController extends Controller
     {
         $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
         $status = $request->query('status');
+        $search = trim((string) $request->query('search', ''));
+        $criteria = (string) $request->query('criteria', 'all');
+        $extendedOnly = $request->boolean('extended_only');
+        $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
-        $query = CollectionLoanItem::with(['member', 'collection'])->orderByDesc('ID');
+        $query = CollectionLoanItem::query()
+            ->select([
+                'ID',
+                'CollectionLoan_id',
+                'member_id',
+                'Collection_id',
+                'LoanDate',
+                'DueDate',
+                'ActualReturn',
+                'LateDays',
+                'LoanStatus',
+            ])
+            ->with([
+                'member:ID,MemberNo,Fullname',
+                'collection:ID,NomorBarcode,Title,Author,Catalog_id,LocationLibraryName',
+                'collection.catalog:ID,Publisher',
+                'loan:ID,ExtendCount',
+            ])
+            ->orderByDesc('ID');
+
         if ($status && in_array($status, ['Loan', 'Return'], true)) {
             $query->where('LoanStatus', $status);
+        }
+
+        if ($extendedOnly) {
+            $query->whereHas('loan', fn ($q) => $q->where('ExtendCount', '>', 0));
+        }
+
+        if ($search !== '') {
+            $query->where(function ($q) use ($search, $criteria, $likeOp) {
+                match ($criteria) {
+                    'member_no' => $q->whereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$search}%")),
+                    'member_name' => $q->whereHas('member', fn ($mq) => $mq->where('Fullname', $likeOp, "%{$search}%")),
+                    'loan_id' => $q->where('CollectionLoan_id', $likeOp, "%{$search}%"),
+                    'barcode' => $q->whereHas('collection', fn ($cq) => $cq->where('NomorBarcode', $likeOp, "%{$search}%")),
+                    'title' => $q->whereHas('collection', fn ($cq) => $cq->where('Title', $likeOp, "%{$search}%")),
+                    default => $q->where('CollectionLoan_id', $likeOp, "%{$search}%")
+                        ->orWhereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$search}%")->orWhere('Fullname', $likeOp, "%{$search}%"))
+                        ->orWhereHas('collection', fn ($cq) => $cq->where('NomorBarcode', $likeOp, "%{$search}%")->orWhere('Title', $likeOp, "%{$search}%")),
+                };
+            });
         }
 
         $paginator = $query->paginate($perPage);
@@ -122,13 +166,34 @@ class CirculationController extends Controller
             'member_name' => $item->member?->Fullname,
             'barcode' => $item->collection?->NomorBarcode,
             'title' => $item->collection?->Title,
+            'author' => $item->collection?->Author,
+            'publisher' => $item->collection?->catalog?->Publisher,
+            'location_library' => $item->collection?->LocationLibraryName,
             'loan_date' => $item->LoanDate?->format('Y-m-d'),
             'due_date' => $item->DueDate?->format('Y-m-d'),
             'actual_return' => $item->ActualReturn?->format('Y-m-d'),
             'late_days' => $item->LateDays,
+            'extend_count' => (int) ($item->loan?->ExtendCount ?? 0),
             'status' => $item->LoanStatus,
         ]);
 
         return ApiResponse::paginated($paginator);
+    }
+
+    public function destroyLoanItem(int $id): JsonResponse
+    {
+        $item = CollectionLoanItem::find($id);
+        if (! $item) {
+            return ApiResponse::error('LOAN_ITEM_NOT_FOUND', 'Transaksi sirkulasi tidak ditemukan.', 404);
+        }
+
+        DB::transaction(function () use ($item) {
+            if ($item->LoanStatus === 'Loan' && $item->Collection_id) {
+                Collection::where('ID', $item->Collection_id)->update(['Status_id' => Collection::STATUS_AVAILABLE]);
+            }
+            $item->delete();
+        });
+
+        return ApiResponse::success(['id' => $id], 'Item transaksi sirkulasi berhasil dihapus.');
     }
 }

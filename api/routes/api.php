@@ -13,6 +13,7 @@ use App\Http\Controllers\Api\V2\MemberController;
 use App\Http\Controllers\Api\V2\OaiPmhController;
 use App\Http\Controllers\Api\V2\Parity100Controller;
 use App\Http\Controllers\Api\V2\PublicOpacController;
+use App\Http\Controllers\Api\V2\RegionController;
 use App\Http\Controllers\Api\V2\ReportSettingController;
 use App\Http\Controllers\Api\V2\SupportServiceController;
 use App\Http\Controllers\Api\V2\Task2ExtendedController;
@@ -28,6 +29,10 @@ Route::prefix('v2')->group(function () {
         Route::get('/catalogs/{id}', [PublicOpacController::class, 'show']);
     });
     Route::match(['get', 'post'], '/public/oai', [OaiPmhController::class, 'handle'])->middleware('throttle:60,1');
+    Route::prefix('public/regions')->middleware('throttle:60,1')->group(function () {
+        Route::get('/provinces', [RegionController::class, 'provinces']);
+        Route::get('/regencies/{provinceCode}', [RegionController::class, 'regencies']);
+    });
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);
@@ -59,6 +64,16 @@ Route::prefix('v2')->group(function () {
         Route::prefix('circulation')->group(function () {
             Route::get('/loans', [CirculationController::class, 'recentLoans']);
             Route::post('/loans', [CirculationController::class, 'storeLoan']);
+            Route::post('/loans/continues', [CirculationExtendedController::class, 'storeLoanContinues']);
+            Route::delete('/loans/{id}', [CirculationController::class, 'destroyLoanItem']);
+            Route::get('/violations', [CirculationExtendedController::class, 'listViolations']);
+            Route::post('/violations', [CirculationExtendedController::class, 'createViolation']);
+            Route::post('/violations/{id}/pay', [CirculationExtendedController::class, 'payViolation']);
+            Route::delete('/violations/{id}', [CirculationExtendedController::class, 'deleteViolation']);
+            Route::delete('/bookings/{id}', [CirculationExtendedController::class, 'deleteBooking']);
+            Route::get('/stock-opname/sessions/{id}/detail', [CirculationExtendedController::class, 'stockOpnameDetail']);
+            Route::delete('/stock-opname/sessions/{id}', [CirculationExtendedController::class, 'deleteStockOpname']);
+            Route::post('/shipments/verify-barcode', [CirculationExtendedController::class, 'verifyShipmentByBarcode']);
             Route::get('/members/{memberNo}/eligibility', [CirculationController::class, 'memberEligibility']);
             Route::get('/collections/{barcode}/check', [CirculationController::class, 'checkCollection']);
             Route::post('/returns/preview', [CirculationController::class, 'previewReturn']);

@@ -114,4 +114,12 @@ export const memberService = {
       method: 'DELETE',
     })
   },
+  listProvinces() {
+    return apiRequest<ApiSuccess<Array<{ code: string; name: string }>>>('/public/regions/provinces')
+  },
+  listRegencies(provinceCode: string) {
+    return apiRequest<ApiSuccess<Array<{ code: string; name: string }>>>(
+      `/public/regions/regencies/${encodeURIComponent(provinceCode)}`
+    )
+  },
 }

@@ -19,6 +19,9 @@ class OaiPmhController extends Controller
     {
         $verb = trim((string) $request->input('verb', ''));
         $baseUrl = $request->url();
+        if (strtolower((string) $request->header('x-forwarded-proto', '')) === 'https' && str_starts_with($baseUrl, 'http://')) {
+            $baseUrl = 'https://' . substr($baseUrl, 7);
+        }
 
         $doc = new DOMDocument('1.0', 'UTF-8');
         $doc->formatOutput = true;
@@ -72,11 +75,16 @@ class OaiPmhController extends Controller
             ? Carbon::parse((string) $earliest)->utc()->format('Y-m-d\TH:i:s\Z')
             : '2024-01-01T00:00:00Z';
 
+        $configuredMail = (string) config('mail.from.address', '');
+        $adminEmail = ($configuredMail !== '' && $configuredMail !== 'hello@example.com')
+            ? $configuredMail
+            : 'admin@ioprilibrary.local';
+
         $identify = $doc->createElement('Identify');
         $identify->appendChild($doc->createElement('repositoryName', 'Iopri Library - INLISLite OAI-PMH Repository'));
         $identify->appendChild($doc->createElement('baseURL', $baseUrl));
         $identify->appendChild($doc->createElement('protocolVersion', '2.0'));
-        $identify->appendChild($doc->createElement('adminEmail', (string) config('mail.from.address', 'admin@ioprilibrary.local')));
+        $identify->appendChild($doc->createElement('adminEmail', $adminEmail));
         $identify->appendChild($doc->createElement('earliestDatestamp', $earliestDate));
         $identify->appendChild($doc->createElement('deletedRecord', 'no'));
         $identify->appendChild($doc->createElement('granularity', 'YYYY-MM-DDThh:mm:ssZ'));

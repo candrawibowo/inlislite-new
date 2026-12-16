@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { useMutation, useQueryClient } from '@tanstack/vue-query'
+import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Loader2, Printer, RotateCcw, UserPlus } from 'lucide-vue-next'
 import { memberService } from '@/services/memberService'
 import { adminMediaService } from '@/services/adminMediaService'
@@ -100,6 +100,100 @@ watch(
     }
   }
 )
+
+const provincesQuery = useQuery({
+  queryKey: ['regions', 'provinces'],
+  queryFn: () => memberService.listProvinces(),
+  staleTime: Infinity,
+})
+
+const provincesList = computed(() => provincesQuery.data.value?.data ?? [])
+
+const selectedProvinceCode = computed(
+  () => provincesList.value.find((p) => p.name === form.value.province)?.code ?? ''
+)
+
+const regenciesQuery = useQuery({
+  queryKey: ['regions', 'regencies', selectedProvinceCode],
+  queryFn: () => memberService.listRegencies(selectedProvinceCode.value),
+  enabled: computed(() => selectedProvinceCode.value.length > 0),
+  staleTime: Infinity,
+})
+
+const regenciesList = computed(() => regenciesQuery.data.value?.data ?? [])
+
+const selectedProvinceNowCode = computed(
+  () => provincesList.value.find((p) => p.name === form.value.province_now)?.code ?? ''
+)
+
+const regenciesNowQuery = useQuery({
+  queryKey: ['regions', 'regencies', selectedProvinceNowCode],
+  queryFn: () => memberService.listRegencies(selectedProvinceNowCode.value),
+  enabled: computed(() => selectedProvinceNowCode.value.length > 0 && !form.value.same_address),
+  staleTime: Infinity,
+})
+
+const regenciesNowList = computed(() =>
+  form.value.same_address ? regenciesList.value : (regenciesNowQuery.data.value?.data ?? [])
+)
+
+function onProvinceChange() {
+  form.value.city = ''
+}
+
+function onProvinceNowChange() {
+  form.value.city_now = ''
+}
+
+const isNumericIdentityType = computed(() =>
+  ['KTP', 'SIM', 'NIP', 'Kartu Pelajar / Mahasiswa'].includes(form.value.identity_type)
+)
+
+watch(
+  () => form.value.identity_type,
+  () => {
+    if (isNumericIdentityType.value && form.value.identity_no) {
+      form.value.identity_no = form.value.identity_no.replace(/\D/g, '')
+    }
+  }
+)
+
+const ALLOWED_NAV_KEYS = new Set([
+  'Backspace',
+  'Delete',
+  'Tab',
+  'Escape',
+  'Enter',
+  'ArrowLeft',
+  'ArrowRight',
+  'ArrowUp',
+  'ArrowDown',
+  'Home',
+  'End',
+])
+
+function blockNonDigitKey(event: KeyboardEvent, active = true) {
+  if (!active) return
+  if (event.ctrlKey || event.metaKey || event.altKey || ALLOWED_NAV_KEYS.has(event.key)) {
+    return
+  }
+  if (!/^\d$/.test(event.key)) {
+    event.preventDefault()
+  }
+}
+
+function sanitizeDigits(event: Event, assign: (digits: string) => void, active = true) {
+  const input = event.target as HTMLInputElement
+  if (!active) {
+    assign(input.value)
+    return
+  }
+  const digits = input.value.replace(/\D/g, '')
+  if (input.value !== digits) {
+    input.value = digits
+  }
+  assign(digits)
+}
 
 watch(
   () => form.value.register_date,
@@ -315,11 +409,15 @@ async function printCreatedCard(): Promise<void> {
               Nomor Identitas <span class="text-rose-500">*</span>
             </label>
             <input
-              v-model="form.identity_no"
+              :value="form.identity_no"
               type="text"
+              :inputmode="isNumericIdentityType ? 'numeric' : 'text'"
+              :maxlength="form.identity_type === 'KTP' ? 16 : undefined"
               required
-              placeholder="Masukkan nomor identitas..."
+              :placeholder="form.identity_type === 'KTP' ? 'Masukkan 16 digit NIK (angka saja)...' : 'Masukkan nomor identitas...'"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              @keydown="blockNonDigitKey($event, isNumericIdentityType)"
+              @input="sanitizeDigits($event, (val) => { form.identity_no = val }, isNumericIdentityType)"
             />
           </div>
 
@@ -357,22 +455,32 @@ async function printCreatedCard(): Promise<void> {
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Provinsi</label>
-            <input
+            <select
               v-model="form.province"
-              type="text"
-              placeholder="Mis. Sumatera Utara"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
-            />
+              @change="onProvinceChange"
+            >
+              <option value="">{{ provincesQuery.isLoading.value ? 'Memuat provinsi...' : '-- Pilih Provinsi --' }}</option>
+              <option v-for="prov in provincesList" :key="prov.code" :value="prov.name">
+                {{ prov.name }}
+              </option>
+            </select>
           </div>
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Kabupaten/Kota</label>
-            <input
+            <select
               v-model="form.city"
-              type="text"
-              placeholder="Mis. Kota Medan"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
-            />
+              :disabled="!selectedProvinceCode || regenciesQuery.isLoading.value"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
+            >
+              <option value="">
+                {{ !selectedProvinceCode ? '-- Pilih Provinsi Dahulu --' : regenciesQuery.isLoading.value ? 'Memuat kabupaten/kota...' : '-- Pilih Kabupaten/Kota --' }}
+              </option>
+              <option v-for="reg in regenciesList" :key="reg.code" :value="reg.name">
+                {{ reg.name }}
+              </option>
+            </select>
           </div>
 
           <div class="md:col-span-2">
@@ -395,43 +503,58 @@ async function printCreatedCard(): Promise<void> {
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Provinsi Tinggal Sekarang</label>
-            <input
+            <select
               v-model="form.province_now"
-              type="text"
               :disabled="form.same_address"
-              placeholder="Provinsi tinggal sekarang..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
-            />
+              @change="onProvinceNowChange"
+            >
+              <option value="">{{ provincesQuery.isLoading.value ? 'Memuat provinsi...' : '-- Pilih Provinsi --' }}</option>
+              <option v-for="prov in provincesList" :key="prov.code" :value="prov.name">
+                {{ prov.name }}
+              </option>
+            </select>
           </div>
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Kabupaten/Kota</label>
-            <input
+            <select
               v-model="form.city_now"
-              type="text"
-              :disabled="form.same_address"
-              placeholder="Kabupaten/Kota tinggal sekarang..."
+              :disabled="form.same_address || !selectedProvinceNowCode || regenciesNowQuery.isLoading.value"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
-            />
+            >
+              <option value="">
+                {{ !selectedProvinceNowCode ? '-- Pilih Provinsi Dahulu --' : regenciesNowQuery.isLoading.value ? 'Memuat kabupaten/kota...' : '-- Pilih Kabupaten/Kota --' }}
+              </option>
+              <option v-for="reg in regenciesNowList" :key="reg.code" :value="reg.name">
+                {{ reg.name }}
+              </option>
+            </select>
           </div>
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nomor Handphone</label>
             <input
-              v-model="form.phone"
+              :value="form.phone"
               type="text"
+              inputmode="numeric"
               placeholder="08xxxxxxxxxx"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              @keydown="blockNonDigitKey($event)"
+              @input="sanitizeDigits($event, (val) => { form.phone = val })"
             />
           </div>
 
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Telepon</label>
             <input
-              v-model="form.home_phone"
+              :value="form.home_phone"
               type="text"
-              placeholder="061-xxxxxx"
+              inputmode="numeric"
+              placeholder="061xxxxxx"
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              @keydown="blockNonDigitKey($event)"
+              @input="sanitizeDigits($event, (val) => { form.home_phone = val })"
             />
           </div>
 
@@ -517,10 +640,13 @@ async function printCreatedCard(): Promise<void> {
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Telepon Institusi</label>
               <input
-                v-model="form.institution_phone"
+                :value="form.institution_phone"
                 type="text"
-                placeholder="Nomor telepon institusi..."
+                inputmode="numeric"
+                placeholder="Nomor telepon institusi (angka saja)..."
                 class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                @keydown="blockNonDigitKey($event)"
+                @input="sanitizeDigits($event, (val) => { form.institution_phone = val })"
               />
             </div>
             <div class="md:col-span-2">
@@ -561,10 +687,13 @@ async function printCreatedCard(): Promise<void> {
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Telp Darurat</label>
               <input
-                v-model="form.emergency_phone"
+                :value="form.emergency_phone"
                 type="text"
-                placeholder="No. telepon darurat..."
+                inputmode="numeric"
+                placeholder="No. telepon darurat (angka saja)..."
                 class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                @keydown="blockNonDigitKey($event)"
+                @input="sanitizeDigits($event, (val) => { form.emergency_phone = val })"
               />
             </div>
             <div>
