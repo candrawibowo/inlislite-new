@@ -47,6 +47,8 @@ interface NavChild {
   labelEn: string
   path: string
   tab: string
+  report?: string
+  children?: NavChild[]
 }
 
 interface NavItem {
@@ -135,7 +137,18 @@ const navItems: NavItem[] = [
       { label: 'Verifikasi Koleksi Siap Layan', labelEn: 'Collection Verification', path: '/backoffice/circulation', tab: 'shipments' },
     ],
   },
-  { name: 'guestbook', label: 'Buku Tamu', labelEn: 'Guestbook', to: '/backoffice/guestbook', icon: ClipboardCheck },
+  {
+    name: 'guestbook',
+    label: 'Buku Tamu',
+    labelEn: 'Guestbook',
+    to: '/backoffice/guestbook',
+    icon: ClipboardCheck,
+    children: [
+      { label: 'Anggota', labelEn: 'Members', path: '/backoffice/guestbook', tab: 'anggota' },
+      { label: 'Non Anggota', labelEn: 'Non Members', path: '/backoffice/guestbook', tab: 'nonanggota' },
+      { label: 'Rombongan', labelEn: 'Group', path: '/backoffice/guestbook', tab: 'rombongan' },
+    ],
+  },
   {
     name: 'opac',
     label: 'Opac',
@@ -144,7 +157,9 @@ const navItems: NavItem[] = [
     icon: Globe,
     children: [
       { label: 'Koleksi Tayang OPAC', labelEn: 'Published OPAC', path: '/backoffice/opac', tab: 'published' },
-      { label: 'Riwayat Pencarian OPAC', labelEn: 'Search History', path: '/backoffice/opac', tab: 'history' },
+      { label: 'Histori Pencarian Sederhana', labelEn: 'Simple Search History', path: '/backoffice/opac', tab: 'simple' },
+      { label: 'Histori Pencarian Lanjut', labelEn: 'Advanced Search History', path: '/backoffice/opac', tab: 'advanced' },
+      { label: 'Histori Pencarian Telusur', labelEn: 'Browse History', path: '/backoffice/opac', tab: 'browse' },
     ],
   },
   {
@@ -158,8 +173,38 @@ const navItems: NavItem[] = [
       { label: 'Riwayat Pencarian LKD', labelEn: 'LKD History', path: '/backoffice/digital', tab: 'history' },
     ],
   },
-  { name: 'read-on-location', label: 'Baca Ditempat', labelEn: 'Read On Location', to: '/backoffice/read-on-location', icon: BookOpen },
-  { name: 'reports', label: 'Laporan', labelEn: 'Reports', to: '/backoffice/reports', icon: BarChart3 },
+  {
+    name: 'read-on-location',
+    label: 'Baca Ditempat',
+    labelEn: 'Read On Location',
+    to: '/backoffice/read-on-location',
+    icon: BookOpen,
+    children: [
+      { label: 'Anggota', labelEn: 'Members', path: '/backoffice/read-on-location', tab: 'anggota' },
+      { label: 'Non Anggota', labelEn: 'Non Members', path: '/backoffice/read-on-location', tab: 'nonanggota' },
+      { label: 'Pengembalian Koleksi Baca Ditempat', labelEn: 'Return Read On Location', path: '/backoffice/read-on-location', tab: 'returned' },
+    ],
+  },
+  {
+    name: 'reports',
+    label: 'Laporan',
+    labelEn: 'Reports',
+    to: '/backoffice/reports',
+    icon: BarChart3,
+    children: [
+      { label: 'Katalog', labelEn: 'Catalogs', path: '/backoffice/reports', tab: 'katalog' },
+      { label: 'Koleksi', labelEn: 'Collections', path: '/backoffice/reports', tab: 'koleksi' },
+      { label: 'Anggota', labelEn: 'Members', path: '/backoffice/reports', tab: 'anggota' },
+      { label: 'Sirkulasi', labelEn: 'Circulation', path: '/backoffice/reports', tab: 'sirkulasi' },
+      { label: 'Buku Tamu', labelEn: 'Guestbook', path: '/backoffice/reports', tab: 'buku_tamu' },
+      { label: 'Loker', labelEn: 'Lockers', path: '/backoffice/reports', tab: 'loker' },
+      { label: 'Baca Ditempat', labelEn: 'Read On Location', path: '/backoffice/reports', tab: 'baca_ditempat' },
+      { label: 'OPAC', labelEn: 'OPAC', path: '/backoffice/reports', tab: 'opac' },
+      { label: 'Artikel', labelEn: 'Articles', path: '/backoffice/reports', tab: 'artikel' },
+      { label: 'SMS Gateway', labelEn: 'SMS Gateway', path: '/backoffice/reports', tab: 'sms' },
+      { label: 'Deposit', labelEn: 'Deposit', path: '/backoffice/reports', tab: 'deposit' },
+    ],
+  },
   {
     name: 'administration',
     label: 'Administrasi',
@@ -176,12 +221,16 @@ const navItems: NavItem[] = [
 ]
 
 const openGroups = ref<Record<string, boolean>>({})
+const openSubGroups = ref<Record<string, boolean>>({})
 
 watch(
-  () => route.name,
-  (name) => {
+  [() => route.name, () => route.query.tab],
+  ([name, tab]) => {
     if (name) {
       openGroups.value[String(name)] = true
+      if (typeof tab === 'string' && tab !== '') {
+        openSubGroups.value[`${String(name)}:${tab}`] = true
+      }
     }
   },
   { immediate: true },
@@ -191,9 +240,17 @@ function toggleGroup(name: string) {
   openGroups.value[name] = !openGroups.value[name]
 }
 
+function toggleSubGroup(key: string) {
+  openSubGroups.value[key] = !openSubGroups.value[key]
+}
+
 function isChildActive(item: NavItem, child: NavChild): boolean {
   if (route.name !== item.name) return false
   const currentTab = typeof route.query.tab === 'string' ? route.query.tab : item.children?.[0]?.tab
+  if (child.report) {
+    const currentReport = typeof route.query.report === 'string' ? route.query.report : child.report
+    return currentTab === child.tab && currentReport === child.report
+  }
   return currentTab === child.tab
 }
 
@@ -296,7 +353,46 @@ onMounted(() => {
                 <div class="accordion-inner">
                   <ul class="mt-0.5 space-y-0.5 border-l border-slate-200 pl-3 ml-5 dark:border-slate-800">
                     <li v-for="child in item.children" :key="child.tab">
+                      <template v-if="child.children && child.children.length > 0">
+                        <button
+                          type="button"
+                          class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
+                          :class="
+                            isChildActive(item, child)
+                              ? 'bg-blue-50/70 text-[#2563EB] dark:bg-blue-500/10 dark:text-blue-300'
+                              : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                          "
+                          @click="toggleSubGroup(`${item.name}:${child.tab}`)"
+                        >
+                          <span>{{ child.label }}</span>
+                          <ChevronRight
+                            class="h-3 w-3 shrink-0 transition-transform duration-150"
+                            :class="openSubGroups[`${item.name}:${child.tab}`] ? 'rotate-90' : ''"
+                            aria-hidden="true"
+                          />
+                        </button>
+                        <ul
+                          v-show="openSubGroups[`${item.name}:${child.tab}`]"
+                          class="mt-0.5 ml-2.5 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-slate-800"
+                        >
+                          <li v-for="sub in child.children" :key="`${sub.tab}-${sub.report}`">
+                            <RouterLink
+                              :to="{ path: sub.path, query: { tab: sub.tab, report: sub.report } }"
+                              :tabindex="openGroups[item.name] ? 0 : -1"
+                              class="block rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
+                              :class="
+                                isChildActive(item, sub)
+                                  ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                                  : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
+                              "
+                            >
+                              {{ sub.label }}
+                            </RouterLink>
+                          </li>
+                        </ul>
+                      </template>
                       <RouterLink
+                        v-else
                         :to="{ path: child.path, query: { tab: child.tab } }"
                         :tabindex="openGroups[item.name] ? 0 : -1"
                         class="block rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
@@ -391,7 +487,31 @@ onMounted(() => {
                   <div class="accordion-inner">
                     <ul class="ml-7 space-y-0.5 border-l border-slate-200 pl-3 dark:border-slate-800">
                       <li v-for="child in item.children" :key="child.tab">
+                        <template v-if="child.children && child.children.length > 0">
+                          <button
+                            type="button"
+                            class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs"
+                            :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                            @click="toggleSubGroup(`${item.name}:${child.tab}`)"
+                          >
+                            <span>{{ child.label }}</span>
+                            <ChevronRight class="h-3 w-3 transition-transform" :class="openSubGroups[`${item.name}:${child.tab}`] ? 'rotate-90' : ''" />
+                          </button>
+                          <ul v-show="openSubGroups[`${item.name}:${child.tab}`]" class="ml-3 space-y-0.5 border-l border-slate-200 pl-2.5 dark:border-slate-800">
+                            <li v-for="sub in child.children" :key="`${sub.tab}-${sub.report}`">
+                              <RouterLink
+                                :to="{ path: sub.path, query: { tab: sub.tab, report: sub.report } }"
+                                class="block rounded-md px-2 py-1 text-[11px]"
+                                :class="isChildActive(item, sub) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                                @click="mobileNavOpen = false"
+                              >
+                                {{ sub.label }}
+                              </RouterLink>
+                            </li>
+                          </ul>
+                        </template>
                         <RouterLink
+                          v-else
                           :to="{ path: child.path, query: { tab: child.tab } }"
                           :tabindex="openGroups[item.name] ? 0 : -1"
                           class="block rounded-md px-2 py-1.5 text-xs"

@@ -33,6 +33,12 @@ export interface SearchHistoryItem {
   result_count: number
   ip_address: string | null
   searched_at: string | null
+  user_id?: string | null
+  jenis_bahan?: string | null
+  bahasa?: string | null
+  bentuk_karya?: string | null
+  target_pembaca?: string | null
+  search_url?: string | null
 }
 
 export interface SmsLogItem {
@@ -82,9 +88,46 @@ export const parity100Service = {
       method: 'POST',
     })
   },
-  listSearchHistories(channel?: string) {
-    const qs = channel ? `?channel=${encodeURIComponent(channel)}` : ''
-    return apiRequest<ApiSuccess<SearchHistoryItem[]>>(`/analytics/search-histories${qs}`)
+  listSearchHistories(
+    paramsOrChannel?:
+      | string
+      | {
+          channel?: string
+          mode?: string
+          page?: number
+          per_page?: number
+          all?: boolean
+          waktu?: string
+          user_id?: string
+          ip?: string
+          keyword?: string
+          jenis_bahan?: string
+          bahasa?: string
+          bentuk_karya?: string
+          target_pembaca?: string
+        }
+  ) {
+    const p = typeof paramsOrChannel === 'string' ? { channel: paramsOrChannel } : (paramsOrChannel ?? {})
+    const qs = new URLSearchParams()
+    if (p.channel) qs.set('channel', p.channel)
+    if (p.mode) qs.set('mode', p.mode)
+    if (p.page) qs.set('page', String(p.page))
+    if (p.per_page) qs.set('per_page', String(p.per_page))
+    if (p.all) qs.set('all', '1')
+    if (p.waktu) qs.set('waktu', p.waktu)
+    if (p.user_id) qs.set('user_id', p.user_id)
+    if (p.ip) qs.set('ip', p.ip)
+    if (p.keyword) qs.set('keyword', p.keyword)
+    if (p.jenis_bahan) qs.set('jenis_bahan', p.jenis_bahan)
+    if (p.bahasa) qs.set('bahasa', p.bahasa)
+    if (p.bentuk_karya) qs.set('bentuk_karya', p.bentuk_karya)
+    if (p.target_pembaca) qs.set('target_pembaca', p.target_pembaca)
+    const queryStr = qs.toString()
+    return apiRequest<
+      ApiSuccess<SearchHistoryItem[]> & {
+        meta?: { page: number; per_page: number; total: number; total_pages: number }
+      }
+    >(`/analytics/search-histories${queryStr ? `?${queryStr}` : ''}`)
   },
   listSmsLogs() {
     return apiRequest<ApiSuccess<SmsLogItem[]>>('/sms/logs')

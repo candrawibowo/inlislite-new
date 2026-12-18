@@ -10,7 +10,19 @@ class MemberGuest extends Model
     protected $primaryKey = 'ID';
     public $timestamps = false;
 
-    protected $fillable = ['MemberNo', 'VisitorName', 'VisitorType', 'Purpose', 'Location', 'VisitedAt'];
+    protected $fillable = [
+        'MemberNo',
+        'NoPengunjung',
+        'VisitorName',
+        'VisitorType',
+        'JenisAnggota',
+        'JenisKelamin',
+        'Alamat',
+        'Purpose',
+        'Location',
+        'LocationLibraryName',
+        'VisitedAt',
+    ];
 
     protected $casts = ['VisitedAt' => 'datetime'];
 }

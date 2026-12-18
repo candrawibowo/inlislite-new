@@ -11,7 +11,17 @@ class ReadOnLocation extends Model
     protected $primaryKey = 'ID';
     public $timestamps = false;
 
-    protected $fillable = ['Collection_id', 'MemberNo', 'LocationName', 'ReadAt', 'ReturnedAt'];
+    protected $fillable = [
+        'Collection_id',
+        'Member_id',
+        'MemberNo',
+        'NoPengunjung',
+        'VisitorName',
+        'LocationName',
+        'LocationLibraryName',
+        'ReadAt',
+        'ReturnedAt',
+    ];
 
     protected $casts = [
         'ReadAt' => 'datetime',
@@ -21,5 +31,10 @@ class ReadOnLocation extends Model
     public function collection(): BelongsTo
     {
         return $this->belongsTo(Collection::class, 'Collection_id', 'ID');
+    }
+
+    public function member(): BelongsTo
+    {
+        return $this->belongsTo(Member::class, 'Member_id', 'ID');
     }
 }

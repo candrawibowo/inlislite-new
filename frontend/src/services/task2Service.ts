@@ -5,11 +5,19 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v2'
 
 export interface MemberGuestItem {
   id: number
-  member_no: string | null
-  visitor_name: string
+  member_no?: string | null
+  no_pengunjung?: string | null
+  visitor_name?: string
   visitor_type: string
+  jenis_anggota?: string | null
+  jenis_kelamin?: string | null
+  alamat?: string | null
+  nama_ketua?: string
+  asal_instansi?: string
+  jumlah_personel?: number
   purpose: string
   location: string
+  location_library?: string | null
   visited_at: string | null
 }
 
@@ -72,13 +80,60 @@ async function downloadWithAuth(endpoint: string, filename: string) {
 }
 
 export const task2Service = {
-  listGuests() {
-    return apiRequest<ApiSuccess<MemberGuestItem[]>>('/members/guests')
+  listGuests(params?: {
+    tab?: 'anggota' | 'nonanggota' | 'rombongan'
+    page?: number
+    per_page?: number
+    all?: boolean
+    waktu?: string
+    member_no?: string
+    no_pengunjung?: string
+    nama?: string
+    jenis_anggota?: string
+    jenis_kelamin?: string
+    alamat?: string
+    asal_instansi?: string
+    jumlah_personel?: string
+    lokasi_ruang?: string
+    lokasi_perpus?: string
+    tujuan?: string
+  }) {
+    const qs = new URLSearchParams()
+    if (params) {
+      Object.entries(params).forEach(([k, v]) => {
+        if (v !== undefined && v !== null && v !== '') {
+          qs.set(k, v === true ? '1' : String(v))
+        }
+      })
+    }
+    const queryStr = qs.toString()
+    return apiRequest<
+      ApiSuccess<MemberGuestItem[]> & {
+        meta?: { page: number; per_page: number; total: number; total_pages: number }
+      }
+    >(`/members/guests${queryStr ? `?${queryStr}` : ''}`)
   },
-  createGuest(payload: { member_no?: string; visitor_name?: string; purpose?: string; location?: string }) {
+  createGuest(payload: {
+    type?: 'anggota' | 'nonanggota' | 'rombongan'
+    member_no?: string
+    visitor_name?: string
+    jenis_kelamin?: string
+    alamat?: string
+    nama_ketua?: string
+    asal_instansi?: string
+    count_personel?: number
+    purpose?: string
+    location?: string
+    location_library?: string
+  }) {
     return apiRequest<ApiSuccess<{ id: number }>>('/members/guests', {
       method: 'POST',
       body: JSON.stringify(payload),
+    })
+  },
+  deleteGuest(id: number, tab: 'anggota' | 'nonanggota' | 'rombongan') {
+    return apiRequest<ApiSuccess<null>>(`/members/guests/${id}?tab=${encodeURIComponent(tab)}`, {
+      method: 'DELETE',
     })
   },
   listDonations() {

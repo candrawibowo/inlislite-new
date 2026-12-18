@@ -10,7 +10,20 @@ class SearchHistory extends Model
     protected $primaryKey = 'ID';
     public $timestamps = false;
 
-    protected $fillable = ['Channel', 'SearchMode', 'QueryText', 'ResultCount', 'IpAddress', 'SearchedAt'];
+    protected $fillable = [
+        'Channel',
+        'SearchMode',
+        'QueryText',
+        'ResultCount',
+        'IpAddress',
+        'SearchedAt',
+        'UserId',
+        'JenisBahan',
+        'Bahasa',
+        'BentukKarya',
+        'TargetPembaca',
+        'SearchUrl',
+    ];
 
     protected $casts = [
         'ResultCount' => 'integer',

@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Catalog;
 use App\Models\CatalogArticle;
 use App\Models\Collection;
+use App\Models\GroupGuest;
 use App\Models\Locker;
 use App\Models\Member;
 use App\Models\MemberDonation;
@@ -33,44 +34,233 @@ class Task2ExtendedController extends Controller
     }
 
     // --- MEMBER GUESTS & DONATIONS ---
-    public function listGuests(): JsonResponse
+    public function listGuests(Request $request): JsonResponse
     {
-        $items = MemberGuest::orderByDesc('ID')->limit(50)->get()->map(fn (MemberGuest $g) => [
+        $tab = (string) $request->query('tab', 'anggota');
+        $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $perPage = $request->boolean('all') ? 1000 : min(200, max(1, (int) $request->query('per_page', 10)));
+
+        if ($tab === 'rombongan') {
+            $query = GroupGuest::query()
+                ->select([
+                    'ID',
+                    'NoPengunjung',
+                    'NamaKetua',
+                    'AsalInstansi',
+                    'CountPersonel',
+                    'Location',
+                    'LocationLibraryName',
+                    'Purpose',
+                    'VisitedAt',
+                ])
+                ->orderByDesc('VisitedAt')
+                ->orderByDesc('ID');
+
+            if ($waktu = trim((string) $request->query('waktu', ''))) {
+                $query->whereDate('VisitedAt', $waktu);
+            }
+            if ($no = trim((string) $request->query('no_pengunjung', ''))) {
+                $query->where('NoPengunjung', $likeOp, "%{$no}%");
+            }
+            if ($ketua = trim((string) $request->query('nama', ''))) {
+                $query->where('NamaKetua', $likeOp, "%{$ketua}%");
+            }
+            if ($instansi = trim((string) $request->query('asal_instansi', ''))) {
+                $query->where('AsalInstansi', $likeOp, "%{$instansi}%");
+            }
+            if ($personel = trim((string) $request->query('jumlah_personel', ''))) {
+                $query->where('CountPersonel', (int) $personel);
+            }
+            if ($lok = trim((string) $request->query('lokasi_ruang', ''))) {
+                $query->where('Location', $likeOp, "%{$lok}%");
+            }
+            if ($perpus = trim((string) $request->query('lokasi_perpus', ''))) {
+                $query->where('LocationLibraryName', $likeOp, "%{$perpus}%");
+            }
+            if ($tujuan = trim((string) $request->query('tujuan', ''))) {
+                $query->where('Purpose', $likeOp, "%{$tujuan}%");
+            }
+
+            $paginator = $query->paginate($perPage);
+            $paginator->getCollection()->transform(fn (GroupGuest $g) => [
+                'id' => $g->ID,
+                'visitor_type' => 'ROMBONGAN',
+                'no_pengunjung' => $g->NoPengunjung,
+                'nama_ketua' => $g->NamaKetua,
+                'asal_instansi' => $g->AsalInstansi,
+                'jumlah_personel' => $g->CountPersonel,
+                'location' => $g->Location,
+                'location_library' => $g->LocationLibraryName,
+                'purpose' => $g->Purpose,
+                'visited_at' => $g->VisitedAt?->format('d-m-Y H:i:s'),
+            ]);
+
+            return ApiResponse::paginated($paginator);
+        }
+
+        $query = MemberGuest::query()
+            ->select([
+                'ID',
+                'MemberNo',
+                'NoPengunjung',
+                'VisitorName',
+                'VisitorType',
+                'JenisAnggota',
+                'JenisKelamin',
+                'Alamat',
+                'Purpose',
+                'Location',
+                'LocationLibraryName',
+                'VisitedAt',
+            ])
+            ->orderByDesc('VisitedAt')
+            ->orderByDesc('ID');
+
+        if ($tab === 'anggota') {
+            $query->where('VisitorType', 'ANGGOTA');
+        } elseif ($tab === 'nonanggota') {
+            $query->where('VisitorType', '!=', 'ANGGOTA');
+        }
+
+        if ($waktu = trim((string) $request->query('waktu', ''))) {
+            $query->whereDate('VisitedAt', $waktu);
+        }
+        if ($memberNo = trim((string) $request->query('member_no', ''))) {
+            $query->where('MemberNo', $likeOp, "%{$memberNo}%");
+        }
+        if ($noPengunjung = trim((string) $request->query('no_pengunjung', ''))) {
+            $query->where('NoPengunjung', $likeOp, "%{$noPengunjung}%");
+        }
+        if ($nama = trim((string) $request->query('nama', ''))) {
+            $query->where('VisitorName', $likeOp, "%{$nama}%");
+        }
+        if ($jenisAnggota = trim((string) $request->query('jenis_anggota', ''))) {
+            $query->where('JenisAnggota', $likeOp, "%{$jenisAnggota}%");
+        }
+        if ($jk = trim((string) $request->query('jenis_kelamin', ''))) {
+            $query->where('JenisKelamin', $likeOp, "%{$jk}%");
+        }
+        if ($alamat = trim((string) $request->query('alamat', ''))) {
+            $query->where('Alamat', $likeOp, "%{$alamat}%");
+        }
+        if ($lok = trim((string) $request->query('lokasi_ruang', ''))) {
+            $query->where('Location', $likeOp, "%{$lok}%");
+        }
+        if ($perpus = trim((string) $request->query('lokasi_perpus', ''))) {
+            $query->where('LocationLibraryName', $likeOp, "%{$perpus}%");
+        }
+        if ($tujuan = trim((string) $request->query('tujuan', ''))) {
+            $query->where('Purpose', $likeOp, "%{$tujuan}%");
+        }
+
+        $paginator = $query->paginate($perPage);
+        $paginator->getCollection()->transform(fn (MemberGuest $g) => [
             'id' => $g->ID,
             'member_no' => $g->MemberNo,
+            'no_pengunjung' => $g->NoPengunjung ?? '-',
             'visitor_name' => $g->VisitorName,
             'visitor_type' => $g->VisitorType,
+            'jenis_anggota' => $g->JenisAnggota ?? 'Umum',
+            'jenis_kelamin' => $g->JenisKelamin ?? '-',
+            'alamat' => $g->Alamat ?? '-',
             'purpose' => $g->Purpose,
             'location' => $g->Location,
-            'visited_at' => $g->VisitedAt?->format('Y-m-d H:i'),
+            'location_library' => $g->LocationLibraryName ?? 'Perpustakaan Pusat Penelitian Kelapa Sawit',
+            'visited_at' => $g->VisitedAt?->format('d-m-Y H:i:s'),
         ]);
 
-        return ApiResponse::success($items);
+        return ApiResponse::paginated($paginator);
     }
 
     public function storeGuest(Request $request): JsonResponse
     {
+        $type = (string) $request->input('type', '');
+        if ($type === 'rombongan') {
+            $data = $request->validate([
+                'nama_ketua' => ['required', 'string', 'max:150'],
+                'asal_instansi' => ['required', 'string', 'max:200'],
+                'count_personel' => ['required', 'integer', 'min:1', 'max:5000'],
+                'purpose' => ['nullable', 'string', 'max:255'],
+                'location' => ['nullable', 'string', 'max:150'],
+                'location_library' => ['nullable', 'string', 'max:150'],
+                'telepon_ketua' => ['nullable', 'string', 'max:60'],
+                'alamat_instansi' => ['nullable', 'string', 'max:255'],
+            ]);
+
+            $group = GroupGuest::create([
+                'NoPengunjung' => 'GRP-' . now()->format('YmdHis'),
+                'NamaKetua' => $data['nama_ketua'],
+                'AsalInstansi' => $data['asal_instansi'],
+                'CountPersonel' => (int) $data['count_personel'],
+                'Purpose' => ($data['purpose'] ?? '') ?: 'Kunjungan Rombongan',
+                'Location' => ($data['location'] ?? '') ?: 'Ruang Layanan Utama',
+                'LocationLibraryName' => ($data['location_library'] ?? '') ?: 'Perpustakaan Pusat Penelitian Kelapa Sawit',
+                'TeleponKetua' => $data['telepon_ketua'] ?? null,
+                'AlamatInstansi' => $data['alamat_instansi'] ?? null,
+                'VisitedAt' => now(),
+            ]);
+
+            return ApiResponse::success(['id' => $group->ID, 'visitor_name' => $group->NamaKetua], 'Kunjungan rombongan berhasil dicatat', 201);
+        }
+
         $data = $request->validate([
             'member_no' => ['nullable', 'string', 'max:50'],
             'visitor_name' => ['required_without:member_no', 'nullable', 'string', 'max:150'],
+            'jenis_kelamin' => ['nullable', 'string', 'max:32'],
+            'alamat' => ['nullable', 'string', 'max:255'],
             'purpose' => ['nullable', 'string', 'max:150'],
             'location' => ['nullable', 'string', 'max:120'],
+            'location_library' => ['nullable', 'string', 'max:150'],
         ]);
 
-        $member = ! empty($data['member_no'])
-            ? Member::where('MemberNo', trim($data['member_no']))->first()
+        $memberNo = trim((string) ($data['member_no'] ?? ''));
+        if ($type === 'anggota' && $memberNo === '') {
+            return ApiResponse::error('MEMBER_REQUIRED', 'Nomor anggota wajib diisi.', 422);
+        }
+
+        $member = $memberNo !== ''
+            ? Member::where('MemberNo', $memberNo)->first()
             : null;
 
+        if ($memberNo !== '' && ! $member) {
+            return ApiResponse::error('MEMBER_NOT_FOUND', "Nomor anggota '{$memberNo}' tidak terdaftar di sistem.", 422);
+        }
+
         $guest = MemberGuest::create([
-            'MemberNo' => $member?->MemberNo ?? ($data['member_no'] ?: null),
-            'VisitorName' => $member?->Fullname ?? ($data['visitor_name'] ?: 'Pengunjung'),
+            'MemberNo' => $member?->MemberNo ?? ($data['member_no'] ?? null),
+            'NoPengunjung' => $member ? null : ('VIS-' . now()->format('YmdHis')),
+            'VisitorName' => $member?->Fullname ?? (($data['visitor_name'] ?? '') ?: 'Pengunjung'),
             'VisitorType' => $member ? 'ANGGOTA' : 'UMUM',
-            'Purpose' => $data['purpose'] ?? 'Membaca / Riset',
-            'Location' => $data['location'] ?? 'Ruang Layanan Utama',
+            'JenisAnggota' => $member?->jenis_label ?? null,
+            'JenisKelamin' => $member?->Gender ?? ($data['jenis_kelamin'] ?? null),
+            'Alamat' => $member?->Address ?? ($data['alamat'] ?? null),
+            'Purpose' => ($data['purpose'] ?? '') ?: 'Membaca / Riset',
+            'Location' => ($data['location'] ?? '') ?: 'Ruang Layanan Utama',
+            'LocationLibraryName' => ($data['location_library'] ?? '') ?: 'Perpustakaan Pusat Penelitian Kelapa Sawit',
             'VisitedAt' => now(),
         ]);
 
         return ApiResponse::success(['id' => $guest->ID, 'visitor_name' => $guest->VisitorName], 'Kunjungan berhasil dicatat', 201);
+    }
+
+    public function destroyGuest(Request $request, int $id): JsonResponse
+    {
+        $tab = (string) $request->query('tab', '');
+        if ($tab === 'rombongan') {
+            $deleted = GroupGuest::where('ID', $id)->delete();
+            if (! $deleted) {
+                return ApiResponse::error('NOT_FOUND', 'Data rombongan tidak ditemukan.', 404);
+            }
+
+            return ApiResponse::success(null, 'Data rombongan berhasil dihapus');
+        }
+
+        $deleted = MemberGuest::where('ID', $id)->delete();
+        if (! $deleted) {
+            return ApiResponse::error('NOT_FOUND', 'Data kunjungan tidak ditemukan.', 404);
+        }
+
+        return ApiResponse::success(null, 'Data kunjungan berhasil dihapus');
     }
 
     public function listDonations(): JsonResponse

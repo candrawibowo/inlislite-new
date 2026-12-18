@@ -15,6 +15,7 @@ use App\Support\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 
 class Parity100Controller extends Controller
@@ -193,27 +194,81 @@ class Parity100Controller extends Controller
     public function listSearchHistories(Request $request): JsonResponse
     {
         $channel = $request->query('channel');
-        $mode = $request->query('mode');
+        $mode = strtoupper((string) $request->query('mode', ''));
+        $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $perPage = $request->boolean('all') ? 1000 : min(100, max(1, (int) $request->query('per_page', 10)));
 
-        $query = SearchHistory::query()->orderByDesc('ID');
+        $query = SearchHistory::query()
+            ->select([
+                'ID',
+                'Channel',
+                'SearchMode',
+                'QueryText',
+                'ResultCount',
+                'IpAddress',
+                'SearchedAt',
+                'UserId',
+                'JenisBahan',
+                'Bahasa',
+                'BentukKarya',
+                'TargetPembaca',
+                'SearchUrl',
+            ])
+            ->orderByDesc('ID');
+
         if ($channel) {
             $query->where('Channel', $channel);
         }
-        if ($mode) {
-            $query->where('SearchMode', $mode);
+        if ($mode !== '') {
+            if ($mode === 'SIMPLE') {
+                $query->whereIn('SearchMode', ['SIMPLE', 'all', 'title', 'author', 'subject', 'isbn']);
+            } else {
+                $query->where('SearchMode', $mode);
+            }
+        }
+        if ($waktu = trim((string) $request->query('waktu', ''))) {
+            $query->whereDate('SearchedAt', $waktu);
+        }
+        if ($userId = trim((string) $request->query('user_id', ''))) {
+            $query->where('UserId', $likeOp, "%{$userId}%");
+        }
+        if ($ip = trim((string) $request->query('ip', ''))) {
+            $query->where('IpAddress', $likeOp, "%{$ip}%");
+        }
+        if ($keyword = trim((string) $request->query('keyword', ''))) {
+            $query->where('QueryText', $likeOp, "%{$keyword}%");
+        }
+        if ($jenisBahan = trim((string) $request->query('jenis_bahan', ''))) {
+            $query->where('JenisBahan', $likeOp, "%{$jenisBahan}%");
+        }
+        if ($bahasa = trim((string) $request->query('bahasa', ''))) {
+            $query->where('Bahasa', $likeOp, "%{$bahasa}%");
+        }
+        if ($bentukKarya = trim((string) $request->query('bentuk_karya', ''))) {
+            $query->where('BentukKarya', $likeOp, "%{$bentukKarya}%");
+        }
+        if ($targetPembaca = trim((string) $request->query('target_pembaca', ''))) {
+            $query->where('TargetPembaca', $likeOp, "%{$targetPembaca}%");
         }
 
-        $items = $query->limit(100)->get()->map(fn (SearchHistory $h) => [
+        $paginator = $query->paginate($perPage);
+        $paginator->getCollection()->transform(fn (SearchHistory $h) => [
             'id' => $h->ID,
             'channel' => $h->Channel,
             'mode' => $h->SearchMode,
             'query_text' => $h->QueryText,
             'result_count' => $h->ResultCount,
-            'ip_address' => $h->IpAddress,
-            'searched_at' => $h->SearchedAt?->format('Y-m-d H:i'),
+            'ip_address' => $h->IpAddress ?? '-',
+            'searched_at' => $h->SearchedAt?->format('Y-m-d H:i:s'),
+            'user_id' => $h->UserId ?? 'Guest',
+            'jenis_bahan' => $h->JenisBahan ?? 'Semua Jenis Bahan',
+            'bahasa' => $h->Bahasa ?? '-',
+            'bentuk_karya' => $h->BentukKarya ?? '-',
+            'target_pembaca' => $h->TargetPembaca ?? '-',
+            'search_url' => $h->SearchUrl ?: ('/opac?q=' . urlencode((string) $h->QueryText)),
         ]);
 
-        return ApiResponse::success($items);
+        return ApiResponse::paginated($paginator);
     }
 
     // --- SMS GATEWAY LOGS & OVERDUE REMINDER QUEUE ---

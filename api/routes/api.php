@@ -14,6 +14,7 @@ use App\Http\Controllers\Api\V2\OaiPmhController;
 use App\Http\Controllers\Api\V2\Parity100Controller;
 use App\Http\Controllers\Api\V2\PublicOpacController;
 use App\Http\Controllers\Api\V2\RegionController;
+use App\Http\Controllers\Api\V2\ReportController;
 use App\Http\Controllers\Api\V2\ReportSettingController;
 use App\Http\Controllers\Api\V2\SupportServiceController;
 use App\Http\Controllers\Api\V2\Task2ExtendedController;
@@ -46,6 +47,7 @@ Route::prefix('v2')->group(function () {
         Route::get('/members/guests', [Task2ExtendedController::class, 'listGuests']);
         Route::get('/members/guests/export', [Task2ExtendedController::class, 'exportGuests']);
         Route::post('/members/guests', [Task2ExtendedController::class, 'storeGuest']);
+        Route::delete('/members/guests/{id}', [Task2ExtendedController::class, 'destroyGuest']);
         Route::get('/members/donations', [Task2ExtendedController::class, 'listDonations']);
         Route::post('/members/donations', [Task2ExtendedController::class, 'storeDonation']);
         Route::get('/members/import-template', [Task2ExtendedController::class, 'downloadMemberImportTemplate']);
@@ -134,6 +136,7 @@ Route::prefix('v2')->group(function () {
         // Phase 3: Supporting Services, Reports & Settings
         Route::get('/read-on-location', [SupportServiceController::class, 'listReadOnLocation']);
         Route::post('/read-on-location/scan', [SupportServiceController::class, 'scanReadOnLocation']);
+        Route::delete('/read-on-location/{id}', [SupportServiceController::class, 'destroyReadOnLocation']);
 
         Route::get('/lockers', [SupportServiceController::class, 'listLockers']);
         Route::post('/lockers', [Task2ExtendedController::class, 'storeLocker']);
@@ -149,6 +152,8 @@ Route::prefix('v2')->group(function () {
         Route::post('/surveys/{id}/responses', [SupportServiceController::class, 'storeSurveyResponse']);
 
         Route::get('/reports', [ReportSettingController::class, 'reportOverview']);
+        Route::get('/reports/filter-options', [ReportController::class, 'filterOptions']);
+        Route::get('/reports/run', [ReportController::class, 'run']);
         Route::get('/settings/legacy-db-status', [ReportSettingController::class, 'legacyDbStatus']);
         Route::get('/settings', [ReportSettingController::class, 'listSettings']);
         Route::put('/settings/{group}', [ReportSettingController::class, 'updateSettings'])

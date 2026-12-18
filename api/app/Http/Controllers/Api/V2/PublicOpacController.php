@@ -198,13 +198,24 @@ class PublicOpacController extends Controller
 
         if ($search !== '') {
             try {
+                $searchModeParam = strtoupper((string) $request->query('search_mode', ''));
+                $resolvedMode = in_array($searchModeParam, ['SIMPLE', 'ADVANCED', 'BROWSE'], true)
+                    ? $searchModeParam
+                    : (($request->filled('bahasa') || $request->filled('bentuk_karya') || $request->filled('target_pembaca')) ? 'ADVANCED' : 'SIMPLE');
+
                 SearchHistory::create([
                     'Channel' => 'OPAC',
-                    'SearchMode' => $field,
+                    'SearchMode' => $resolvedMode,
                     'QueryText' => mb_substr($search, 0, 255),
                     'ResultCount' => $paginator->total(),
                     'IpAddress' => $request->ip(),
                     'SearchedAt' => now(),
+                    'UserId' => $request->user()?->name ?? 'Guest',
+                    'JenisBahan' => mb_substr((string) ($request->query('media_type') ?: $request->query('bahan') ?: 'Semua Jenis Bahan'), 0, 120),
+                    'Bahasa' => $request->filled('bahasa') ? mb_substr((string) $request->query('bahasa'), 0, 100) : null,
+                    'BentukKarya' => $request->filled('bentuk_karya') ? mb_substr((string) $request->query('bentuk_karya'), 0, 120) : null,
+                    'TargetPembaca' => $request->filled('target_pembaca') ? mb_substr((string) $request->query('target_pembaca'), 0, 120) : null,
+                    'SearchUrl' => '/opac?q=' . urlencode($search),
                 ]);
             } catch (\Throwable) {
                 // Non-blocking telemetry
