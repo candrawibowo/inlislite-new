@@ -97,9 +97,11 @@ export const adminMediaService = {
   },
 
   // Physical Media Uploads
-  uploadMemberPhoto(memberId: number, file: File) {
+  async uploadMemberPhoto(memberId: number, file: File) {
+    const { autoCompressUpload } = await import('@/utils/fileCompress')
+    const processed = await autoCompressUpload(file, 'photo')
     const fd = new FormData()
-    fd.append('photo', file)
+    fd.append('photo', processed.file)
     return uploadMultipart<ApiSuccess<{ photo_url: string }>>(`/members/${memberId}/photo`, fd)
   },
   uploadCatalogCover(catalogId: number, file: File) {

@@ -21,6 +21,7 @@ import {
 } from 'lucide-vue-next'
 import { catalogService } from '@/services/catalogService'
 import { adminMediaService } from '@/services/adminMediaService'
+import { autoCompressUpload, formatCompressionSummary } from '@/utils/fileCompress'
 import { task2Service } from '@/services/task2Service'
 import { parity100Service } from '@/services/parity100Service'
 import { ApiClientError } from '@/services/apiClient'
@@ -267,18 +268,26 @@ const addDigitalMutation = useMutation({
   },
 })
 
+const isCompressingUpload = ref(false)
+
 async function handleCoverUpload(event: Event) {
   const input = event.target as HTMLInputElement
   const file = input.files?.[0]
   if (!file || !editingDetail.value) return
   editorError.value = ''
+  isCompressingUpload.value = true
   try {
-    const res = await adminMediaService.uploadCatalogCover(editingDetail.value.id, file)
+    const compressed = await autoCompressUpload(file, 'cover')
+    const res = await adminMediaService.uploadCatalogCover(editingDetail.value.id, compressed.file)
     editingDetail.value.cover_url = res.data.cover_url
-    feedback.value = { type: 'success', message: 'Cover katalog berhasil diunggah.' }
+    feedback.value = {
+      type: 'success',
+      message: `Cover katalog berhasil diunggah. ${formatCompressionSummary(compressed)}`,
+    }
   } catch (err) {
     editorError.value = err instanceof ApiClientError ? err.message : 'Gagal mengunggah cover katalog.'
   } finally {
+    isCompressingUpload.value = false
     input.value = ''
   }
 }
@@ -288,14 +297,21 @@ async function handleDigitalFileUpload(event: Event) {
   const file = input.files?.[0]
   if (!file || !editingDetail.value) return
   editorError.value = ''
+  isCompressingUpload.value = true
   try {
-    await adminMediaService.uploadCatalogDigitalFile(editingDetail.value.id, file)
+    const compressed = await autoCompressUpload(file, 'digital')
+    await adminMediaService.uploadCatalogDigitalFile(editingDetail.value.id, compressed.file)
     const refreshed = await catalogService.get(editingDetail.value.id)
     editingDetail.value = refreshed.data
     queryClient.invalidateQueries({ queryKey: ['catalogs'] })
+    feedback.value = {
+      type: 'success',
+      message: `File konten digital berhasil diunggah. ${formatCompressionSummary(compressed)}`,
+    }
   } catch (err) {
     editorError.value = err instanceof ApiClientError ? err.message : 'Gagal mengunggah file konten digital.'
   } finally {
+    isCompressingUpload.value = false
     input.value = ''
   }
 }
@@ -778,10 +794,11 @@ const displayedCatalogs = computed(() => {
                     Upload Cover
                     <input type="file" accept="image/*" class="hidden" @change="handleCoverUpload" />
                   </label>
-                  <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700">
-                    <Upload class="h-3.5 w-3.5" />
-                    Upload File Fisik (PDF/EPUB)
-                    <input type="file" accept=".pdf,.epub,.mp3,.mp4,.txt" class="hidden" @change="handleDigitalFileUpload" />
+                  <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700" :class="isCompressingUpload ? 'pointer-events-none opacity-60' : ''">
+                    <Loader2 v-if="isCompressingUpload" class="h-3.5 w-3.5 animate-spin" />
+                    <Upload v-else class="h-3.5 w-3.5" />
+                    {{ isCompressingUpload ? 'Mengompresi & Mengunggah...' : 'Upload File Fisik (PDF/EPUB)' }}
+                    <input type="file" accept=".pdf,.epub,.mp3,.mp4,.txt" class="hidden" :disabled="isCompressingUpload" @change="handleDigitalFileUpload" />
                   </label>
                 </div>
               </div>
