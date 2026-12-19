@@ -13,7 +13,6 @@ import {
   FileText,
   FolderSearch,
   Plus,
-  RefreshCw,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -436,7 +435,23 @@ onMounted(loadHome)
             />
           </div>
 
-          <div v-if="browseLoading" class="py-8 text-center text-xs text-slate-500">Memuat daftar browse...</div>
+          <div
+            v-if="browseLoading"
+            role="status"
+            aria-busy="true"
+            aria-label="Memuat daftar browse"
+            class="grid gap-2 sm:grid-cols-3"
+          >
+            <div
+              v-for="n in 9"
+              :key="`browse-skel-${n}`"
+              class="flex animate-pulse items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 dark:border-slate-800"
+            >
+              <div class="h-3 w-2/3 rounded bg-slate-200 dark:bg-slate-800"></div>
+              <div class="h-4 w-8 rounded-full bg-slate-200 dark:bg-slate-800"></div>
+            </div>
+            <span class="sr-only">Memuat daftar browse...</span>
+          </div>
           <div v-else-if="browseItems.length === 0" class="py-8 text-center text-xs text-slate-500">
             Tidak ada data untuk kategori ini.
           </div>
@@ -474,7 +489,21 @@ onMounted(loadHome)
               </button>
             </div>
 
-            <div v-if="searchResult" class="mt-3 space-y-4 text-xs">
+            <div
+              v-if="searching"
+              aria-hidden="true"
+              class="mt-3 animate-pulse space-y-4"
+            >
+              <div v-for="g in 3" :key="`facet-skel-${g}`" class="space-y-2">
+                <div class="h-3 w-24 rounded bg-slate-200 dark:bg-slate-800"></div>
+                <div v-for="r in 4" :key="`facet-row-${g}-${r}`" class="flex items-center justify-between px-2 py-1">
+                  <div class="h-2.5 w-3/4 rounded bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="h-2.5 w-6 rounded bg-slate-200 dark:bg-slate-800"></div>
+                </div>
+              </div>
+            </div>
+
+            <div v-else-if="searchResult" class="mt-3 space-y-4 text-xs">
               <div
                 v-for="group in [
                   { title: 'Pengarang', key: 'fAuthor' as const, rows: searchResult.facets.authors },
@@ -519,9 +548,33 @@ onMounted(loadHome)
             {{ searchError }}
           </div>
 
-          <div v-if="searching" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900">
-            <RefreshCw class="mx-auto h-6 w-6 animate-spin text-[#2563EB]" aria-hidden="true" />
-            <p class="mt-2">Menelusuri koleksi digital...</p>
+          <div
+            v-if="searching"
+            role="status"
+            aria-busy="true"
+            aria-label="Menelusuri koleksi digital"
+            class="space-y-4"
+          >
+            <div class="h-3 w-52 animate-pulse rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div
+              v-for="n in 4"
+              :key="`result-skel-${n}`"
+              class="animate-pulse rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+            >
+              <div class="flex gap-4">
+                <div class="h-28 w-20 shrink-0 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+                <div class="min-w-0 flex-1 space-y-2.5">
+                  <div class="h-4 w-24 rounded-full bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="h-4 w-3/4 rounded bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="h-3 w-1/2 rounded bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="flex gap-2 pt-2">
+                    <div class="h-7 w-32 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+                    <div class="h-7 w-28 rounded-lg bg-slate-200 dark:bg-slate-800"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="sr-only">Menelusuri koleksi digital...</span>
           </div>
 
           <div v-else-if="searchResult && searchResult.items.length === 0" class="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
@@ -651,8 +704,31 @@ onMounted(loadHome)
 
       <!-- HALAMAN AWAL: KOLEKSI TERBARU, POPULER, UNGGULAN -->
       <div v-else-if="mainMode === 'cari'" class="mt-8 space-y-8">
-        <div v-if="loadingHome" class="py-12 text-center text-xs text-slate-500">
-          Memuat koleksi digital...
+        <div
+          v-if="loadingHome"
+          role="status"
+          aria-busy="true"
+          aria-label="Memuat koleksi digital"
+          class="space-y-8"
+        >
+          <section v-for="s in 3" :key="`home-skel-sec-${s}`">
+            <div class="h-4 w-48 animate-pulse rounded bg-slate-200 dark:bg-slate-800"></div>
+            <div class="mt-3 grid gap-4 sm:grid-cols-2 md:grid-cols-5">
+              <div
+                v-for="c in 5"
+                :key="`home-skel-card-${s}-${c}`"
+                class="animate-pulse rounded-2xl border border-slate-200 bg-white p-3 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+              >
+                <div class="h-40 w-full rounded-xl bg-slate-200 dark:bg-slate-800"></div>
+                <div class="mt-2.5 space-y-1.5">
+                  <div class="h-3 w-full rounded bg-slate-200 dark:bg-slate-800"></div>
+                  <div class="h-3 w-4/5 rounded bg-slate-200 dark:bg-slate-800"></div>
+                </div>
+                <div class="mt-2 h-2.5 w-1/2 rounded bg-slate-200 dark:bg-slate-800"></div>
+              </div>
+            </div>
+          </section>
+          <span class="sr-only">Memuat koleksi digital...</span>
         </div>
 
         <template v-else>
