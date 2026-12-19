@@ -23,6 +23,7 @@ import {
 import { publicOpacService } from '@/services/publicOpacService'
 import { useOpacTampung } from '@/composables/useOpacTampung'
 import { useToast } from '@/composables/useToast'
+import { isAccessibleFileUrl } from '@/utils/fileUrl'
 import { getOpacBookCover } from '@/utils/opacCover'
 import StatusBadge from '@/components/StatusBadge.vue'
 
@@ -439,10 +440,22 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                     <p class="font-semibold">{{ file.file_name }}</p>
                     <p class="text-[11px] text-slate-500">{{ file.file_type }} • {{ Math.round(file.file_size / 1024) }} KB</p>
                   </div>
-                  <a :href="file.file_url" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 font-semibold text-white hover:bg-[#1D4ED8]">
+                  <a
+                    v-if="isAccessibleFileUrl(file.file_url)"
+                    :href="file.file_url"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 font-semibold text-white hover:bg-[#1D4ED8]"
+                  >
                     <ExternalLink class="h-3.5 w-3.5" />
                     Buka File
                   </a>
+                  <span
+                    v-else
+                    class="inline-flex items-center rounded-lg bg-slate-100 px-3 py-1.5 font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                  >
+                    Belum tersedia
+                  </span>
                 </div>
               </div>
 

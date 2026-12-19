@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink, useRoute } from 'vue-router'
 import ThemeToggleButton from '@/components/ThemeToggleButton.vue'
+import { isAccessibleFileUrl } from '@/utils/fileUrl'
 import {
   ArrowLeft,
   BookOpenText,
@@ -214,6 +215,7 @@ onMounted(loadDetail)
                   <td class="px-3 py-2 font-mono">{{ f.file_type || '-' }}</td>
                   <td class="px-3 py-2">
                     <a
+                      v-if="isAccessibleFileUrl(f.file_url)"
                       :href="f.file_url"
                       target="_blank"
                       rel="noopener noreferrer"
@@ -222,6 +224,12 @@ onMounted(loadDetail)
                       <Download class="h-3 w-3" aria-hidden="true" />
                       Baca / Unduh
                     </a>
+                    <span
+                      v-else
+                      class="inline-flex items-center rounded-lg bg-slate-100 px-2.5 py-1 text-[11px] font-medium text-slate-500 dark:bg-slate-800 dark:text-slate-400"
+                    >
+                      Belum tersedia
+                    </span>
                   </td>
                 </tr>
               </tbody>

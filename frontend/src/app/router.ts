@@ -191,6 +191,12 @@ const router = createRouter({
         },
       ],
     },
+    {
+      path: '/:pathMatch(.*)*',
+      name: 'not-found',
+      component: () => import('@/features/portal/NotFoundView.vue'),
+      meta: { title: 'Tidak Ditemukan - Iopri Library' },
+    },
   ],
 })
 

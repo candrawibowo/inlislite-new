@@ -10,14 +10,17 @@ use App\Models\Collection;
 use App\Models\CollectionLoan;
 use App\Models\DepositTransaction;
 use App\Models\Member;
+use App\Services\SupabaseStorageService;
 use App\Support\ApiResponse;
 use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
+use RuntimeException;
 
 class MediaPrintController extends Controller
 {
+    public function __construct(private readonly SupabaseStorageService $storage) {}
+
     public function uploadMemberPhoto(Request $request, int $id): JsonResponse
     {
         $member = Member::find($id);
@@ -29,13 +32,24 @@ class MediaPrintController extends Controller
             'photo' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:2048'],
         ]);
 
-        $path = $request->file('photo')->store('members', 'public');
-        $url = Storage::url($path);
+        try {
+            $uploaded = $this->storage->upload($request->file('photo'), 'members');
+        } catch (RuntimeException $e) {
+            return ApiResponse::error('STORAGE_UPLOAD_FAILED', $e->getMessage(), 502);
+        }
+
+        $url = $uploaded['url'];
         $member->update(['PhotoUrl' => $url]);
 
-        AuditLogger::record($request, 'UPLOAD_MEMBER_PHOTO', 'members', $member->ID, ['url' => $url]);
+        AuditLogger::record($request, 'UPLOAD_MEMBER_PHOTO', 'members', $member->ID, [
+            'url' => $url,
+            'driver' => $uploaded['driver'],
+        ]);
 
-        return ApiResponse::success(['photo_url' => $url], 'Foto anggota berhasil diunggah');
+        return ApiResponse::success([
+            'photo_url' => $url,
+            'storage_driver' => $uploaded['driver'],
+        ], 'Foto anggota berhasil diunggah');
     }
 
     public function uploadCatalogCover(Request $request, int $id): JsonResponse
@@ -49,13 +63,24 @@ class MediaPrintController extends Controller
             'cover' => ['required', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
         ]);
 
-        $path = $request->file('cover')->store('covers', 'public');
-        $url = Storage::url($path);
+        try {
+            $uploaded = $this->storage->upload($request->file('cover'), 'covers');
+        } catch (RuntimeException $e) {
+            return ApiResponse::error('STORAGE_UPLOAD_FAILED', $e->getMessage(), 502);
+        }
+
+        $url = $uploaded['url'];
         $catalog->update(['CoverURL' => $url]);
 
-        AuditLogger::record($request, 'UPLOAD_CATALOG_COVER', 'catalogs', $catalog->ID, ['url' => $url]);
+        AuditLogger::record($request, 'UPLOAD_CATALOG_COVER', 'catalogs', $catalog->ID, [
+            'url' => $url,
+            'driver' => $uploaded['driver'],
+        ]);
 
-        return ApiResponse::success(['cover_url' => $url], 'Cover katalog berhasil diunggah');
+        return ApiResponse::success([
+            'cover_url' => $url,
+            'storage_driver' => $uploaded['driver'],
+        ], 'Cover katalog berhasil diunggah');
     }
 
     public function uploadCatalogDigitalFile(Request $request, int $id): JsonResponse
@@ -69,21 +94,28 @@ class MediaPrintController extends Controller
             'file' => ['required', 'file', 'mimes:pdf,epub,mp3,mp4,txt', 'max:20480'],
         ]);
 
-        $uploaded = $request->file('file');
-        $path = $uploaded->store('digital', 'public');
-        $url = Storage::url($path);
+        $file = $request->file('file');
+
+        try {
+            $uploaded = $this->storage->upload($file, 'digital');
+        } catch (RuntimeException $e) {
+            return ApiResponse::error('STORAGE_UPLOAD_FAILED', $e->getMessage(), 502);
+        }
 
         $record = CatalogFile::create([
             'Catalog_id' => $catalog->ID,
-            'FileName' => $uploaded->getClientOriginalName(),
-            'FileURL' => $url,
-            'FileType' => strtoupper($uploaded->getClientOriginalExtension()),
-            'FileSize' => $uploaded->getSize() ?: 0,
+            'FileName' => $file->getClientOriginalName(),
+            'FileURL' => $uploaded['url'],
+            'FileType' => strtoupper($file->getClientOriginalExtension()),
+            'FileSize' => $file->getSize() ?: 0,
             'IsPublish' => true,
             'CreateDate' => now(),
         ]);
 
-        AuditLogger::record($request, 'UPLOAD_DIGITAL_FILE', 'catalogs', $catalog->ID, ['file_name' => $record->FileName]);
+        AuditLogger::record($request, 'UPLOAD_DIGITAL_FILE', 'catalogs', $catalog->ID, [
+            'file_name' => $record->FileName,
+            'driver' => $uploaded['driver'],
+        ]);
 
         return ApiResponse::success([
             'id' => $record->ID,
@@ -91,6 +123,7 @@ class MediaPrintController extends Controller
             'file_url' => $record->FileURL,
             'file_type' => $record->FileType,
             'file_size' => $record->FileSize,
+            'storage_driver' => $uploaded['driver'],
         ], 'File konten digital berhasil diunggah', 201);
     }
 
