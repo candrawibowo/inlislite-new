@@ -154,15 +154,16 @@ class AdminRbacController extends Controller
         $resource = trim((string) $request->query('resource', ''));
         $search = trim((string) $request->query('search', ''));
 
+        $likeOp = \Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = AuditLog::query()->orderByDesc('id');
         if ($resource !== '') {
             $query->where('resource', $resource);
         }
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('action', 'like', "%{$search}%")
-                    ->orWhere('user_name', 'like', "%{$search}%")
-                    ->orWhere('resource_id', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('action', $likeOp, "%{$search}%")
+                    ->orWhere('user_name', $likeOp, "%{$search}%")
+                    ->orWhere('resource_id', $likeOp, "%{$search}%");
             });
         }
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, computed, watch } from 'vue'
+import { ref, computed, watch, defineAsyncComponent } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -27,11 +27,11 @@ import { ApiClientError } from '@/services/apiClient'
 import StatusBadge from '@/components/StatusBadge.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
 import PrintPreviewDialog from '@/components/PrintPreviewDialog.vue'
-import CatalogArticlesPanel from './CatalogArticlesPanel.vue'
-import CatalogCopyPanel from './CatalogCopyPanel.vue'
-import CatalogDigitalFilesPanel from './CatalogDigitalFilesPanel.vue'
-import CatalogEntryPanel from './CatalogEntryPanel.vue'
-import CatalogExportTagPanel from './CatalogExportTagPanel.vue'
+const CatalogArticlesPanel = defineAsyncComponent(() => import('./CatalogArticlesPanel.vue'))
+const CatalogCopyPanel = defineAsyncComponent(() => import('./CatalogCopyPanel.vue'))
+const CatalogDigitalFilesPanel = defineAsyncComponent(() => import('./CatalogDigitalFilesPanel.vue'))
+const CatalogEntryPanel = defineAsyncComponent(() => import('./CatalogEntryPanel.vue'))
+const CatalogExportTagPanel = defineAsyncComponent(() => import('./CatalogExportTagPanel.vue'))
 import type { AuthoritySuggestion, CatalogDetail, MarcTag } from '@/types/api'
 
 const queryClient = useQueryClient()

@@ -27,12 +27,13 @@ class AcquisitionController extends Controller
         $search = trim((string) $request->query('search', ''));
         $status = $request->query('status');
 
+        $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = AcquisitionProposal::query();
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('Title', 'like', "%{$search}%")
-                    ->orWhere('Author', 'like', "%{$search}%")
-                    ->orWhere('ISBN', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('Title', $likeOp, "%{$search}%")
+                    ->orWhere('Author', $likeOp, "%{$search}%")
+                    ->orWhere('ISBN', $likeOp, "%{$search}%");
             });
         }
         if ($status) {

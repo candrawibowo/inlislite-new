@@ -42,17 +42,21 @@ class CatalogController extends Controller
             'IsOPAC',
         ];
 
+        $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = Catalog::query()->select($columns);
         if (! $compact) {
             $query->withCount(['collections', 'digitalFiles']);
         }
+        if ($request->boolean('has_digital')) {
+            $query->whereHas('digitalFiles');
+        }
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('Title', 'like', "%{$search}%")
-                    ->orWhere('Author', 'like', "%{$search}%")
-                    ->orWhere('BIBID', 'like', "%{$search}%")
-                    ->orWhere('ISBN', 'like', "%{$search}%")
-                    ->orWhere('CallNumber', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('Title', $likeOp, "%{$search}%")
+                    ->orWhere('Author', $likeOp, "%{$search}%")
+                    ->orWhere('BIBID', $likeOp, "%{$search}%")
+                    ->orWhere('ISBN', $likeOp, "%{$search}%")
+                    ->orWhere('CallNumber', $likeOp, "%{$search}%");
             });
         }
         if ($workflowStatus) {
@@ -86,12 +90,13 @@ class CatalogController extends Controller
         $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
         $search = trim((string) $request->query('search', ''));
 
+        $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = CatalogFile::with('catalog')->orderByDesc('ID');
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('FileName', 'like', "%{$search}%")
-                    ->orWhere('FileType', 'like', "%{$search}%")
-                    ->orWhereHas('catalog', fn ($cq) => $cq->where('Title', 'like', "%{$search}%")->orWhere('BIBID', 'like', "%{$search}%"));
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('FileName', $likeOp, "%{$search}%")
+                    ->orWhere('FileType', $likeOp, "%{$search}%")
+                    ->orWhereHas('catalog', fn ($cq) => $cq->where('Title', $likeOp, "%{$search}%")->orWhere('BIBID', $likeOp, "%{$search}%"));
             });
         }
 

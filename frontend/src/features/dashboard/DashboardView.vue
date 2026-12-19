@@ -1,11 +1,11 @@
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, defineAsyncComponent } from 'vue'
 import { useQuery } from '@tanstack/vue-query'
 import { RouterLink } from 'vue-router'
 import { ArrowLeftRight, RefreshCw } from 'lucide-vue-next'
 import { circulationService } from '@/services/circulationService'
 import StatusBadge from '@/components/StatusBadge.vue'
-import CirculationTrendChart from './CirculationTrendChart.vue'
+const CirculationTrendChart = defineAsyncComponent(() => import('./CirculationTrendChart.vue'))
 
 const { data, isLoading, isError, error, refetch } = useQuery({
   queryKey: ['dashboard-summary'],

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, ref } from 'vue'
 import { useRoute, RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
 import { catalogService } from '@/services/catalogService'
@@ -11,15 +11,14 @@ import { useClientPagination } from '@/utils/paginate'
 const route = useRoute()
 const activeTab = computed<'digital' | 'history'>(() => (route.query.tab === 'history' ? 'history' : 'digital'))
 
+const digitalPage = ref(1)
 const catalogsQuery = useQuery({
-  queryKey: ['lkd-catalogs'],
-  queryFn: () => catalogService.list({}),
+  queryKey: ['lkd-catalogs', digitalPage],
+  queryFn: () => catalogService.list({ page: digitalPage.value, has_digital: true }),
 })
 
-const digitalCatalogs = computed(() =>
-  (catalogsQuery.data.value?.data ?? []).filter((c) => c.digital_files_count > 0),
-)
-const digitalPager = useClientPagination(digitalCatalogs, 10)
+const digitalCatalogs = computed(() => catalogsQuery.data.value?.data ?? [])
+const digitalMeta = computed(() => catalogsQuery.data.value?.meta ?? { page: 1, per_page: 10, total: 0, total_pages: 1 })
 
 const historyQuery = useQuery({
   queryKey: ['lkd-search-history'],
@@ -64,7 +63,7 @@ const historyPager = useClientPagination(historyItems, 10)
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            <tr v-for="c in digitalPager.paginatedItems.value" :key="c.id">
+            <tr v-for="c in digitalCatalogs" :key="c.id">
               <td class="px-4 py-2.5">
                 <p class="font-medium">{{ c.title }}</p>
                 <p class="text-xs text-slate-500"><code>{{ c.bibid }}</code> • {{ c.author ?? '-' }}</p>
@@ -79,11 +78,11 @@ const historyPager = useClientPagination(historyItems, 10)
         </table>
       </div>
       <PaginationBar
-        :page="digitalPager.page.value"
-        :per-page="digitalPager.perPage"
-        :total="digitalPager.total.value"
-        :total-pages="digitalPager.totalPages.value"
-        @update:page="digitalPager.page.value = $event"
+        :page="digitalMeta.page"
+        :per-page="digitalMeta.per_page"
+        :total="digitalMeta.total"
+        :total-pages="digitalMeta.total_pages"
+        @update:page="digitalPage = $event"
       />
     </section>
 

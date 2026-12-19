@@ -697,15 +697,24 @@ class Task2ExtendedController extends Controller
 
     public function exportMarc(): JsonResponse
     {
-        $records = Catalog::orderBy('ID')->get()->map(fn (Catalog $c) => [
-            'bibid' => $c->BIBID,
-            'control_number' => $c->ControlNumber,
-            'marc_tags' => $c->MarcTags ?? Catalog::buildDefaultMarcTags($c->toArray()),
-        ]);
+        $records = [];
+        Catalog::query()
+            ->select(['ID', 'BIBID', 'ControlNumber', 'Title', 'Author', 'Publisher', 'PublishLocation', 'PublishYear', 'ISBN', 'DeweyNo', 'Subject', 'MarcTags'])
+            ->orderBy('ID')
+            ->limit(5000)
+            ->chunk(500, function ($chunk) use (&$records) {
+                foreach ($chunk as $c) {
+                    $records[] = [
+                        'bibid' => $c->BIBID,
+                        'control_number' => $c->ControlNumber,
+                        'marc_tags' => $c->MarcTags ?? Catalog::buildDefaultMarcTags($c->toArray()),
+                    ];
+                }
+            });
 
         return ApiResponse::success([
             'exported_at' => now()->toIso8601String(),
-            'total_records' => $records->count(),
+            'total_records' => count($records),
             'records' => $records,
         ]);
     }
@@ -789,20 +798,24 @@ class Task2ExtendedController extends Controller
     public function exportGuests(Request $request): BinaryFileResponse|Response
     {
         $format = strtolower((string) $request->query('format', 'xlsx'));
-        $rows = MemberGuest::orderByDesc('ID')->get();
+        $query = MemberGuest::query()
+            ->select(['ID', 'VisitedAt', 'MemberNo', 'VisitorName', 'VisitorType', 'Purpose', 'Location'])
+            ->orderByDesc('ID');
 
         if ($format === 'csv') {
             $lines = ["Waktu,No Anggota,Nama Pengunjung,Jenis,Tujuan,Lokasi"];
-            foreach ($rows as $g) {
-                $lines[] = implode(',', [
-                    '"'.($g->VisitedAt?->format('Y-m-d H:i') ?? '').'"',
-                    '"'.str_replace('"', '""', (string) ($g->MemberNo ?? '')).'"',
-                    '"'.str_replace('"', '""', (string) $g->VisitorName).'"',
-                    '"'.str_replace('"', '""', (string) $g->VisitorType).'"',
-                    '"'.str_replace('"', '""', (string) ($g->Purpose ?? '')).'"',
-                    '"'.str_replace('"', '""', (string) ($g->Location ?? '')).'"',
-                ]);
-            }
+            $query->chunk(500, function ($chunk) use (&$lines) {
+                foreach ($chunk as $g) {
+                    $lines[] = implode(',', [
+                        '"'.($g->VisitedAt?->format('Y-m-d H:i') ?? '').'"',
+                        '"'.str_replace('"', '""', (string) ($g->MemberNo ?? '')).'"',
+                        '"'.str_replace('"', '""', (string) $g->VisitorName).'"',
+                        '"'.str_replace('"', '""', (string) $g->VisitorType).'"',
+                        '"'.str_replace('"', '""', (string) ($g->Purpose ?? '')).'"',
+                        '"'.str_replace('"', '""', (string) ($g->Location ?? '')).'"',
+                    ]);
+                }
+            });
 
             return response(implode("\n", $lines), 200, [
                 'Content-Type' => 'text/csv; charset=UTF-8',
@@ -811,14 +824,19 @@ class Task2ExtendedController extends Controller
         }
 
         $headers = ['Waktu', 'No Anggota', 'Nama Pengunjung', 'Jenis', 'Tujuan', 'Lokasi'];
-        $data = $rows->map(fn (MemberGuest $g) => [
-            $g->VisitedAt?->format('Y-m-d H:i') ?? '-',
-            $g->MemberNo ?? '-',
-            $g->VisitorName,
-            $g->VisitorType,
-            $g->Purpose ?? '-',
-            $g->Location ?? '-',
-        ])->all();
+        $data = [];
+        $query->chunk(500, function ($chunk) use (&$data) {
+            foreach ($chunk as $g) {
+                $data[] = [
+                    $g->VisitedAt?->format('Y-m-d H:i') ?? '-',
+                    $g->MemberNo ?? '-',
+                    $g->VisitorName,
+                    $g->VisitorType,
+                    $g->Purpose ?? '-',
+                    $g->Location ?? '-',
+                ];
+            }
+        });
 
         return $this->downloadSpreadsheet($headers, $data, 'buku-tamu-inlislite.xlsx', 'Buku Tamu');
     }
@@ -946,17 +964,25 @@ class Task2ExtendedController extends Controller
     public function exportMembers(): BinaryFileResponse
     {
         $headers = ['No Anggota', 'Nama Lengkap', 'No Identitas', 'Email', 'No HP', 'Alamat', 'Tgl Daftar', 'Masa Berlaku', 'Status'];
-        $data = Member::orderByDesc('ID')->get()->map(fn (Member $m) => [
-            $m->MemberNo,
-            $m->Fullname,
-            $m->IdentityNo ?? '-',
-            $m->Email ?? '-',
-            $m->Phone ?? '-',
-            $m->Address ?? '-',
-            $m->RegisterDate?->format('Y-m-d') ?? '-',
-            $m->EndDate?->format('Y-m-d') ?? '-',
-            $m->StatusAnggota_id === Member::STATUS_ACTIVE ? 'Aktif' : 'Non-Aktif/Suspend',
-        ])->all();
+        $data = [];
+        Member::query()
+            ->select(['ID', 'MemberNo', 'Fullname', 'IdentityNo', 'Email', 'Phone', 'Address', 'RegisterDate', 'EndDate', 'StatusAnggota_id'])
+            ->orderByDesc('ID')
+            ->chunk(500, function ($chunk) use (&$data) {
+                foreach ($chunk as $m) {
+                    $data[] = [
+                        $m->MemberNo,
+                        $m->Fullname,
+                        $m->IdentityNo ?? '-',
+                        $m->Email ?? '-',
+                        $m->Phone ?? '-',
+                        $m->Address ?? '-',
+                        $m->RegisterDate?->format('Y-m-d') ?? '-',
+                        $m->EndDate?->format('Y-m-d') ?? '-',
+                        $m->StatusAnggota_id === Member::STATUS_ACTIVE ? 'Aktif' : 'Non-Aktif/Suspend',
+                    ];
+                }
+            });
 
         return $this->downloadSpreadsheet($headers, $data, 'daftar-anggota-inlislite.xlsx', 'Anggota');
     }
@@ -964,7 +990,9 @@ class Task2ExtendedController extends Controller
     public function exportCatalogTagsExcel(Request $request): BinaryFileResponse
     {
         $idsParam = trim((string) $request->query('ids', ''));
-        $query = Catalog::orderByDesc('ID');
+        $query = Catalog::query()
+            ->select(['ID', 'BIBID', 'ControlNumber', 'ISBN', 'DeweyNo', 'Author', 'Title', 'Publisher', 'PublishYear', 'Subject', 'CallNumber'])
+            ->orderByDesc('ID');
         if ($idsParam !== '') {
             $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
             if (count($ids) > 0) {
@@ -973,19 +1001,24 @@ class Task2ExtendedController extends Controller
         }
 
         $headers = ['ID', 'BIBID', 'Control Number', '020 (ISBN)', '082 (DDC)', '100 (Pengarang)', '245 (Judul)', '260 (Penerbit)', 'Tahun Terbit', '650 (Subjek)', 'No. Panggil'];
-        $data = $query->get()->map(fn (Catalog $c) => [
-            $c->ID,
-            $c->BIBID,
-            $c->ControlNumber,
-            $c->ISBN ?? '-',
-            $c->DeweyNo ?? '-',
-            $c->Author ?? '-',
-            $c->Title,
-            $c->Publisher ?? '-',
-            $c->PublishYear ?? '-',
-            $c->Subject ?? '-',
-            $c->CallNumber ?? '-',
-        ])->all();
+        $data = [];
+        $query->chunk(500, function ($chunk) use (&$data) {
+            foreach ($chunk as $c) {
+                $data[] = [
+                    $c->ID,
+                    $c->BIBID,
+                    $c->ControlNumber,
+                    $c->ISBN ?? '-',
+                    $c->DeweyNo ?? '-',
+                    $c->Author ?? '-',
+                    $c->Title,
+                    $c->Publisher ?? '-',
+                    $c->PublishYear ?? '-',
+                    $c->Subject ?? '-',
+                    $c->CallNumber ?? '-',
+                ];
+            }
+        });
 
         return $this->downloadSpreadsheet($headers, $data, 'ExportDataTagKatalog.xlsx', 'Data Tag Katalog');
     }
@@ -1008,22 +1041,34 @@ class Task2ExtendedController extends Controller
             'Lokasi Ruang',
             'OPAC',
         ];
-        $data = Collection::orderByDesc('ID')->get()->map(fn (Collection $c) => [
-            $c->NomorBarcode,
-            $c->TanggalPengadaan?->format('Y-m-d') ?? '-',
-            $c->NoInduk ?? '-',
-            $c->Title,
-            $c->Author ?? '-',
-            $c->CallNumber ?? '-',
-            $c->MediaName ?? 'Buku',
-            $c->SourceName ?? 'Pembelian',
-            $c->CategoryName ?? 'Koleksi Umum',
-            $c->RuleName ?? 'Dapat dipinjam',
-            $c->status_label,
-            $c->LocationLibraryName ?? 'Pusat',
-            $c->LocationName ?? 'Ruang Layanan Utama',
-            $c->IsOPAC ? 'Tampil' : 'Tidak',
-        ])->all();
+        $data = [];
+        Collection::query()
+            ->select([
+                'ID', 'NomorBarcode', 'TanggalPengadaan', 'NoInduk', 'Title', 'Author',
+                'CallNumber', 'MediaName', 'SourceName', 'CategoryName', 'RuleName',
+                'Status_id', 'LocationLibraryName', 'LocationName', 'IsOPAC',
+            ])
+            ->orderByDesc('ID')
+            ->chunk(500, function ($chunk) use (&$data) {
+                foreach ($chunk as $c) {
+                    $data[] = [
+                        $c->NomorBarcode,
+                        $c->TanggalPengadaan?->format('Y-m-d') ?? '-',
+                        $c->NoInduk ?? '-',
+                        $c->Title,
+                        $c->Author ?? '-',
+                        $c->CallNumber ?? '-',
+                        $c->MediaName ?? 'Buku',
+                        $c->SourceName ?? 'Pembelian',
+                        $c->CategoryName ?? 'Koleksi Umum',
+                        $c->RuleName ?? 'Dapat dipinjam',
+                        $c->status_label,
+                        $c->LocationLibraryName ?? 'Pusat',
+                        $c->LocationName ?? 'Ruang Layanan Utama',
+                        $c->IsOPAC ? 'Tampil' : 'Tidak',
+                    ];
+                }
+            });
 
         return $this->downloadSpreadsheet($headers, $data, 'daftar-koleksi-inlislite.xlsx', 'Daftar Koleksi');
     }

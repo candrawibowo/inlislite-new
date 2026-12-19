@@ -86,11 +86,12 @@ class AuthController extends Controller
         $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
         $search = trim((string) $request->query('search', ''));
 
+        $likeOp = \Illuminate\Support\Facades\DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = AuditLog::where('user_id', $request->user()->id);
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('action', 'like', "%{$search}%")
-                    ->orWhere('resource', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $likeOp) {
+                $q->where('action', $likeOp, "%{$search}%")
+                    ->orWhere('resource', $likeOp, "%{$search}%");
             });
         }
 

@@ -298,7 +298,7 @@ onMounted(() => {
             <BookOpenCheck class="h-4 w-4" aria-hidden="true" />
           </div>
           <div>
-            <p class="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">INLISLite</p>
+            <p class="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">Iopri Library</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Back Office</p>
           </div>
         </div>
@@ -441,7 +441,7 @@ onMounted(() => {
         <div class="fixed inset-0 bg-slate-900/50" @click="mobileNavOpen = false" />
         <aside class="relative z-10 flex w-72 flex-col overflow-y-auto bg-white p-4 dark:bg-slate-900">
           <div class="mb-4 flex items-center justify-between">
-            <span class="text-sm font-semibold">INLISLite Back Office</span>
+            <span class="text-sm font-semibold">Iopri Library Back Office</span>
             <button
               type="button"
               aria-label="Tutup menu"

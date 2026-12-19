@@ -400,12 +400,14 @@ class CirculationExtendedController extends Controller
             ->limit(100)
             ->get();
 
-        $scannedIds = $scanned->pluck('Collection_id')->all();
-
         $unscanned = Collection::query()
             ->select(['ID', 'NomorBarcode', 'NoInduk', 'Title', 'Author', 'LocationName', 'Status_id', 'RuleName'])
             ->whereNull('QuarantinedAt')
-            ->when($scannedIds !== [], fn ($q) => $q->whereNotIn('ID', $scannedIds))
+            ->whereNotIn('ID', function ($q) use ($session) {
+                $q->select('Collection_id')
+                    ->from('stock_opname_items')
+                    ->where('StockOpname_id', $session->ID);
+            })
             ->orderBy('ID')
             ->limit(100)
             ->get();

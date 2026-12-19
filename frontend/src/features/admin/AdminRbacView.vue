@@ -6,6 +6,7 @@ import { adminMediaService } from '@/services/adminMediaService'
 import { ApiClientError } from '@/services/apiClient'
 import StatusBadge from '@/components/StatusBadge.vue'
 import PaginationBar from '@/components/PaginationBar.vue'
+import PasswordInput from '@/components/PasswordInput.vue'
 
 const queryClient = useQueryClient()
 const activeTab = ref<'users' | 'roles' | 'audit'>('users')
@@ -147,7 +148,7 @@ const auditQuery = useQuery({
         <form class="space-y-3" @submit.prevent="createUserMutation.mutate()">
           <input v-model="newUser.name" required placeholder="Nama Lengkap" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           <input v-model="newUser.email" type="email" required placeholder="Email Petugas" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
-          <input v-model="newUser.password" type="password" required minlength="6" placeholder="Password (min. 6 karakter)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
+          <PasswordInput v-model="newUser.password" required minlength="6" placeholder="Password (min. 6 karakter)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           <select v-model.number="newUser.role_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950">
             <option v-for="r in rolesQuery.data.value?.data ?? []" :key="r.id" :value="r.id">{{ r.name }}</option>
           </select>

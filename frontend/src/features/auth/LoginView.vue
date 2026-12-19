@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { ref } from 'vue'
-import { useRouter } from 'vue-router'
-import { BookOpenCheck, Loader2 } from 'lucide-vue-next'
+import { RouterLink, useRouter } from 'vue-router'
+import { ArrowLeft, BookOpenCheck, Loader2 } from 'lucide-vue-next'
 import { useAuthStore } from './authStore'
 import { ApiClientError } from '@/services/apiClient'
+import PasswordInput from '@/components/PasswordInput.vue'
 
 const router = useRouter()
 const auth = useAuthStore()
@@ -43,7 +44,7 @@ async function handleSubmit() {
           <BookOpenCheck class="h-6 w-6" aria-hidden="true" />
         </div>
         <div>
-          <h1 class="text-xl font-semibold tracking-tight">INLISLite Back Office</h1>
+          <h1 class="text-xl font-semibold tracking-tight">Iopri Library Back Office</h1>
           <p class="text-sm text-slate-500 dark:text-slate-400">Masuk ke panel operasional perpustakaan</p>
         </div>
       </div>
@@ -72,10 +73,9 @@ async function handleSubmit() {
 
         <div>
           <label for="password" class="mb-1.5 block text-sm font-medium">Password</label>
-          <input
+          <PasswordInput
             id="password"
             v-model="password"
-            type="password"
             autocomplete="current-password"
             placeholder="Masukkan password"
             required
@@ -91,6 +91,14 @@ async function handleSubmit() {
           <Loader2 v-if="isSubmitting" class="h-4 w-4 animate-spin" aria-hidden="true" />
           <span>{{ isSubmitting ? 'Memverifikasi...' : 'Masuk' }}</span>
         </button>
+
+        <RouterLink
+          to="/"
+          class="flex w-full items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+        >
+          <ArrowLeft class="h-4 w-4" aria-hidden="true" />
+          <span>Kembali ke Portal</span>
+        </RouterLink>
       </form>
     </div>
   </main>

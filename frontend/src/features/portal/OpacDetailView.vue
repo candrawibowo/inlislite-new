@@ -155,7 +155,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
 <template>
   <div class="min-h-screen bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <!-- Fixed / Sticky Header dengan Judul Koleksi + Tombol Kembali -->
-    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-xs backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex min-h-14 max-w-6xl items-center justify-between gap-3 px-4 py-2 sm:px-6">
         <div class="flex min-w-0 items-center gap-3">
           <button
@@ -176,7 +176,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
               {{ detail?.title ?? 'Detail Katalog OPAC' }}
             </h1>
             <p class="truncate text-[11px] text-slate-500 dark:text-slate-400">
-              {{ detail ? `${detail.jenis_bahan} • ${detail.bibid}` : 'INLISLite OPAC' }}
+              {{ detail ? `${detail.jenis_bahan} • ${detail.bibid}` : 'Iopri Library OPAC' }}
             </p>
           </div>
         </div>
@@ -533,7 +533,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
     <!-- Modal Cite This -->
     <div
       v-if="showCiteModal && detail"
-      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4"
       @click.self="showCiteModal = false"
     >
       <div class="w-full max-w-lg space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-800 dark:bg-slate-900">

@@ -10,12 +10,13 @@ import type {
 } from '@/types/api'
 
 export const catalogService = {
-  list(params: { page?: number; search?: string; workflow_status?: string; compact?: boolean } = {}) {
+  list(params: { page?: number; search?: string; workflow_status?: string; compact?: boolean; has_digital?: boolean } = {}) {
     const query = new URLSearchParams()
     if (params.page) query.set('page', String(params.page))
     if (params.search) query.set('search', params.search)
     if (params.workflow_status) query.set('workflow_status', params.workflow_status)
     if (params.compact) query.set('compact', '1')
+    if (params.has_digital) query.set('has_digital', '1')
     const qs = query.toString()
     return apiRequest<ApiPaginated<CatalogListItem>>(`/catalogs${qs ? `?${qs}` : ''}`)
   },

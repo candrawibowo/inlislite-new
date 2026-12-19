@@ -12,7 +12,14 @@ use App\Http\Controllers\Api\V2\MediaPrintController;
 use App\Http\Controllers\Api\V2\MemberController;
 use App\Http\Controllers\Api\V2\OaiPmhController;
 use App\Http\Controllers\Api\V2\Parity100Controller;
+use App\Http\Controllers\Api\V2\PublicArticleController;
+use App\Http\Controllers\Api\V2\PublicDigitalCollectionController;
+use App\Http\Controllers\Api\V2\PublicGuestbookController;
+use App\Http\Controllers\Api\V2\PublicMemberPortalController;
 use App\Http\Controllers\Api\V2\PublicOpacController;
+use App\Http\Controllers\Api\V2\PublicReadOnLocationController;
+use App\Http\Controllers\Api\V2\PublicRegistrationController;
+use App\Http\Controllers\Api\V2\PublicStatisticsController;
 use App\Http\Controllers\Api\V2\RegionController;
 use App\Http\Controllers\Api\V2\ReportController;
 use App\Http\Controllers\Api\V2\ReportSettingController;
@@ -34,6 +41,60 @@ Route::prefix('v2')->group(function () {
         Route::get('/provinces', [RegionController::class, 'provinces']);
         Route::get('/regencies/{provinceCode}', [RegionController::class, 'regencies']);
     });
+    Route::prefix('public/read-on-location')->middleware('throttle:60,1')->group(function () {
+        Route::get('/locations', [PublicReadOnLocationController::class, 'locations']);
+        Route::get('/stats', [PublicReadOnLocationController::class, 'stats']);
+        Route::post('/check-member', [PublicReadOnLocationController::class, 'checkMember']);
+        Route::post('/scan', [PublicReadOnLocationController::class, 'scan']);
+    });
+    Route::prefix('public/guestbook')->middleware('throttle:60,1')->group(function () {
+        Route::get('/options', [PublicGuestbookController::class, 'options']);
+        Route::get('/stats', [PublicGuestbookController::class, 'stats']);
+        Route::post('/check-member', [PublicGuestbookController::class, 'checkMember']);
+        Route::post('/submit', [PublicGuestbookController::class, 'submit']);
+    });
+    Route::prefix('public/member-portal')->group(function () {
+        Route::middleware('throttle:5,1')->group(function () {
+            Route::post('/login', [PublicMemberPortalController::class, 'login']);
+            Route::post('/activate-password', [PublicMemberPortalController::class, 'activatePassword']);
+            Route::post('/forgot-lookup', [PublicMemberPortalController::class, 'forgotLookup']);
+        });
+        Route::middleware('throttle:60,1')->group(function () {
+            Route::post('/change-password', [PublicMemberPortalController::class, 'changePassword']);
+            Route::get('/dashboard', [PublicMemberPortalController::class, 'dashboard']);
+            Route::get('/loans', [PublicMemberPortalController::class, 'loans']);
+            Route::post('/loans/{itemId}/renew', [PublicMemberPortalController::class, 'renewLoan']);
+            Route::get('/violations', [PublicMemberPortalController::class, 'violations']);
+            Route::get('/bookings', [PublicMemberPortalController::class, 'bookings']);
+            Route::get('/read-on-location', [PublicMemberPortalController::class, 'readOnLocation']);
+            Route::get('/visits', [PublicMemberPortalController::class, 'visits']);
+            Route::get('/donations', [PublicMemberPortalController::class, 'donations']);
+            Route::get('/lockers', [PublicMemberPortalController::class, 'lockers']);
+            Route::get('/profile', [PublicMemberPortalController::class, 'profile']);
+            Route::get('/renewals', [PublicMemberPortalController::class, 'renewals']);
+            Route::get('/favorites', [PublicMemberPortalController::class, 'favorites']);
+            Route::post('/favorites', [PublicMemberPortalController::class, 'storeFavorite']);
+            Route::delete('/favorites/{id}', [PublicMemberPortalController::class, 'destroyFavorite']);
+            Route::get('/proposals', [PublicMemberPortalController::class, 'proposals']);
+            Route::post('/proposals', [PublicMemberPortalController::class, 'storeProposal']);
+            Route::delete('/proposals/{id}', [PublicMemberPortalController::class, 'destroyProposal']);
+        });
+    });
+    Route::prefix('public/member-registration')->middleware('throttle:30,1')->group(function () {
+        Route::get('/options', [PublicRegistrationController::class, 'options']);
+        Route::post('/register', [PublicRegistrationController::class, 'register']);
+    });
+    Route::prefix('public/digital-collection')->middleware('throttle:60,1')->group(function () {
+        Route::get('/home', [PublicDigitalCollectionController::class, 'home']);
+        Route::get('/search', [PublicDigitalCollectionController::class, 'search']);
+        Route::get('/browse', [PublicDigitalCollectionController::class, 'browse']);
+    });
+    Route::prefix('public/articles')->middleware('throttle:60,1')->group(function () {
+        Route::get('/search', [PublicArticleController::class, 'search']);
+        Route::get('/browse', [PublicArticleController::class, 'browse']);
+        Route::get('/{id}', [PublicArticleController::class, 'show'])->whereNumber('id');
+    });
+    Route::get('/public/statistics', [PublicStatisticsController::class, 'index'])->middleware('throttle:60,1');
 
     Route::middleware('auth:sanctum')->group(function () {
         Route::get('/auth/me', [AuthController::class, 'me']);

@@ -127,7 +127,7 @@ const services: PortalServiceItem[] = [
     />
 
     <!-- Header Ringkas -->
-    <header class="relative z-20 border-b border-slate-200/70 bg-white/75 backdrop-blur-md dark:border-slate-800/80 dark:bg-slate-900/75">
+    <header class="relative z-20 border-b border-slate-200/70 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95">
       <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
         <div class="flex items-center gap-2.5">
           <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-xs">
@@ -135,7 +135,7 @@ const services: PortalServiceItem[] = [
           </div>
           <div class="flex items-baseline gap-2">
             <span class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
-              INLISLite
+              Iopri Library
             </span>
             <span class="hidden text-xs text-slate-500 dark:text-slate-400 sm:inline">
               Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
@@ -167,7 +167,7 @@ const services: PortalServiceItem[] = [
 
     <!-- Kontainer Bento 3x3 Terpadu -->
     <main class="relative z-10 mx-auto flex w-full max-w-5xl flex-1 flex-col justify-center px-4 py-6 sm:px-6">
-      <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/90 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] backdrop-blur-xl dark:border-slate-800 dark:bg-slate-900/90">
+      <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95">
         <!-- Header Card -->
         <div class="border-b border-slate-200/80 px-6 py-4 dark:border-slate-800">
           <p class="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
@@ -238,7 +238,7 @@ const services: PortalServiceItem[] = [
     </main>
 
     <!-- Footer Atribusi INLISLite (Ketentuan Open Source Perpusnas) -->
-    <footer class="relative z-10 border-t border-slate-200/70 bg-white/70 py-3 text-center text-[11px] text-slate-600 backdrop-blur-sm dark:border-slate-800/70 dark:bg-slate-900/70 dark:text-slate-400">
+    <footer class="relative z-10 border-t border-slate-200/70 bg-white/95 py-3 text-center text-[11px] text-slate-600 dark:border-slate-800/70 dark:bg-slate-900/95 dark:text-slate-400">
       <span>INLISLite Integrated Library System</span>
       <span class="mx-1.5">•</span>
       <span>© Perpustakaan Nasional Republik Indonesia</span>

@@ -20,6 +20,7 @@ use App\Support\AuditLogger;
 use Carbon\Carbon;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Throwable;
 
@@ -36,39 +37,72 @@ class ReportSettingController extends Controller
         $from = $request->query('from') ? Carbon::parse((string) $request->query('from'))->startOfDay() : null;
         $to = $request->query('to') ? Carbon::parse((string) $request->query('to'))->endOfDay() : null;
 
-        $summary = [
-            'members' => [
-                'total' => Member::count(),
-                'active' => Member::where('StatusAnggota_id', Member::STATUS_ACTIVE)->count(),
-                'suspended' => Member::where('StatusAnggota_id', Member::STATUS_SUSPENDED)->count(),
-            ],
-            'catalogs' => [
-                'total' => Catalog::count(),
-                'ready_opac' => Catalog::where('WorkflowStatus', Catalog::STATUS_READY)->count(),
-                'cataloging' => Catalog::where('WorkflowStatus', Catalog::STATUS_CATALOGING)->count(),
-                'draft' => Catalog::where('WorkflowStatus', Catalog::STATUS_DRAFT)->count(),
-                'quarantine' => Catalog::where('WorkflowStatus', Catalog::STATUS_QUARANTINE)->count(),
-            ],
-            'collections' => [
-                'total' => Collection::count(),
-                'available' => Collection::where('Status_id', Collection::STATUS_AVAILABLE)->count(),
-                'loaned' => Collection::where('Status_id', Collection::STATUS_LOANED)->count(),
-            ],
-            'circulation' => [
-                'total_loans' => CollectionLoanItem::count(),
-                'active_loans' => CollectionLoanItem::where('LoanStatus', 'Loan')->count(),
-                'returned_loans' => CollectionLoanItem::where('LoanStatus', 'Return')->count(),
-                'total_violations' => Pelanggaran::count(),
-                'total_fines' => (float) Pelanggaran::sum('JumlahDenda'),
-            ],
-            'services' => [
-                'read_on_location_total' => ReadOnLocation::count(),
-                'locker_transactions_total' => LockerTransaction::count(),
-                'deposits_total' => DepositTransaction::count(),
-                'guests_total' => MemberGuest::count(),
-                'articles_total' => CatalogArticle::count(),
-            ],
-        ];
+        $summary = Cache::remember('report_overview_summary_v1', 60, function () {
+            $memberAgg = Member::selectRaw(
+                'COUNT(*) as total, ' .
+                'SUM(CASE WHEN "StatusAnggota_id" = ? THEN 1 ELSE 0 END) as active, ' .
+                'SUM(CASE WHEN "StatusAnggota_id" = ? THEN 1 ELSE 0 END) as suspended',
+                [Member::STATUS_ACTIVE, Member::STATUS_SUSPENDED]
+            )->first();
+
+            $catalogAgg = Catalog::selectRaw(
+                'COUNT(*) as total, ' .
+                'SUM(CASE WHEN "WorkflowStatus" = ? THEN 1 ELSE 0 END) as ready_opac, ' .
+                'SUM(CASE WHEN "WorkflowStatus" = ? THEN 1 ELSE 0 END) as cataloging, ' .
+                'SUM(CASE WHEN "WorkflowStatus" = ? THEN 1 ELSE 0 END) as draft, ' .
+                'SUM(CASE WHEN "WorkflowStatus" = ? THEN 1 ELSE 0 END) as quarantine',
+                [Catalog::STATUS_READY, Catalog::STATUS_CATALOGING, Catalog::STATUS_DRAFT, Catalog::STATUS_QUARANTINE]
+            )->first();
+
+            $collectionAgg = Collection::selectRaw(
+                'COUNT(*) as total, ' .
+                'SUM(CASE WHEN "Status_id" = ? THEN 1 ELSE 0 END) as available, ' .
+                'SUM(CASE WHEN "Status_id" = ? THEN 1 ELSE 0 END) as loaned',
+                [Collection::STATUS_AVAILABLE, Collection::STATUS_LOANED]
+            )->first();
+
+            $loanAgg = CollectionLoanItem::selectRaw(
+                'COUNT(*) as total_loans, ' .
+                'SUM(CASE WHEN "LoanStatus" = \'Loan\' THEN 1 ELSE 0 END) as active_loans, ' .
+                'SUM(CASE WHEN "LoanStatus" = \'Return\' THEN 1 ELSE 0 END) as returned_loans'
+            )->first();
+
+            $violationAgg = Pelanggaran::selectRaw('COUNT(*) as total_violations, COALESCE(SUM("JumlahDenda"), 0) as total_fines')->first();
+
+            return [
+                'members' => [
+                    'total' => (int) ($memberAgg->total ?? 0),
+                    'active' => (int) ($memberAgg->active ?? 0),
+                    'suspended' => (int) ($memberAgg->suspended ?? 0),
+                ],
+                'catalogs' => [
+                    'total' => (int) ($catalogAgg->total ?? 0),
+                    'ready_opac' => (int) ($catalogAgg->ready_opac ?? 0),
+                    'cataloging' => (int) ($catalogAgg->cataloging ?? 0),
+                    'draft' => (int) ($catalogAgg->draft ?? 0),
+                    'quarantine' => (int) ($catalogAgg->quarantine ?? 0),
+                ],
+                'collections' => [
+                    'total' => (int) ($collectionAgg->total ?? 0),
+                    'available' => (int) ($collectionAgg->available ?? 0),
+                    'loaned' => (int) ($collectionAgg->loaned ?? 0),
+                ],
+                'circulation' => [
+                    'total_loans' => (int) ($loanAgg->total_loans ?? 0),
+                    'active_loans' => (int) ($loanAgg->active_loans ?? 0),
+                    'returned_loans' => (int) ($loanAgg->returned_loans ?? 0),
+                    'total_violations' => (int) ($violationAgg->total_violations ?? 0),
+                    'total_fines' => (float) ($violationAgg->total_fines ?? 0),
+                ],
+                'services' => [
+                    'read_on_location_total' => ReadOnLocation::count(),
+                    'locker_transactions_total' => LockerTransaction::count(),
+                    'deposits_total' => DepositTransaction::count(),
+                    'guests_total' => MemberGuest::count(),
+                    'articles_total' => CatalogArticle::count(),
+                ],
+            ];
+        });
 
         $applyDate = function ($query, string $column) use ($from, $to) {
             if ($from) {

@@ -41,7 +41,7 @@ const iconStyles: Record<ToastVariant, string> = {
           v-for="item in toasts"
           :key="item.id"
           role="status"
-          class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg backdrop-blur-xs"
+          class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 shadow-lg"
           :class="variantStyles[item.variant]"
         >
           <CheckCircle2 v-if="item.variant === 'success'" class="mt-0.5 h-5 w-5 shrink-0" :class="iconStyles.success" />

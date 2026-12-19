@@ -66,24 +66,29 @@ class DashboardController extends Controller
         $avgSurveyRating = round((float) ($surveyStats->avg_rating ?? 0), 2);
         $surveyCount = (int) ($surveyStats->total ?? 0);
 
-        // 6-month Circulation & Visitor Trend (Monthly) - 2 bulk queries
-        $loanItems = CollectionLoanItem::query()
-            ->select(['LoanDate', 'ActualReturn'])
-            ->where(function ($q) use ($sixMonthsStart, $sixMonthsEnd) {
-                $q->whereBetween('LoanDate', [$sixMonthsStart, $sixMonthsEnd])
-                    ->orWhereBetween('ActualReturn', [$sixMonthsStart, $sixMonthsEnd]);
-            })
-            ->get();
+        // 6-month Circulation & Visitor Trend (Monthly) - 3 grouped SQL queries
+        $isPgsql = DB::getDriverName() === 'pgsql';
+        $ymLoanExpr = $isPgsql ? "to_char(\"LoanDate\", 'YYYY-MM')" : "strftime('%Y-%m', LoanDate)";
+        $ymReturnExpr = $isPgsql ? "to_char(\"ActualReturn\", 'YYYY-MM')" : "strftime('%Y-%m', ActualReturn)";
+        $ymGuestExpr = $isPgsql ? "to_char(\"VisitedAt\", 'YYYY-MM')" : "strftime('%Y-%m', VisitedAt)";
 
-        $loanMonths = $loanItems
-            ->filter(fn ($row) => $row->LoanDate && $row->LoanDate >= $sixMonthsStart && $row->LoanDate <= $sixMonthsEnd)
-            ->countBy(fn ($row) => Carbon::parse($row->LoanDate)->format('Y-m'));
-        $returnMonths = $loanItems
-            ->filter(fn ($row) => $row->ActualReturn && $row->ActualReturn >= $sixMonthsStart && $row->ActualReturn <= $sixMonthsEnd)
-            ->countBy(fn ($row) => Carbon::parse($row->ActualReturn)->format('Y-m'));
-        $guestMonths = MemberGuest::whereBetween('VisitedAt', [$sixMonthsStart, $sixMonthsEnd])
-            ->pluck('VisitedAt')
-            ->countBy(fn ($d) => Carbon::parse($d)->format('Y-m'));
+        $loanMonths = DB::table('collectionloanitems')
+            ->whereBetween('LoanDate', [$sixMonthsStart, $sixMonthsEnd])
+            ->selectRaw("{$ymLoanExpr} as ym, COUNT(*) as total")
+            ->groupBy('ym')
+            ->pluck('total', 'ym');
+
+        $returnMonths = DB::table('collectionloanitems')
+            ->whereBetween('ActualReturn', [$sixMonthsStart, $sixMonthsEnd])
+            ->selectRaw("{$ymReturnExpr} as ym, COUNT(*) as total")
+            ->groupBy('ym')
+            ->pluck('total', 'ym');
+
+        $guestMonths = DB::table('member_guests')
+            ->whereBetween('VisitedAt', [$sixMonthsStart, $sixMonthsEnd])
+            ->selectRaw("{$ymGuestExpr} as ym, COUNT(*) as total")
+            ->groupBy('ym')
+            ->pluck('total', 'ym');
 
         $trend = [];
         for ($i = 5; $i >= 0; $i--) {

@@ -19,6 +19,8 @@ class Member extends Model
     public const CREATED_AT = 'CreateDate';
     public const UPDATED_AT = 'UpdateDate';
 
+    protected $hidden = ['Password'];
+
     protected $fillable = [
         'MemberNo',
         'Fullname',

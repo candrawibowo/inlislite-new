@@ -170,7 +170,7 @@ const resultsQuery = useQuery({
 <template>
   <div class="flex min-h-screen flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100">
     <!-- Top Header ala Portal Institusional (Referensi Desain 2) -->
-    <header class="sticky top-0 z-30 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-slate-800 dark:bg-slate-900/95">
+    <header class="sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <div class="flex items-center gap-2.5">
           <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
@@ -178,7 +178,7 @@ const resultsQuery = useQuery({
           </div>
           <div class="min-w-0">
             <p class="truncate text-xs font-semibold text-slate-900 sm:text-sm dark:text-white">
-              INLISLite • Perpustakaan Pusat Penelitian Kelapa Sawit
+              Iopri Library • Perpustakaan Pusat Penelitian Kelapa Sawit
             </p>
             <p class="text-[10px] text-slate-500 dark:text-slate-400">
               Online Public Access Catalog
@@ -259,7 +259,7 @@ const resultsQuery = useQuery({
 
         <!-- Bar Pencarian ala Referensi 2 (Cari + Spesifik) -->
         <form
-          class="mx-auto max-w-3xl rounded-2xl bg-white/15 p-2 backdrop-blur-md ring-1 ring-white/25"
+          class="mx-auto max-w-3xl rounded-2xl bg-white/20 p-2 ring-1 ring-white/25"
           :class="hasSearched ? '' : 'mt-6'"
           @submit.prevent="submitSearch"
         >
@@ -419,7 +419,7 @@ const resultsQuery = useQuery({
                 <span class="absolute left-2.5 top-2.5 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white shadow-xs">
                   {{ currentLatest.media_types[0] || 'Buku' }}
                 </span>
-                <span class="absolute bottom-2.5 left-2.5 right-2.5 rounded-md bg-white/90 px-2 py-1 text-center text-[11px] font-semibold text-slate-800 backdrop-blur-xs dark:bg-slate-900/90 dark:text-slate-200">
+                <span class="absolute bottom-2.5 left-2.5 right-2.5 rounded-md bg-white/95 px-2 py-1 text-center text-[11px] font-semibold text-slate-800 dark:bg-slate-900/95 dark:text-slate-200">
                   {{ currentLatest.available_copies }}/{{ currentLatest.total_copies }} Tersedia
                 </span>
               </div>
@@ -467,7 +467,7 @@ const resultsQuery = useQuery({
                       :key="idx"
                       type="button"
                       :aria-label="`Koleksi ${idx + 1}`"
-                      class="h-2 rounded-full transition-all"
+                      class="h-2 rounded-full transition-[width]"
                       :class="idx === latestIndex ? 'w-5 bg-[#2563EB]' : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'"
                       @click="latestIndex = idx"
                     />

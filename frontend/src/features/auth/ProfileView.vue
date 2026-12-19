@@ -6,6 +6,7 @@ import { Activity, KeyRound, LogOut, ShieldCheck, UserCircle2 } from 'lucide-vue
 import { useAuthStore } from './authStore'
 import { authService } from '@/services/authService'
 import PaginationBar from '@/components/PaginationBar.vue'
+import PasswordInput from '@/components/PasswordInput.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -161,9 +162,8 @@ async function handleLogout() {
         <form class="space-y-3.5" @submit.prevent="changePasswordMutation.mutate()">
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Password Saat Ini *</label>
-            <input
+            <PasswordInput
               v-model="passwordForm.current_password"
-              type="password"
               required
               placeholder="Masukkan password saat ini..."
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
@@ -171,9 +171,8 @@ async function handleLogout() {
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Password Baru *</label>
-            <input
+            <PasswordInput
               v-model="passwordForm.new_password"
-              type="password"
               required
               minlength="8"
               placeholder="Minimal 8 karakter..."
@@ -182,9 +181,8 @@ async function handleLogout() {
           </div>
           <div>
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Konfirmasi Password Baru *</label>
-            <input
+            <PasswordInput
               v-model="passwordForm.new_password_confirmation"
-              type="password"
               required
               minlength="8"
               placeholder="Ulangi password baru..."
