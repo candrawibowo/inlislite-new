@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\Api\V2\AcquisitionController;
 use App\Http\Controllers\Api\V2\AdminRbacController;
 use App\Http\Controllers\Api\V2\AuthController;
@@ -26,6 +27,9 @@ use App\Http\Controllers\Api\V2\ReportSettingController;
 use App\Http\Controllers\Api\V2\SupportServiceController;
 use App\Http\Controllers\Api\V2\Task2ExtendedController;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/openapi.json', [ApiDocsController::class, 'schema']);
+Route::get('/docs', [ApiDocsController::class, 'ui']);
 
 Route::prefix('v2')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
