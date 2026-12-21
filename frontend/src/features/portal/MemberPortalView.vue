@@ -2,6 +2,7 @@
 import { computed, onMounted, reactive, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import ThemeToggleButton from '@/components/ThemeToggleButton.vue'
+import IopriLogo from '@/components/IopriLogo.vue'
 import PasswordInput from '@/components/PasswordInput.vue'
 import {
   AlertTriangle,
@@ -22,7 +23,6 @@ import {
   MapPin,
   RefreshCw,
   Trash2,
-  UserCheck,
   UserCog,
   UserRound,
 } from 'lucide-vue-next'
@@ -377,17 +377,19 @@ onMounted(async () => {
     <!-- Header -->
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
-        <div class="flex items-center gap-3">
-          <div class="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-xs">
-            <UserCheck class="h-5 w-5" aria-hidden="true" />
-          </div>
+        <RouterLink
+          to="/"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          aria-label="Kembali ke halaman awal Iopri Library"
+        >
+          <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
           <div>
             <p class="text-sm font-semibold leading-tight">Keanggotaan Online</p>
-            <p class="text-xs text-slate-500 dark:text-slate-400">
-              Iopri Library Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
+            <p class="text-[11px] text-slate-500 dark:text-slate-400">
+              Iopri Library • Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
             </p>
           </div>
-        </div>
+        </RouterLink>
 
         <div class="flex items-center gap-2">
           <ThemeToggleButton />

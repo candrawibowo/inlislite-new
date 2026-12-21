@@ -5,7 +5,6 @@ import {
   ArrowUpRight,
   BarChart3,
   BookMarked,
-  BookOpen,
   BookOpenCheck,
   ClipboardCheck,
   FileText,
@@ -17,6 +16,7 @@ import {
   UserPlus,
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/features/auth/authStore'
+import IopriLogo from '@/components/IopriLogo.vue'
 import portalLibraryBg from '@/assets/portal-library-bg.webp'
 
 const auth = useAuthStore()
@@ -128,20 +128,22 @@ const services: PortalServiceItem[] = [
 
     <!-- Header Ringkas -->
     <header class="relative z-20 border-b border-slate-200/70 bg-white/95 dark:border-slate-800/80 dark:bg-slate-900/95">
-      <div class="mx-auto flex h-14 max-w-5xl items-center justify-between px-4 sm:px-6">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white shadow-xs">
-            <BookOpen class="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div class="flex items-baseline gap-2">
+      <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
+        <RouterLink
+          to="/"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          aria-label="Kembali ke halaman awal Iopri Library"
+        >
+          <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
+          <div class="flex flex-col leading-tight">
             <span class="text-sm font-semibold tracking-tight text-slate-900 dark:text-white">
               Iopri Library
             </span>
-            <span class="hidden text-xs text-slate-500 dark:text-slate-400 sm:inline">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">
               Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
             </span>
           </div>
-        </div>
+        </RouterLink>
 
         <div class="flex items-center gap-2">
           <button

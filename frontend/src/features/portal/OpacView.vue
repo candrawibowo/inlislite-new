@@ -2,10 +2,11 @@
 import { computed, onMounted, ref } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useQuery } from '@tanstack/vue-query'
-import { ArrowLeft, Bookmark, BookOpen, ChevronLeft, ChevronRight, Moon, Plus, Search, SlidersHorizontal, Sun, Trash2 } from 'lucide-vue-next'
+import { ArrowLeft, Bookmark, ChevronLeft, ChevronRight, Moon, Plus, Search, SlidersHorizontal, Sun, Trash2 } from 'lucide-vue-next'
 import portalLibraryBg from '@/assets/portal-library-bg.webp'
 import { getOpacBookCover } from '@/utils/opacCover'
 import { useOpacTampung } from '@/composables/useOpacTampung'
+import IopriLogo from '@/components/IopriLogo.vue'
 import { publicOpacService, type OpacBrowseTag, type OpacSearchRule } from '@/services/publicOpacService'
 import OpacBrowsePanel from './components/OpacBrowsePanel.vue'
 import OpacResultsPanel from './components/OpacResultsPanel.vue'
@@ -172,19 +173,21 @@ const resultsQuery = useQuery({
     <!-- Top Header ala Portal Institusional (Referensi Desain 2) -->
     <header class="sticky top-0 z-30 border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
-        <div class="flex items-center gap-2.5">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
-            <BookOpen class="h-4 w-4" aria-hidden="true" />
-          </div>
-          <div class="min-w-0">
-            <p class="truncate text-xs font-semibold text-slate-900 sm:text-sm dark:text-white">
-              Iopri Library • Perpustakaan Pusat Penelitian Kelapa Sawit
+        <RouterLink
+          to="/"
+          class="group flex items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          aria-label="Kembali ke halaman awal Iopri Library"
+        >
+          <IopriLogo size="sm" class="transition-transform group-hover:scale-105" />
+          <div class="min-w-0 leading-tight">
+            <p class="truncate text-sm font-semibold text-slate-900 dark:text-white">
+              Iopri Library
             </p>
-            <p class="text-[10px] text-slate-500 dark:text-slate-400">
-              Online Public Access Catalog
+            <p class="truncate text-[10px] text-slate-500 dark:text-slate-400">
+              Portal Layanan Perpustakaan Pusat Penelitian Kelapa Sawit
             </p>
           </div>
-        </div>
+        </RouterLink>
 
         <div class="flex items-center gap-4">
           <!-- Menu Navigasi Horizontal di Pojok Kanan -->
