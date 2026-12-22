@@ -9,6 +9,7 @@ use App\Models\Catalog;
 use App\Models\Collection;
 use App\Services\CatalogService;
 use App\Support\ApiResponse;
+use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -28,12 +29,14 @@ class AcquisitionController extends Controller
         $status = $request->query('status');
 
         $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $escapedSearch = addcslashes($search, '\\%_');
         $query = AcquisitionProposal::query();
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $likeOp) {
-                $q->where('Title', $likeOp, "%{$search}%")
-                    ->orWhere('Author', $likeOp, "%{$search}%")
-                    ->orWhere('ISBN', $likeOp, "%{$search}%");
+            $query->where(function ($q) use ($escapedSearch, $likeOp) {
+                $q->where('Title', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('Author', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('Publisher', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('ISBN', $likeOp, "%{$escapedSearch}%");
             });
         }
         if ($status) {
@@ -119,6 +122,14 @@ class AcquisitionController extends Controller
                 ], 'Usulan berhasil diterima ke Draft Akuisisi & barcode dibuat');
             }
 
+            if ($proposal->Status === AcquisitionProposal::STATUS_ACQUIRED) {
+                return ApiResponse::error(
+                    'PROPOSAL_ALREADY_ACQUIRED',
+                    'Usulan yang sudah diakuisisi tidak dapat diubah statusnya.',
+                    422
+                );
+            }
+
             $proposal->update([
                 'Status' => $data['action'] === 'approve'
                     ? AcquisitionProposal::STATUS_APPROVED
@@ -161,17 +172,41 @@ class AcquisitionController extends Controller
         ];
         $orderColumn = $sortMap[$sort] ?? 'ID';
 
-        $query = Collection::with('catalog:ID,BIBID,Publisher,PublishYear,WorkflowStatus');
+        $query = Collection::with('catalog:ID,BIBID,Publisher,PublishYear,WorkflowStatus,Worksheet_id');
         if ($request->boolean('quarantined')) {
             $query->whereNotNull('QuarantinedAt');
+        } else {
+            $query->whereNull('QuarantinedAt');
+        }
+        $worksheetIdRaw = $request->query('worksheet_id');
+        if ($worksheetIdRaw !== null && $worksheetIdRaw !== '') {
+            $worksheetId = (int) $worksheetIdRaw;
+            if ($worksheetId >= 1 && $worksheetId <= 6) {
+                $query->whereHas('catalog', fn ($q) => $q->where('Worksheet_id', $worksheetId));
+            }
+        }
+        $statusIdRaw = $request->query('status_id');
+        if ($statusIdRaw !== null && $statusIdRaw !== '') {
+            $query->where('Status_id', (int) $statusIdRaw);
+        }
+        $isOpacRaw = $request->query('is_opac');
+        if (is_string($isOpacRaw) && $isOpacRaw !== '') {
+            $normalizedOpac = strtolower(trim($isOpacRaw));
+            if (in_array($normalizedOpac, ['1', 'true'], true)) {
+                $query->where('IsOPAC', true);
+            } elseif (in_array($normalizedOpac, ['0', 'false'], true)) {
+                $query->where('IsOPAC', false);
+            }
         }
         if ($search !== '') {
-            $query->where(function ($q) use ($search) {
-                $q->where('NomorBarcode', 'like', "%{$search}%")
-                    ->orWhere('NoInduk', 'like', "%{$search}%")
-                    ->orWhere('Title', 'like', "%{$search}%")
-                    ->orWhere('Author', 'like', "%{$search}%")
-                    ->orWhere('CallNumber', 'like', "%{$search}%");
+            $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $escapedSearch = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escapedSearch, $likeOp) {
+                $q->where('NomorBarcode', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('NoInduk', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('Title', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('Author', $likeOp, "%{$escapedSearch}%")
+                    ->orWhere('CallNumber', $likeOp, "%{$escapedSearch}%");
             });
         }
 
@@ -195,6 +230,8 @@ class AcquisitionController extends Controller
             'is_opac' => (bool) $c->IsOPAC,
             'catalog_id' => $c->Catalog_id,
             'quarantined_at' => $c->QuarantinedAt?->toIso8601String(),
+            'worksheet_id' => $c->catalog?->Worksheet_id ?? 1,
+            'worksheet_name' => $c->catalog?->worksheet_label ?? Catalog::WORKSHEET_MAP[1],
             'workflow_status' => $c->catalog?->WorkflowStatus ?? Catalog::STATUS_READY,
             'status_id' => $c->Status_id,
             'status_label' => $c->status_label,
@@ -208,16 +245,36 @@ class AcquisitionController extends Controller
     {
         $data = $request->validate([
             'catalog_id' => ['nullable', 'integer', 'exists:catalogs,ID'],
-            'worksheet_name' => ['nullable', 'string', 'max:100'],
+            'worksheet_id' => ['nullable', 'integer', 'between:1,6'],
+            'worksheet_name' => ['nullable', 'string', 'max:120'],
             'title' => ['required_without:catalog_id', 'string', 'max:255'],
+            'title_prefix' => ['nullable', 'string', 'max:50'],
+            'sub_title' => ['nullable', 'string', 'max:255'],
+            'responsibility_statement' => ['nullable', 'string', 'max:255'],
+            'former_title' => ['nullable', 'string', 'max:255'],
             'author' => ['nullable', 'string', 'max:255'],
+            'author_type' => ['nullable', 'string', 'max:60'],
+            'additional_author' => ['nullable', 'string', 'max:255'],
+            'additional_author_type' => ['nullable', 'string', 'max:60'],
+            'edition' => ['nullable', 'string', 'max:100'],
             'publisher' => ['nullable', 'string', 'max:255'],
             'publish_location' => ['nullable', 'string', 'max:120'],
             'publish_year' => ['nullable', 'string', 'max:20'],
+            'current_frequency' => ['nullable', 'string', 'max:100'],
+            'former_frequency' => ['nullable', 'string', 'max:100'],
+            'physical_pages' => ['nullable', 'string', 'max:80'],
+            'illustration_info' => ['nullable', 'string', 'max:120'],
+            'dimensions' => ['nullable', 'string', 'max:80'],
+            'accompanying_material' => ['nullable', 'string', 'max:120'],
             'isbn' => ['nullable', 'string', 'max:60'],
+            'issn' => ['nullable', 'string', 'max:60'],
             'subject' => ['nullable', 'string', 'max:255'],
+            'subject_type' => ['nullable', 'string', 'max:80'],
             'dewey_no' => ['nullable', 'string', 'max:60'],
             'call_number' => ['nullable', 'string', 'max:100'],
+            'note_type' => ['nullable', 'string', 'max:60'],
+            'notes' => ['nullable', 'string'],
+            'online_location' => ['nullable', 'url:http,https', 'max:255'],
             'copies_count' => ['nullable', 'integer', 'min:1', 'max:50'],
             'barcode' => ['nullable', 'string', 'max:100', 'unique:collections,NomorBarcode'],
             'no_induk' => ['nullable', 'string', 'max:100'],
@@ -230,31 +287,55 @@ class AcquisitionController extends Controller
             'rule_name' => ['nullable', 'string', 'max:100'],
             'location_library_name' => ['nullable', 'string', 'max:120'],
             'location_name' => ['nullable', 'string', 'max:120'],
-            'status_id' => ['nullable', 'integer', 'in:1,3,5'],
+            'status_id' => ['nullable', 'integer', 'in:1,3'],
             'currency' => ['nullable', 'string', 'max:20'],
             'price' => ['nullable', 'numeric', 'min:0'],
+            'serial_edition' => ['nullable', 'string', 'max:120'],
+            'serial_publish_date' => ['nullable', 'date'],
+            'serial_accompanying_material' => ['nullable', 'string', 'max:150'],
+            'serial_other_info' => ['nullable', 'string', 'max:255'],
             'is_opac' => ['nullable', 'boolean'],
             'loan_duration_days' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);
 
         $copies = max(1, (int) ($data['copies_count'] ?? 1));
         $isOpac = array_key_exists('is_opac', $data) ? (bool) $data['is_opac'] : true;
+        $worksheetId = Catalog::resolveWorksheetId($data['worksheet_id'] ?? $data['worksheet_name'] ?? null);
 
-        $result = DB::transaction(function () use ($request, $data, $copies, $isOpac) {
+        $result = DB::transaction(function () use ($request, $data, $copies, $isOpac, $worksheetId) {
             $catalog = isset($data['catalog_id']) ? Catalog::find($data['catalog_id']) : null;
             if (! $catalog) {
                 $attrs = [
                     'ControlNumber' => $this->catalogService->generateControlNumber(),
                     'BIBID' => $this->catalogService->generateBibId(),
+                    'Worksheet_id' => $worksheetId,
                     'Title' => $data['title'],
+                    'TitlePrefix' => $data['title_prefix'] ?? null,
+                    'SubTitle' => $data['sub_title'] ?? null,
+                    'ResponsibilityStatement' => $data['responsibility_statement'] ?? null,
+                    'FormerTitle' => $data['former_title'] ?? null,
                     'Author' => $data['author'] ?? null,
+                    'AuthorType' => $data['author_type'] ?? null,
+                    'AdditionalAuthor' => $data['additional_author'] ?? null,
+                    'AdditionalAuthorType' => $data['additional_author_type'] ?? null,
                     'Publisher' => $data['publisher'] ?? null,
                     'PublishLocation' => $data['publish_location'] ?? null,
                     'PublishYear' => $data['publish_year'] ?? null,
+                    'CurrentFrequency' => $data['current_frequency'] ?? null,
+                    'FormerFrequency' => $data['former_frequency'] ?? null,
+                    'PhysicalPages' => $data['physical_pages'] ?? null,
+                    'IllustrationInfo' => $data['illustration_info'] ?? null,
+                    'Dimensions' => $data['dimensions'] ?? null,
+                    'AccompanyingMaterial' => $data['accompanying_material'] ?? null,
                     'ISBN' => $data['isbn'] ?? null,
+                    'ISSN' => $data['issn'] ?? null,
                     'Subject' => $data['subject'] ?? null,
+                    'SubjectType' => $data['subject_type'] ?? null,
                     'DeweyNo' => $data['dewey_no'] ?? null,
                     'CallNumber' => $data['call_number'] ?? null,
+                    'NoteType' => $data['note_type'] ?? null,
+                    'Notes' => $data['notes'] ?? null,
+                    'OnlineLocation' => $data['online_location'] ?? null,
                     'WorkflowStatus' => $isOpac ? Catalog::STATUS_READY : Catalog::STATUS_DRAFT,
                     'IsOPAC' => $isOpac,
                 ];
@@ -289,6 +370,10 @@ class AcquisitionController extends Controller
                     'LocationName' => $data['location_name'] ?? 'Ruang Layanan Utama',
                     'Currency' => $data['currency'] ?? 'IDR',
                     'Price' => $data['price'] ?? null,
+                    'SerialEdition' => $data['serial_edition'] ?? null,
+                    'SerialPublishDate' => $data['serial_publish_date'] ?? null,
+                    'SerialAccompanyingMaterial' => $data['serial_accompanying_material'] ?? null,
+                    'SerialOtherInfo' => $data['serial_other_info'] ?? null,
                     'IsOPAC' => $isOpac,
                     'Status_id' => (int) ($data['status_id'] ?? Collection::STATUS_AVAILABLE),
                     'LoanDurationDays' => (int) ($data['loan_duration_days'] ?? 7),
@@ -296,7 +381,7 @@ class AcquisitionController extends Controller
 
                 $this->recordCollectionAudit($request, 'collection.create', $collection->ID, [
                     'barcode' => $collection->NomorBarcode,
-                    'worksheet' => $data['worksheet_name'] ?? 'Monograf',
+                    'worksheet' => Catalog::WORKSHEET_MAP[$worksheetId],
                 ]);
                 $created[] = $collection;
             }
@@ -313,6 +398,8 @@ class AcquisitionController extends Controller
             'barcodes' => array_map(fn (Collection $c) => $c->NomorBarcode, $result['collections']),
             'copies_created' => count($result['collections']),
             'catalog_id' => $result['catalog']->ID,
+            'worksheet_id' => (int) ($result['catalog']->Worksheet_id ?: 1),
+            'worksheet_name' => $result['catalog']->worksheet_label,
             'title' => $first->Title,
         ], count($result['collections']).' eksemplar koleksi berhasil ditambahkan', 201);
     }
@@ -334,8 +421,18 @@ class AcquisitionController extends Controller
             return ApiResponse::error('NOT_FOUND', 'Eksemplar koleksi tidak ditemukan.', 404);
         }
 
+        if ($collection->QuarantinedAt !== null) {
+            return ApiResponse::error(
+                'COLLECTION_QUARANTINED',
+                'Koleksi di karantina tidak dapat diedit. Pulihkan terlebih dahulu.',
+                422
+            );
+        }
+
         $data = $request->validate([
             'barcode' => ['required', 'string', 'max:100', Rule::unique('collections', 'NomorBarcode')->ignore($collection->ID, 'ID')],
+            'worksheet_id' => ['nullable', 'integer', 'between:1,6'],
+            'worksheet_name' => ['nullable', 'string', 'max:120'],
             'rfid' => ['nullable', 'string', 'max:120'],
             'no_induk' => ['required', 'string', 'max:100'],
             'tanggal_pengadaan' => ['nullable', 'date'],
@@ -344,7 +441,7 @@ class AcquisitionController extends Controller
             'source_detail' => ['nullable', 'string', 'max:150'],
             'category_name' => ['nullable', 'string', 'max:100'],
             'rule_name' => ['nullable', 'string', 'max:100'],
-            'status_id' => ['required', 'integer', 'in:1,3,5'],
+            'status_id' => ['required', 'integer', 'in:1,3'],
             'location_library_name' => ['nullable', 'string', 'max:120'],
             'location_name' => ['nullable', 'string', 'max:120'],
             'currency' => ['nullable', 'string', 'max:20'],
@@ -354,7 +451,7 @@ class AcquisitionController extends Controller
             'serial_accompanying_material' => ['nullable', 'string', 'max:150'],
             'serial_other_info' => ['nullable', 'string', 'max:255'],
             'is_opac' => ['required', 'boolean'],
-            'loan_duration_days' => ['required', 'integer', 'min:1', 'max:60'],
+            'loan_duration_days' => ['required', 'integer', 'min:1', 'max:365'],
             'title' => ['required', 'string', 'max:255'],
             'title_prefix' => ['nullable', 'string', 'max:50'],
             'sub_title' => ['nullable', 'string', 'max:255'],
@@ -381,7 +478,7 @@ class AcquisitionController extends Controller
             'call_number' => ['nullable', 'string', 'max:100'],
             'note_type' => ['nullable', 'string', 'max:60'],
             'notes' => ['nullable', 'string'],
-            'online_location' => ['nullable', 'string', 'max:255'],
+            'online_location' => ['nullable', 'url:http,https', 'max:255'],
             'workflow_status' => ['nullable', 'string', 'in:AKUISISI_DRAFT,KATALOGISASI,SIAP_LAYAN,KARANTINA'],
         ]);
 
@@ -419,6 +516,12 @@ class AcquisitionController extends Controller
                     'WorkflowStatus' => $data['workflow_status'] ?? $catalog->WorkflowStatus,
                     'IsOPAC' => (bool) $data['is_opac'],
                 ];
+                if (
+                    (array_key_exists('worksheet_id', $data) && $data['worksheet_id'] !== null)
+                    || (array_key_exists('worksheet_name', $data) && trim((string) $data['worksheet_name']) !== '')
+                ) {
+                    $catalogAttrs['Worksheet_id'] = Catalog::resolveWorksheetId($data['worksheet_id'] ?? $data['worksheet_name'] ?? null);
+                }
                 $catalogAttrs['MarcTags'] = Catalog::buildDefaultMarcTags(array_merge($catalog->toArray(), $catalogAttrs));
                 $catalog->update($catalogAttrs);
             }
@@ -464,6 +567,126 @@ class AcquisitionController extends Controller
         );
     }
 
+    public function batchActionCollections(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['integer', 'min:1'],
+            'action' => ['required', 'string', 'in:opac_show,opac_hide,quarantine,restore,delete_permanent'],
+        ]);
+
+        $ids = array_values(array_unique(array_map('intval', $data['ids'])));
+        $action = $data['action'];
+
+        $existingIds = Collection::whereIn('ID', $ids)->pluck('ID')->map(fn ($v) => (int) $v)->all();
+        $missingIds = array_diff($ids, $existingIds);
+        if (! empty($missingIds)) {
+            return ApiResponse::error(
+                'COLLECTION_NOT_FOUND',
+                'Sebagian koleksi tidak ditemukan: '.implode(', ', $missingIds).'.',
+                404
+            );
+        }
+
+        if ($action === 'quarantine' || $action === 'delete_permanent') {
+            $boundBarcodes = Collection::whereIn('ID', $ids)
+                ->whereNotNull('IDJILID')
+                ->pluck('NomorBarcode')
+                ->all();
+
+            if (! empty($boundBarcodes)) {
+                return ApiResponse::error(
+                    'COLLECTION_BOUND',
+                    'Koleksi berikut masih tergabung dalam jilid fisik dan harus dilepas terlebih dahulu: '.implode(', ', $boundBarcodes).'.',
+                    422
+                );
+            }
+        }
+
+        if ($action === 'quarantine') {
+            $loanedBarcodes = Collection::whereIn('ID', $ids)
+                ->where('Status_id', Collection::STATUS_LOANED)
+                ->pluck('NomorBarcode')
+                ->all();
+
+            if (! empty($loanedBarcodes)) {
+                $barcodeList = implode(', ', $loanedBarcodes);
+
+                return ApiResponse::error(
+                    'COLLECTION_LOANED',
+                    "Koleksi berikut sedang dipinjam dan tidak dapat dikarantina: {$barcodeList}.",
+                    422
+                );
+            }
+        }
+
+        if ($action === 'delete_permanent') {
+            $activeBarcodes = Collection::whereIn('ID', $ids)
+                ->whereNull('QuarantinedAt')
+                ->pluck('NomorBarcode')
+                ->all();
+
+            if (! empty($activeBarcodes)) {
+                return ApiResponse::error(
+                    'NOT_QUARANTINED',
+                    'Hapus permanen hanya diperbolehkan untuk koleksi yang sudah berada di karantina: '.implode(', ', $activeBarcodes).'.',
+                    422
+                );
+            }
+        }
+
+        $count = DB::transaction(function () use ($request, $ids, $action) {
+            if ($action === 'opac_show') {
+                $affected = Collection::whereIn('ID', $ids)
+                    ->whereNull('QuarantinedAt')
+                    ->update(['IsOPAC' => true]);
+                $messageAction = 'collection.batch_opac_show';
+            } elseif ($action === 'opac_hide') {
+                $affected = Collection::whereIn('ID', $ids)->update(['IsOPAC' => false]);
+                $messageAction = 'collection.batch_opac_hide';
+            } elseif ($action === 'restore') {
+                $affected = Collection::whereIn('ID', $ids)
+                    ->whereNotNull('QuarantinedAt')
+                    ->update([
+                        'QuarantinedAt' => null,
+                        'IsOPAC' => true,
+                        'Status_id' => Collection::STATUS_AVAILABLE,
+                    ]);
+                $messageAction = 'collection.batch_restore';
+            } elseif ($action === 'delete_permanent') {
+                $affected = Collection::whereIn('ID', $ids)
+                    ->whereNotNull('QuarantinedAt')
+                    ->delete();
+                $messageAction = 'collection.batch_delete_permanent';
+            } else {
+                $affected = Collection::whereIn('ID', $ids)->update([
+                    'QuarantinedAt' => now(),
+                    'IsOPAC' => false,
+                    'Status_id' => Collection::STATUS_DAMAGED,
+                ]);
+                $messageAction = 'collection.batch_quarantine';
+            }
+
+            AuditLogger::record($request, $messageAction, 'collection', null, [
+                'ids' => $ids,
+                'action' => $action,
+                'affected' => $affected,
+            ]);
+
+            return $affected;
+        });
+
+        $message = match ($action) {
+            'opac_show' => "{$count} eksemplar berhasil ditampilkan di OPAC.",
+            'opac_hide' => "{$count} eksemplar berhasil disembunyikan dari OPAC.",
+            'quarantine' => "{$count} eksemplar berhasil dipindahkan ke karantina.",
+            'restore' => "{$count} eksemplar berhasil dipulihkan dari karantina.",
+            'delete_permanent' => "{$count} eksemplar berhasil dihapus permanen.",
+        };
+
+        return ApiResponse::success(['affected' => $count], $message);
+    }
+
     public function quarantineCollection(Request $request, int $id): JsonResponse
     {
         $collection = Collection::with('catalog')->find($id);
@@ -473,6 +696,10 @@ class AcquisitionController extends Controller
 
         if ($collection->Status_id === Collection::STATUS_LOANED) {
             return ApiResponse::error('COLLECTION_LOANED', 'Koleksi sedang dipinjam dan tidak dapat dikarantina.', 422);
+        }
+
+        if ($collection->IDJILID !== null) {
+            return ApiResponse::error('COLLECTION_BOUND', 'Koleksi masih tergabung dalam jilid fisik dan harus dilepas terlebih dahulu.', 422);
         }
 
         DB::transaction(function () use ($request, $collection) {
@@ -527,6 +754,14 @@ class AcquisitionController extends Controller
         $collection = Collection::find($id);
         if (! $collection) {
             return ApiResponse::error('NOT_FOUND', 'Eksemplar koleksi tidak ditemukan.', 404);
+        }
+
+        if ($collection->QuarantinedAt !== null) {
+            return ApiResponse::error(
+                'COLLECTION_QUARANTINED',
+                'Koleksi di karantina tidak dapat diedit. Pulihkan terlebih dahulu.',
+                422
+            );
         }
 
         $data = $request->validate([
@@ -604,6 +839,8 @@ class AcquisitionController extends Controller
                 'id' => $catalog->ID,
                 'bibid' => $catalog->BIBID,
                 'control_number' => $catalog->ControlNumber,
+                'worksheet_id' => (int) ($catalog->Worksheet_id ?: 1),
+                'worksheet_name' => $catalog->worksheet_label,
                 'title' => $catalog->Title,
                 'title_prefix' => $catalog->TitlePrefix,
                 'sub_title' => $catalog->SubTitle,

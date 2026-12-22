@@ -134,42 +134,74 @@ class MediaPrintController extends Controller
             return ApiResponse::error('MEMBER_NOT_FOUND', 'Anggota tidak ditemukan.', 404);
         }
 
-        $libraryName = AppSetting::where('Key', 'library_name')->value('Value') ?? 'Perpustakaan INLISLite';
+        $libraryName = AppSetting::where('Key', 'library_name')->value('Value') ?? 'Perpustakaan Pusat Penelitian Kelapa Sawit';
 
         return ApiResponse::success([
             'library_name' => $libraryName,
             'member_no' => $member->MemberNo,
             'fullname' => $member->Fullname,
             'identity_no' => $member->IdentityNo,
+            'jenis_anggota_id' => $member->JenisAnggota_id,
+            'jenis_anggota_label' => $member->jenis_anggota_label,
+            'loan_duration_days' => $member->loan_duration_days,
+            'institution_name' => $member->InstitutionName,
             'status_label' => $member->status_label,
             'register_date' => $member->RegisterDate?->format('Y-m-d'),
             'end_date' => $member->EndDate?->format('Y-m-d'),
             'photo_url' => $member->PhotoUrl,
-            'qr_payload' => "INLIS-MEMBER:{$member->MemberNo}",
+            'qr_payload' => "IOPRI-MEMBER:{$member->MemberNo}",
         ]);
     }
 
     public function printCollectionLabels(Request $request): JsonResponse
     {
-        $ids = array_filter(explode(',', (string) $request->query('ids', '')), fn ($v) => is_numeric($v));
-        $query = Collection::query()->orderByDesc('ID');
-        if (count($ids) > 0) {
-            $query->whereIn('ID', $ids);
+        $rawIds = trim((string) $request->query('ids', ''));
+        $source = strtolower((string) $request->query('call_number_source', 'catalog')) === 'collection'
+            ? 'collection'
+            : 'catalog';
+
+        $query = Collection::query()
+            ->with('catalog:ID,Title,Author,CallNumber')
+            ->orderByDesc('ID');
+
+        if ($rawIds !== '') {
+            $ids = array_values(array_unique(array_map(
+                'intval',
+                array_filter(explode(',', $rawIds), fn ($v) => ctype_digit(trim($v)) && (int) $v > 0)
+            )));
+
+            if ($ids === []) {
+                return ApiResponse::success([]);
+            }
+
+            $query->whereIn('ID', array_slice($ids, 0, 200));
         } else {
             $query->limit(12);
         }
 
-        $libraryName = AppSetting::where('Key', 'library_name')->value('Value') ?? 'Perpustakaan INLISLite';
+        $libraryName = AppSetting::where('Key', 'library_name')->value('Value') ?? 'Iopri Library';
 
-        $labels = $query->get()->map(fn (Collection $c) => [
-            'id' => $c->ID,
-            'library_name' => $libraryName,
-            'barcode' => $c->NomorBarcode,
-            'no_induk' => $c->NoInduk,
-            'call_number' => $c->CallNumber ?? 'DRAFT',
-            'call_parts' => preg_split('/\s+/', trim((string) ($c->CallNumber ?? 'DRAFT'))),
-            'title' => $c->Title,
-        ]);
+        $labels = $query->get()->map(function (Collection $c) use ($libraryName, $source) {
+            $catalogCallNumber = trim((string) ($c->catalog?->CallNumber ?? ''));
+            $collectionCallNumber = trim((string) ($c->CallNumber ?? ''));
+            $activeCallNumber = $source === 'collection'
+                ? ($collectionCallNumber !== '' ? $collectionCallNumber : $catalogCallNumber)
+                : ($catalogCallNumber !== '' ? $catalogCallNumber : $collectionCallNumber);
+            $effectiveCallNumber = $activeCallNumber !== '' ? $activeCallNumber : '-';
+
+            return [
+                'id' => $c->ID,
+                'library_name' => $libraryName,
+                'barcode' => (string) ($c->NomorBarcode ?? ''),
+                'no_induk' => (string) ($c->NoInduk ?? ''),
+                'call_number' => $effectiveCallNumber,
+                'catalog_call_number' => $catalogCallNumber !== '' ? $catalogCallNumber : '-',
+                'collection_call_number' => $collectionCallNumber !== '' ? $collectionCallNumber : '-',
+                'call_parts' => preg_split('/\s+/', $effectiveCallNumber) ?: [$effectiveCallNumber],
+                'title' => (string) ($c->Title ?: ($c->catalog?->Title ?? 'Tanpa Judul')),
+                'author' => (string) ($c->catalog?->Author ?? ''),
+            ];
+        });
 
         return ApiResponse::success($labels);
     }

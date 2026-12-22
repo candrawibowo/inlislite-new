@@ -32,12 +32,18 @@ class CatalogController extends Controller
             'ControlNumber',
             'Title',
             'Author',
+            'PublishLocation',
             'Publisher',
             'PublishYear',
+            'PhysicalPages',
+            'IllustrationInfo',
+            'Dimensions',
+            'AccompanyingMaterial',
             'ISBN',
             'Subject',
             'DeweyNo',
             'CallNumber',
+            'Worksheet_id',
             'WorkflowStatus',
             'IsOPAC',
         ];
@@ -51,12 +57,14 @@ class CatalogController extends Controller
             $query->whereHas('digitalFiles');
         }
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $likeOp) {
-                $q->where('Title', $likeOp, "%{$search}%")
-                    ->orWhere('Author', $likeOp, "%{$search}%")
-                    ->orWhere('BIBID', $likeOp, "%{$search}%")
-                    ->orWhere('ISBN', $likeOp, "%{$search}%")
-                    ->orWhere('CallNumber', $likeOp, "%{$search}%");
+            $escaped = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('Title', $likeOp, "%{$escaped}%")
+                    ->orWhere('Author', $likeOp, "%{$escaped}%")
+                    ->orWhere('BIBID', $likeOp, "%{$escaped}%")
+                    ->orWhere('ISBN', $likeOp, "%{$escaped}%")
+                    ->orWhere('Subject', $likeOp, "%{$escaped}%")
+                    ->orWhere('CallNumber', $likeOp, "%{$escaped}%");
             });
         }
         if ($workflowStatus) {
@@ -64,23 +72,36 @@ class CatalogController extends Controller
         }
 
         $paginator = $query->orderByDesc('ID')->paginate($perPage);
-        $paginator->getCollection()->transform(fn (Catalog $c) => [
-            'id' => $c->ID,
-            'bibid' => $c->BIBID,
-            'control_number' => $c->ControlNumber,
-            'title' => $c->Title,
-            'author' => $c->Author,
-            'publisher' => $c->Publisher,
-            'publish_year' => $c->PublishYear,
-            'isbn' => $c->ISBN,
-            'subject' => $c->Subject,
-            'dewey_no' => $c->DeweyNo,
-            'call_number' => $c->CallNumber,
-            'workflow_status' => $c->WorkflowStatus,
-            'is_opac' => $c->IsOPAC,
-            'collections_count' => $compact ? 0 : ($c->collections_count ?? 0),
-            'digital_files_count' => $compact ? 0 : ($c->digital_files_count ?? 0),
-        ]);
+        $paginator->getCollection()->transform(function (Catalog $c) use ($compact) {
+            $physParts = array_filter([
+                $c->PhysicalPages,
+                $c->IllustrationInfo,
+                $c->Dimensions,
+                $c->AccompanyingMaterial ? "+ {$c->AccompanyingMaterial}" : null,
+            ], fn ($v) => is_string($v) && trim($v) !== '');
+
+            return [
+                'id' => $c->ID,
+                'bibid' => $c->BIBID,
+                'control_number' => $c->ControlNumber,
+                'title' => $c->Title,
+                'author' => $c->Author,
+                'publish_location' => $c->PublishLocation,
+                'publisher' => $c->Publisher,
+                'publish_year' => $c->PublishYear,
+                'physical_description' => $physParts ? implode(' ; ', $physParts) : null,
+                'isbn' => $c->ISBN,
+                'subject' => $c->Subject,
+                'dewey_no' => $c->DeweyNo,
+                'call_number' => $c->CallNumber,
+                'worksheet_id' => (int) ($c->Worksheet_id ?: 1),
+                'worksheet_name' => $c->worksheet_label,
+                'workflow_status' => $c->WorkflowStatus,
+                'is_opac' => $c->IsOPAC,
+                'collections_count' => $compact ? 0 : ($c->collections_count ?? 0),
+                'digital_files_count' => $compact ? 0 : ($c->digital_files_count ?? 0),
+            ];
+        });
 
         return ApiResponse::paginated($paginator);
     }
@@ -93,10 +114,11 @@ class CatalogController extends Controller
         $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
         $query = CatalogFile::with('catalog')->orderByDesc('ID');
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $likeOp) {
-                $q->where('FileName', $likeOp, "%{$search}%")
-                    ->orWhere('FileType', $likeOp, "%{$search}%")
-                    ->orWhereHas('catalog', fn ($cq) => $cq->where('Title', $likeOp, "%{$search}%")->orWhere('BIBID', $likeOp, "%{$search}%"));
+            $escaped = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('FileName', $likeOp, "%{$escaped}%")
+                    ->orWhere('FileType', $likeOp, "%{$escaped}%")
+                    ->orWhereHas('catalog', fn ($cq) => $cq->where('Title', $likeOp, "%{$escaped}%")->orWhere('BIBID', $likeOp, "%{$escaped}%"));
             });
         }
 
@@ -117,9 +139,30 @@ class CatalogController extends Controller
         return ApiResponse::paginated($paginator);
     }
 
+    public function destroyDigitalFile(Request $request, int $id): JsonResponse
+    {
+        $file = CatalogFile::find($id);
+        if (! $file) {
+            return ApiResponse::error('DIGITAL_FILE_NOT_FOUND', 'Konten digital tidak ditemukan.', 404);
+        }
+
+        $fileName = $file->FileName;
+        $catalogId = $file->Catalog_id;
+        $file->delete();
+
+        \App\Support\AuditLogger::record($request, 'catalog.digital_file_delete', 'catalog_files', $id, [
+            'catalog_id' => $catalogId,
+            'file_name' => $fileName,
+        ]);
+
+        return ApiResponse::success(['id' => $id], "Konten digital \"{$fileName}\" berhasil dihapus.");
+    }
+
     public function store(Request $request): JsonResponse
     {
         $data = $request->validate([
+            'worksheet_id' => ['nullable', 'integer', 'between:1,6'],
+            'worksheet_name' => ['nullable', 'string', 'max:120'],
             'title' => ['required', 'string', 'max:255'],
             'title_prefix' => ['nullable', 'string', 'max:50'],
             'sub_title' => ['nullable', 'string', 'max:255'],
@@ -168,11 +211,13 @@ class CatalogController extends Controller
 
         $isOpac = (bool) ($data['is_opac'] ?? false);
         $copies = max(0, (int) ($data['copies_count'] ?? 0));
+        $worksheetId = Catalog::resolveWorksheetId($data['worksheet_id'] ?? $data['worksheet_name'] ?? null);
 
-        $result = DB::transaction(function () use ($data, $isOpac, $copies) {
+        $result = DB::transaction(function () use ($data, $isOpac, $copies, $worksheetId) {
             $attrs = [
                 'ControlNumber' => $this->catalogService->generateControlNumber(),
                 'BIBID' => $this->catalogService->generateBibId(),
+                'Worksheet_id' => $worksheetId,
                 'Title' => $data['title'],
                 'TitlePrefix' => $data['title_prefix'] ?? null,
                 'SubTitle' => $data['sub_title'] ?? null,
@@ -246,6 +291,8 @@ class CatalogController extends Controller
         return ApiResponse::success([
             'id' => $result['catalog']->ID,
             'bibid' => $result['catalog']->BIBID,
+            'worksheet_id' => (int) ($result['catalog']->Worksheet_id ?: 1),
+            'worksheet_name' => $result['catalog']->worksheet_label,
             'title' => $result['catalog']->Title,
             'workflow_status' => $result['catalog']->WorkflowStatus,
             'barcodes' => $result['barcodes'],
@@ -263,6 +310,8 @@ class CatalogController extends Controller
             'id' => $catalog->ID,
             'bibid' => $catalog->BIBID,
             'control_number' => $catalog->ControlNumber,
+            'worksheet_id' => (int) ($catalog->Worksheet_id ?: 1),
+            'worksheet_name' => $catalog->worksheet_label,
             'title' => $catalog->Title,
             'author' => $catalog->Author,
             'publisher' => $catalog->Publisher,
@@ -301,6 +350,8 @@ class CatalogController extends Controller
         }
 
         $data = $request->validate([
+            'worksheet_id' => ['sometimes', 'nullable', 'integer', 'between:1,6'],
+            'worksheet_name' => ['sometimes', 'nullable', 'string', 'max:120'],
             'title' => ['sometimes', 'required', 'string', 'max:255'],
             'author' => ['sometimes', 'nullable', 'string', 'max:255'],
             'publisher' => ['sometimes', 'nullable', 'string', 'max:255'],
@@ -333,6 +384,13 @@ class CatalogController extends Controller
             }
         }
 
+        if (
+            (array_key_exists('worksheet_id', $data) && $data['worksheet_id'] !== null)
+            || (array_key_exists('worksheet_name', $data) && trim((string) $data['worksheet_name']) !== '')
+        ) {
+            $catalog->Worksheet_id = Catalog::resolveWorksheetId($data['worksheet_id'] ?? $data['worksheet_name'] ?? null);
+        }
+
         if (array_key_exists('marc_tags', $data)) {
             $catalog->MarcTags = $data['marc_tags'];
         } else {
@@ -343,6 +401,8 @@ class CatalogController extends Controller
 
         return ApiResponse::success([
             'id' => $catalog->ID,
+            'worksheet_id' => (int) ($catalog->Worksheet_id ?: 1),
+            'worksheet_name' => $catalog->worksheet_label,
             'title' => $catalog->Title,
             'workflow_status' => $catalog->WorkflowStatus,
             'marc_tags' => $catalog->MarcTags,
@@ -407,9 +467,9 @@ class CatalogController extends Controller
     public function batchAction(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'action' => ['required', 'string', 'in:send_to_cataloging,quarantine,restore,publish'],
-            'ids' => ['required', 'array', 'min:1'],
-            'ids.*' => ['required', 'integer'],
+            'action' => ['required', 'string', 'in:opac_show,opac_hide,send_to_cataloging,quarantine,restore,delete_permanent,publish'],
+            'ids' => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*' => ['required', 'integer', 'min:1'],
         ]);
 
         $affected = $this->catalogService->batchAction($data['action'], $data['ids']);

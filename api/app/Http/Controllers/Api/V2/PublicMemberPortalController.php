@@ -288,8 +288,9 @@ class PublicMemberPortalController extends Controller
 
         DB::transaction(function () use ($item, $dueDate) {
             $item->DueDate = $dueDate->copy()->addDays(7);
-            $item->LoanStatus = 'PERPANJANG';
+            $item->LoanStatus = 'Loan';
             $item->save();
+            \App\Models\CollectionLoan::where('ID', $item->CollectionLoan_id)->increment('ExtendCount');
         });
 
         return ApiResponse::success([

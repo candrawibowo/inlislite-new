@@ -1,5 +1,5 @@
 import { apiRequest, getStoredToken, ApiClientError } from './apiClient'
-import type { ApiSuccess } from '@/types/api'
+import type { ApiPaginated, ApiSuccess } from '@/types/api'
 
 const API_BASE = import.meta.env.VITE_API_BASE_URL ?? '/api/v2'
 
@@ -31,6 +31,39 @@ export interface MemberDonationItem {
   donated_at: string | null
 }
 
+export interface CardexTreeCopy {
+  id: number
+  barcode: string
+  no_induk: string | null
+  source_name: string | null
+  media_name: string | null
+  category_name: string | null
+  currency: string
+  price: number | null
+  tanggal_pengadaan: string | null
+}
+
+export interface CardexTreeEdition {
+  serial_edition: string
+  serial_publish_date: string | null
+  eksemplar: number
+  copies: CardexTreeCopy[]
+}
+
+export interface CardexTreeCatalog {
+  id: number
+  bibid: string
+  title: string
+  author: string | null
+  publish_location: string | null
+  publisher: string | null
+  publish_year: string | null
+  issn: string | null
+  editions_count: number
+  copies_count: number
+  editions: CardexTreeEdition[]
+}
+
 export interface CardexItem {
   id: number
   serial_title: string
@@ -41,6 +74,9 @@ export interface CardexItem {
   received_at: string | null
   is_bound: boolean
   binding_code: string | null
+  binding_year?: string | null
+  binding_call_number?: string | null
+  copies_count?: number
 }
 
 export interface ArticleItem {
@@ -151,8 +187,24 @@ export const task2Service = {
       body: JSON.stringify({ csv_text: csvText }),
     })
   },
-  listCardex() {
-    return apiRequest<ApiSuccess<CardexItem[]>>('/acquisitions/cardex')
+  listCardexTree(params: { page?: number; per_page?: number; search?: string } = {}) {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.per_page) query.set('per_page', String(params.per_page))
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    const qs = query.toString()
+    return apiRequest<{
+      success: boolean
+      data: CardexTreeCatalog[]
+      meta: { page: number; per_page: number; total: number; total_pages: number }
+    }>(`/acquisitions/cardex-tree${qs ? `?${qs}` : ''}`)
+  },
+  listCardex(params: { search?: string; bound?: string } = {}) {
+    const query = new URLSearchParams()
+    if (params.search?.trim()) query.set('search', params.search.trim())
+    if (params.bound === '0' || params.bound === '1') query.set('bound', params.bound)
+    const qs = query.toString()
+    return apiRequest<ApiSuccess<CardexItem[]>>(`/acquisitions/cardex${qs ? `?${qs}` : ''}`)
   },
   createCardex(payload: { serial_title: string; issn?: string; volume?: string; issue_number?: string; publish_date?: string }) {
     return apiRequest<ApiSuccess<{ id: number }>>('/acquisitions/cardex', {
@@ -163,6 +215,16 @@ export const task2Service = {
   bindCardex(id: number) {
     return apiRequest<ApiSuccess<{ binding_code: string }>>(`/acquisitions/cardex/${id}/bind`, {
       method: 'PATCH',
+    })
+  },
+  unbindCardex(id: number) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/acquisitions/cardex/${id}/unbind`, {
+      method: 'PATCH',
+    })
+  },
+  deleteCardex(id: number) {
+    return apiRequest<ApiSuccess<null>>(`/acquisitions/cardex/${id}`, {
+      method: 'DELETE',
     })
   },
   importCollectionsCsv(csvText: string) {
@@ -238,6 +300,8 @@ export const task2Service = {
     >(`/catalogs/external-search?${qs}`)
   },
   copyExternalCatalog(payload: {
+    worksheet_id?: number
+    worksheet_name?: string
     title: string
     sub_title?: string | null
     author?: string | null
@@ -256,13 +320,29 @@ export const task2Service = {
       body: JSON.stringify(payload),
     })
   },
-  listArticles() {
-    return apiRequest<ApiSuccess<ArticleItem[]>>('/catalogs/articles')
+  listArticles(params: { page?: number; per_page?: number; search?: string } = {}) {
+    const query = new URLSearchParams()
+    if (params.page) query.set('page', String(params.page))
+    if (params.per_page) query.set('per_page', String(params.per_page))
+    if (params.search) query.set('search', params.search)
+    const qs = query.toString()
+    return apiRequest<ApiPaginated<ArticleItem & { catalog_title?: string | null; catalog_bibid?: string | null }>>(`/catalogs/articles${qs ? `?${qs}` : ''}`)
   },
-  createArticle(payload: { title: string; author?: string; subject?: string; pages?: string; publish_year?: string; abstract?: string }) {
+  createArticle(payload: { catalog_id?: number | null; title: string; author?: string; subject?: string; pages?: string; publish_year?: string; abstract?: string }) {
     return apiRequest<ApiSuccess<{ id: number }>>('/catalogs/articles', {
       method: 'POST',
       body: JSON.stringify(payload),
+    })
+  },
+  updateArticle(id: number, payload: { catalog_id?: number | null; title: string; author?: string; subject?: string; pages?: string; publish_year?: string; abstract?: string }) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/catalogs/articles/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(payload),
+    })
+  },
+  deleteArticle(id: number) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/catalogs/articles/${id}`, {
+      method: 'DELETE',
     })
   },
   exportMarc() {

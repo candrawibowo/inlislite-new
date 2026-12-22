@@ -41,8 +41,9 @@ class Parity100Seeder extends Seeder
             ['category' => 'collection_categories', 'code' => 'CAT-MONO', 'name' => 'Monograf / Buku Cetak', 'meta' => []],
             ['category' => 'collection_categories', 'code' => 'CAT-DIGI', 'name' => 'Koleksi Digital (eBook)', 'meta' => []],
             // Keanggotaan & Akademik & Demografi & Deposit
-            ['category' => 'member_types', 'code' => 'MBR-UMUM', 'name' => 'Anggota Umum', 'meta' => ['fee' => 0, 'validity_months' => 12]],
-            ['category' => 'member_types', 'code' => 'MBR-MHS', 'name' => 'Mahasiswa / Pelajar', 'meta' => ['fee' => 0, 'validity_months' => 12]],
+            ['category' => 'member_types', 'code' => 'MBR-UMUM', 'name' => 'Umum', 'meta' => ['fee' => 0, 'validity_months' => 12, 'loan_duration_days' => 3]],
+            ['category' => 'member_types', 'code' => 'MBR-MHS', 'name' => 'Mahasiswa/Pelajar', 'meta' => ['fee' => 0, 'validity_months' => 12, 'loan_duration_days' => 3]],
+            ['category' => 'member_types', 'code' => 'MBR-PPKS', 'name' => 'Staff/Karyawan Kantor PPKS', 'meta' => ['fee' => 0, 'validity_months' => 12, 'loan_duration_days' => 14]],
             ['category' => 'academic_units', 'code' => 'FAK-ILKOM', 'name' => 'Fakultas Ilmu Komputer', 'meta' => ['type' => 'Fakultas']],
             ['category' => 'academic_units', 'code' => 'FAK-FIB', 'name' => 'Fakultas Ilmu Budaya', 'meta' => ['type' => 'Fakultas']],
             ['category' => 'demographics', 'code' => 'ID-KTP', 'name' => 'KTP / NIK', 'meta' => ['group' => 'Jenis Identitas']],

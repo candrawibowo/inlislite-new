@@ -109,6 +109,18 @@ export const memberService = {
   get(id: number) {
     return apiRequest<ApiSuccess<Record<string, unknown>>>(`/members/${id}`)
   },
+  update(id: number, payload: Record<string, unknown>) {
+    return apiRequest<ApiSuccess<Record<string, unknown>>>(`/members/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify(payload),
+    })
+  },
+  resetPassword(id: number) {
+    return apiRequest<ApiSuccess<{ password_reset: boolean }>>(`/members/${id}`, {
+      method: 'PATCH',
+      body: JSON.stringify({ reset_password: true }),
+    })
+  },
   remove(id: number) {
     return apiRequest<ApiSuccess<{ id: number }>>(`/members/${id}`, {
       method: 'DELETE',

@@ -133,6 +133,7 @@ function printPage(): void {
       </form>
 
       <RouterLink
+        v-if="mode === 'loan-list'"
         :to="addTarget"
         class="inline-flex items-center gap-1.5 rounded-lg bg-emerald-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-emerald-700"
       >

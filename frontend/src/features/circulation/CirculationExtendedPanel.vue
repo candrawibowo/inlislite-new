@@ -53,22 +53,160 @@ const bookingsQuery = useQuery({
 const fulfillBookingMutation = useMutation({
   mutationFn: (id: number) => circulationService.fulfillBooking(id),
   onSuccess: (res) => {
-    emit('notify', { type: 'success', message: `Booking dikonversi menjadi peminjaman ${res.data.loan_id}` })
+    emit('notify', { type: 'success', message: `Pesanan berhasil diproses menjadi peminjaman (${res.data.loan_id}).` })
     queryClient.invalidateQueries({ queryKey: ['circulation-bookings'] })
+    queryClient.invalidateQueries({ queryKey: ['circulation-list'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
   },
   onError: (err) => {
-    emit('notify', { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal memproses booking.' })
+    emit('notify', { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal memproses pesanan koleksi.' })
   },
 })
+
+const confirmDeleteBooking = ref<{ id: number; title: string; member_name: string } | null>(null)
 
 const deleteBookingMutation = useMutation({
   mutationFn: (id: number) => circulationService.deleteBooking(id),
   onSuccess: (res) => {
+    confirmDeleteBooking.value = null
     emit('notify', { type: 'success', message: res.message })
     queryClient.invalidateQueries({ queryKey: ['circulation-bookings'] })
   },
+  onError: (err) => {
+    confirmDeleteBooking.value = null
+    emit('notify', { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal menghapus pesanan koleksi.' })
+  },
 })
+
+function bookingStatusLabel(status: string): string {
+  switch (status) {
+    case 'PENDING':
+      return 'Menunggu'
+    case 'FULFILLED':
+      return 'Dipinjamkan'
+    case 'CANCELLED':
+      return 'Dibatalkan'
+    case 'EXPIRED':
+      return 'Kedaluwarsa'
+    default:
+      return status || '-'
+  }
+}
+
+function bookingStatusVariant(status: string): 'warning' | 'success' | 'danger' | 'neutral' {
+  if (status === 'PENDING') return 'warning'
+  if (status === 'FULFILLED') return 'success'
+  if (status === 'CANCELLED' || status === 'EXPIRED') return 'danger'
+  return 'neutral'
+}
+
+function escapeHtml(value: unknown): string {
+  return String(value ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;')
+}
+
+function openReceiptWindow(title: string, subtitle: string, rows: Array<{ label: string; value: string }>, footerNote: string): void {
+  const win = window.open('', '_blank', 'width=920,height=720')
+  if (!win) {
+    emit('notify', { type: 'error', message: 'Pop-up diblokir browser. Izinkan pop-up untuk mencetak slip.' })
+    return
+  }
+  const rowsHtml = rows
+    .map(
+      (r) => `<div class="row"><span class="lbl">${escapeHtml(r.label)}</span><span class="val">${escapeHtml(r.value)}</span></div>`,
+    )
+    .join('')
+  const nowStr = new Date().toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' })
+  win.document.open()
+  win.document.write(`<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <title>${escapeHtml(title)}</title>
+  <style>
+    * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+    @page { size: auto; margin: 12mm; }
+    body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #0f172a; background: #f1f5f9; }
+    .toolbar { max-width: 460px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 8px; }
+    .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
+    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .slip { max-width: 460px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
+    .head { text-align: center; border-bottom: 2px solid #0f2b5b; padding-bottom: 12px; margin-bottom: 16px; }
+    .org { font-size: 14px; font-weight: 800; color: #0f2b5b; text-transform: uppercase; letter-spacing: 0.6px; }
+    .sub-org { font-size: 11px; color: #475569; margin-top: 2px; }
+    .title { font-size: 12px; font-weight: 700; margin-top: 10px; padding: 4px 12px; background: #eff6ff; color: #1e40af; border-radius: 999px; display: inline-block; }
+    .row { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
+    .lbl { color: #64748b; flex-shrink: 0; }
+    .val { font-weight: 600; text-align: right; color: #0f172a; word-break: break-word; }
+    .foot { margin-top: 16px; padding-top: 12px; border-top: 1px solid #e2e8f0; text-align: center; font-size: 10.5px; color: #64748b; line-height: 1.5; }
+    .ts { font-family: ui-monospace, monospace; font-size: 9.5px; color: #94a3b8; margin-top: 6px; }
+    @media print {
+      body { background: #fff; padding: 0; }
+      .toolbar { display: none !important; }
+      .slip { max-width: 100%; border: 1px solid #cbd5e1; border-radius: 8px; box-shadow: none; padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <button type="button" class="btn" onclick="window.close()">Tutup</button>
+    <button type="button" class="btn btn-primary" onclick="window.print()">Cetak / Simpan PDF</button>
+  </div>
+  <div class="slip">
+    <div class="head">
+      <div class="org">Iopri Library</div>
+      <div class="sub-org">Perpustakaan Pusat Penelitian Kelapa Sawit</div>
+      <div class="title">${escapeHtml(subtitle)}</div>
+    </div>
+    ${rowsHtml}
+    <div class="foot">
+      <div>${escapeHtml(footerNote)}</div>
+      <div class="ts">Dicetak: ${escapeHtml(nowStr)}</div>
+    </div>
+  </div>
+</body>
+</html>`)
+  win.document.close()
+  win.focus()
+}
+
+function printBookingSlip(b: Record<string, unknown>): void {
+  openReceiptWindow(
+    'Slip Pemesanan Koleksi',
+    'Slip Pemesanan Koleksi',
+    [
+      { label: 'Tgl. Pesan', value: String(b.booked_at ?? '-') },
+      { label: 'Batas Ambil', value: String(b.expires_at ?? '-') },
+      { label: 'No. Anggota', value: String(b.member_no ?? '-') },
+      { label: 'Nama Anggota', value: String(b.member_name ?? '-') },
+      { label: 'Barcode', value: String(b.barcode ?? '-') },
+      { label: 'Judul', value: String(b.title ?? '-') },
+      { label: 'Lokasi Ruang', value: String(b.location_name ?? '-') },
+      { label: 'Status', value: bookingStatusLabel(String(b.status ?? '')) },
+    ],
+    'Harap tunjukkan slip ini kepada petugas layanan sirkulasi saat pengambilan koleksi.',
+  )
+}
+
+function printRenewalSlip(): void {
+  if (!renewResult.value) return
+  openReceiptWindow(
+    'Slip Perpanjangan Pinjaman',
+    'Slip Perpanjangan Pinjaman',
+    [
+      { label: 'Tgl. Transaksi', value: renewDate.value },
+      { label: 'Barcode', value: renewResult.value.barcode },
+      { label: 'Judul Koleksi', value: renewResult.value.title },
+      { label: 'Durasi Tambah', value: `${renewDays.value} hari` },
+      { label: 'Jatuh Tempo Baru', value: renewResult.value.new_due_date },
+    ],
+    'Harap mengembalikan koleksi tepat waktu sesuai tanggal jatuh tempo baru.',
+  )
+}
 
 // --- STOCK OPNAME ---
 const opnameQuery = useQuery({
@@ -141,7 +279,6 @@ const deleteOpnameMutation = useMutation({
     queryClient.invalidateQueries({ queryKey: ['stock-opname-sessions'] })
   },
 })
-const printPage = () => window.print()
 </script>
 
 <template>
@@ -202,7 +339,7 @@ const printPage = () => window.print()
         <button
           type="button"
           class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 font-semibold text-white hover:bg-emerald-700"
-          @click="printPage"
+          @click="printRenewalSlip"
         >
           <Printer class="h-3.5 w-3.5" aria-hidden="true" />
           <span>Cetak Slip Perpanjangan</span>
@@ -226,13 +363,13 @@ const printPage = () => window.print()
               <th class="px-3 py-2.5">Nomor Barcode</th>
               <th class="px-3 py-2.5">Judul &amp; Penerbit</th>
               <th class="px-3 py-2.5">Lokasi Ruang</th>
-              <th class="px-3 py-2.5">Status</th>
+              <th class="px-3 py-2.5 text-center">Status</th>
               <th class="px-3 py-2.5 text-right">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
             <tr v-if="bookingPager.paginatedItems.value.length === 0">
-              <td colspan="7" class="px-3 py-6 text-center text-slate-500">Belum ada koleksi yang dipesan.</td>
+              <td colspan="7" class="px-3 py-8 text-center text-slate-500">Belum ada koleksi yang dipesan.</td>
             </tr>
             <tr v-for="b in bookingPager.paginatedItems.value" :key="b.id">
               <td class="whitespace-nowrap px-3 py-2.5 font-mono">{{ b.booked_at ?? '-' }}</td>
@@ -246,15 +383,25 @@ const printPage = () => window.print()
                 <p class="text-[11px] text-slate-500">{{ b.publisher ?? '-' }}</p>
               </td>
               <td class="px-3 py-2.5">{{ b.location_name ?? '-' }}</td>
-              <td class="px-3 py-2.5">
-                <StatusBadge :variant="b.status === 'PENDING' ? 'warning' : 'success'" :label="b.status" />
+              <td class="px-3 py-2.5 text-center">
+                <StatusBadge :variant="bookingStatusVariant(b.status)" :label="bookingStatusLabel(b.status)" />
               </td>
               <td class="whitespace-nowrap px-3 py-2.5 text-right">
                 <div class="inline-flex items-center gap-1.5">
                   <button
+                    type="button"
+                    title="Cetak slip pesanan"
+                    aria-label="Cetak slip pesanan"
+                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                    @click="printBookingSlip(b)"
+                  >
+                    <Printer class="h-3.5 w-3.5" />
+                    Cetak Slip
+                  </button>
+                  <button
                     v-if="b.status === 'PENDING'"
                     type="button"
-                    class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-emerald-700"
+                    class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1D4ED8]"
                     @click="fulfillBookingMutation.mutate(b.id)"
                   >
                     <CheckCircle class="h-3.5 w-3.5" />
@@ -262,8 +409,10 @@ const printPage = () => window.print()
                   </button>
                   <button
                     type="button"
+                    title="Hapus pesanan"
+                    aria-label="Hapus pesanan"
                     class="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-2 py-1 text-xs font-medium text-rose-700 hover:bg-rose-100"
-                    @click="deleteBookingMutation.mutate(b.id)"
+                    @click="confirmDeleteBooking = { id: b.id, title: String(b.title ?? '-'), member_name: String(b.member_name ?? '-') }"
                   >
                     <Trash2 class="h-3.5 w-3.5" />
                   </button>
@@ -495,5 +644,38 @@ const printPage = () => window.print()
         </div>
       </form>
     </dialog>
+
+    <!-- Modal Konfirmasi Hapus Pesanan Koleksi -->
+    <div
+      v-if="confirmDeleteBooking"
+      role="dialog"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      @click.self="confirmDeleteBooking = null"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hapus Pesanan Koleksi?</h3>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          Pesanan <strong>{{ confirmDeleteBooking.title }}</strong> oleh <strong>{{ confirmDeleteBooking.member_name }}</strong> akan dihapus dari daftar.
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200"
+            @click="confirmDeleteBooking = null"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="deleteBookingMutation.isPending.value"
+            class="h-9 rounded-lg bg-rose-600 px-3.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            @click="deleteBookingMutation.mutate(confirmDeleteBooking.id)"
+          >
+            {{ deleteBookingMutation.isPending.value ? 'Menghapus...' : 'Ya, Hapus' }}
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 </template>

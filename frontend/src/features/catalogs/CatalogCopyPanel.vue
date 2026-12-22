@@ -2,6 +2,11 @@
 import { computed, ref } from 'vue'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { Copy, FileUp, Globe, Loader2, Search } from 'lucide-vue-next'
+import {
+  DEFAULT_WORKSHEET_LABEL,
+  WORKSHEET_OPTIONS,
+  resolveWorksheetOption,
+} from '@/constants/worksheets'
 import { catalogService } from '@/services/catalogService'
 import { task2Service } from '@/services/task2Service'
 import { ApiClientError } from '@/services/apiClient'
@@ -9,7 +14,7 @@ import PaginationBar from '@/components/PaginationBar.vue'
 
 const queryClient = useQueryClient()
 
-const worksheetName = ref('Monograf')
+const worksheetName = ref<string>(DEFAULT_WORKSHEET_LABEL)
 const sourceType = ref<'file' | 'internal' | 'external'>('external')
 const fileFormat = ref<'MARC21MRC' | 'MARC21XML' | 'DUBLINXML' | 'MODSXML'>('MARC21MRC')
 const marcText = ref('')
@@ -58,7 +63,14 @@ const externalSearchQuery = useQuery({
 })
 
 const copyExternalMutation = useMutation({
-  mutationFn: (item: Parameters<typeof task2Service.copyExternalCatalog>[0]) => task2Service.copyExternalCatalog(item),
+  mutationFn: (item: Parameters<typeof task2Service.copyExternalCatalog>[0]) => {
+    const worksheet = resolveWorksheetOption(worksheetName.value)
+    return task2Service.copyExternalCatalog({
+      ...item,
+      worksheet_id: worksheet.id,
+      worksheet_name: worksheet.label,
+    })
+  },
   onSuccess: (res) => {
     feedback.value = { type: 'success', message: `${res.message} (${res.data.bibid})` }
     queryClient.invalidateQueries({ queryKey: ['catalogs'] })
@@ -110,11 +122,9 @@ function onRecordFileChange(e: Event) {
           v-model="worksheetName"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
-          <option value="Monograf">Monograf</option>
-          <option value="Terbitan Berkala">Terbitan Berkala</option>
-          <option value="Bahan Grafis">Bahan Grafis</option>
-          <option value="Rekaman Video">Rekaman Video</option>
-          <option value="Sumber Elektronik">Sumber Elektronik</option>
+          <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
+            {{ ws.label }}
+          </option>
         </select>
       </div>
 
@@ -198,7 +208,7 @@ function onRecordFileChange(e: Event) {
                     <p class="font-semibold text-slate-900 dark:text-white">{{ item.title }}</p>
                     <p class="font-mono text-[11px] text-slate-500">
                       {{ item.isbn ? `ISBN: ${item.isbn}` : '-' }}
-                      <span v-if="item.dewey_no"> • DDC: {{ item.dewey_no }}</span>
+                      <span v-if="item.dewey_no"> • UDC: {{ item.dewey_no }}</span>
                     </p>
                   </td>
                   <td class="px-3 py-2.5">{{ item.author ?? '-' }}</td>

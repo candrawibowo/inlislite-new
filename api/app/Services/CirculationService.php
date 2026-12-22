@@ -88,7 +88,9 @@ class CirculationService
                 'phone' => $member->Phone,
                 'address' => $member->Address,
                 'photo_url' => $member->PhotoUrl,
+                'jenis_anggota_id' => $member->JenisAnggota_id,
                 'jenis_anggota_label' => $member->jenis_anggota_label,
+                'loan_duration_days' => $member->loan_duration_days,
                 'register_date' => $member->RegisterDate?->format('Y-m-d'),
                 'status_id' => $member->StatusAnggota_id,
                 'status_label' => $member->status_label,
@@ -161,19 +163,27 @@ class CirculationService
 
     public function createLoan(string $memberNo, array $barcodes, ?int $userId = null): array
     {
-        $eligibility = $this->evaluateMemberEligibility($memberNo);
+        $uniqueBarcodes = array_values(array_unique(array_map(fn (string $b) => trim($b, "* \t\r\n"), $barcodes)));
 
-        if (! $eligibility['eligible']) {
-            throw new RuntimeException($eligibility['reasons'][0]['code'].':'.$eligibility['reasons'][0]['message']);
-        }
+        return DB::transaction(function () use ($memberNo, $uniqueBarcodes, $userId) {
+            $member = Member::where('MemberNo', trim($memberNo, "* \t\r\n"))
+                ->lockForUpdate()
+                ->first();
 
-        $uniqueBarcodes = array_values(array_unique(array_map(fn (string $b) => trim($b, '* '), $barcodes)));
+            if (! $member) {
+                throw new RuntimeException('MEMBER_NOT_FOUND:Nomor anggota tidak ditemukan.');
+            }
 
-        if (count($uniqueBarcodes) > $eligibility['member']['remaining_quota']) {
-            throw new RuntimeException('QUOTA_EXCEEDED:Jumlah koleksi melebihi sisa kuota anggota.');
-        }
+            $eligibility = $this->evaluateMemberEligibility($member->MemberNo);
 
-        return DB::transaction(function () use ($eligibility, $uniqueBarcodes, $userId) {
+            if (! $eligibility['eligible']) {
+                throw new RuntimeException($eligibility['reasons'][0]['code'].':'.$eligibility['reasons'][0]['message']);
+            }
+
+            if (count($uniqueBarcodes) > $eligibility['member']['remaining_quota']) {
+                throw new RuntimeException('QUOTA_EXCEEDED:Jumlah koleksi melebihi sisa kuota anggota.');
+            }
+
             $collections = Collection::whereIn('NomorBarcode', $uniqueBarcodes)
                 ->lockForUpdate()
                 ->get()
@@ -184,6 +194,9 @@ class CirculationService
                     throw new RuntimeException("COLLECTION_NOT_FOUND:Barcode {$barcode} tidak ditemukan.");
                 }
                 $col = $collections->get($barcode);
+                if ($col->QuarantinedAt !== null) {
+                    throw new RuntimeException("COLLECTION_QUARANTINED:Koleksi {$barcode} sedang berada di karantina.");
+                }
                 if ($col->Status_id !== Collection::STATUS_AVAILABLE) {
                     throw new RuntimeException("COLLECTION_UNAVAILABLE:Koleksi {$barcode} sedang tidak tersedia.");
                 }
@@ -204,10 +217,12 @@ class CirculationService
                 'CreateBy' => $userId,
             ]);
 
+            $memberLoanDays = Member::loanDurationDaysFor($eligibility['member']['jenis_anggota_id'] ?? null);
+
             $items = [];
             foreach ($uniqueBarcodes as $barcode) {
                 $col = $collections->get($barcode);
-                $dueDate = $now->copy()->addDays($col->LoanDurationDays ?: 7);
+                $dueDate = $now->copy()->addDays($memberLoanDays);
 
                 $item = CollectionLoanItem::create([
                     'CollectionLoan_id' => $loan->ID,
@@ -226,6 +241,7 @@ class CirculationService
                     'loan_item_id' => $item->ID,
                     'barcode' => $col->NomorBarcode,
                     'title' => $col->Title,
+                    'loan_duration_days' => $memberLoanDays,
                     'due_date' => $dueDate->format('Y-m-d'),
                 ];
             }
@@ -240,13 +256,13 @@ class CirculationService
         });
     }
 
-    public function previewReturn(array $barcodes): array
+    public function previewReturn(array $barcodes, ?string $returnDate = null): array
     {
-        $today = Carbon::today();
+        $today = $returnDate ? Carbon::parse($returnDate)->startOfDay() : Carbon::today();
         $results = [];
 
         foreach (array_values(array_unique($barcodes)) as $rawBarcode) {
-            $barcode = trim($rawBarcode, '* ');
+            $barcode = trim($rawBarcode, "* \t\r\n");
             $collection = Collection::where('NomorBarcode', $barcode)->first();
 
             if (! $collection) {
@@ -292,15 +308,15 @@ class CirculationService
         ];
     }
 
-    public function commitReturn(array $itemsPayload, ?int $userId = null): array
+    public function commitReturn(array $itemsPayload, ?int $userId = null, ?string $returnDate = null): array
     {
-        return DB::transaction(function () use ($itemsPayload, $userId) {
-            $now = Carbon::now();
-            $today = Carbon::today();
+        return DB::transaction(function () use ($itemsPayload, $userId, $returnDate) {
+            $now = $returnDate ? Carbon::parse($returnDate)->setTimeFrom(Carbon::now()) : Carbon::now();
+            $today = $returnDate ? Carbon::parse($returnDate)->startOfDay() : Carbon::today();
             $processed = [];
 
             foreach ($itemsPayload as $entry) {
-                $barcode = trim($entry['barcode'], '* ');
+                $barcode = trim($entry['barcode'], "* \t\r\n");
                 $collection = Collection::where('NomorBarcode', $barcode)->lockForUpdate()->first();
 
                 if (! $collection) {
@@ -348,7 +364,7 @@ class CirculationService
                         'JenisPelanggaran_id' => (int) ($entry['violation_type_id'] ?? 1),
                         'JumlahDenda' => $fineAmount,
                         'JumlahSuspend' => $suspendDays,
-                        'Paid' => (bool) ($entry['paid'] ?? true),
+                        'Paid' => (bool) ($entry['paid'] ?? false),
                         'Notes' => $entry['notes'] ?? ($lateDays > 0 ? "Terlambat {$lateDays} hari" : null),
                         'Member_id' => $loanItem->member_id,
                         'Collection_id' => $collection->ID,
@@ -357,9 +373,13 @@ class CirculationService
                     ]);
 
                     if ($suspendDays > 0) {
-                        Member::where('ID', $loanItem->member_id)->update([
-                            'SuspendUntil' => $today->copy()->addDays($suspendDays)->format('Y-m-d'),
-                        ]);
+                        $newSuspendUntil = $today->copy()->addDays($suspendDays);
+                        $memberRecord = Member::where('ID', $loanItem->member_id)->lockForUpdate()->first();
+                        if ($memberRecord && (! $memberRecord->SuspendUntil || $newSuspendUntil->gt(Carbon::parse($memberRecord->SuspendUntil)))) {
+                            $memberRecord->update([
+                                'SuspendUntil' => $newSuspendUntil->format('Y-m-d'),
+                            ]);
+                        }
                     }
                     $violationRecorded = true;
                 }

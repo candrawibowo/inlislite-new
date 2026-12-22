@@ -55,7 +55,15 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
           <div><dt class="text-slate-400">No. Anggota</dt><dd class="font-mono font-semibold">{{ eligibility.member.member_no }}</dd></div>
           <div><dt class="text-slate-400">Nama Lengkap</dt><dd class="font-semibold">{{ eligibility.member.fullname }}</dd></div>
           <div><dt class="text-slate-400">No. Identitas</dt><dd class="font-mono">{{ eligibility.member.identity_no || '-' }}</dd></div>
-          <div><dt class="text-slate-400">Jenis Anggota</dt><dd>{{ eligibility.member.jenis_anggota_label || 'Umum' }}</dd></div>
+          <div>
+            <dt class="text-slate-400">Jenis Anggota</dt>
+            <dd>
+              {{ eligibility.member.jenis_anggota_label || 'Umum' }}
+              <span v-if="eligibility.member.loan_duration_days" class="ml-1 text-[11px] text-slate-500">
+                (batas pinjam {{ eligibility.member.loan_duration_days }} hari)
+              </span>
+            </dd>
+          </div>
           <div><dt class="text-slate-400">Telepon / Email</dt><dd>{{ eligibility.member.phone || '-' }} • {{ eligibility.member.email || '-' }}</dd></div>
           <div><dt class="text-slate-400">Masa Berlaku Anggota</dt><dd class="font-mono">{{ eligibility.member.end_date || '-' }}</dd></div>
           <div>

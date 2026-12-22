@@ -15,6 +15,11 @@ import {
   Sparkles,
 } from 'lucide-vue-next'
 import StatusBadge from '@/components/StatusBadge.vue'
+import {
+  DEFAULT_WORKSHEET_LABEL,
+  WORKSHEET_OPTIONS,
+  resolveWorksheetOption,
+} from '@/constants/worksheets'
 import { acquisitionService } from '@/services/acquisitionService'
 import { catalogService } from '@/services/catalogService'
 import type { CatalogWorkflowStatus } from '@/types/api'
@@ -62,6 +67,7 @@ const form = reactive({
   serial_other_info: '',
 
   // Data Bibliografis
+  worksheet_name: DEFAULT_WORKSHEET_LABEL,
   title: '',
   title_prefix: '',
   sub_title: '',
@@ -126,6 +132,9 @@ watch(
     form.serial_other_info = d.serial_other_info ?? ''
 
     const c = d.catalog
+    form.worksheet_name = resolveWorksheetOption(
+      d.worksheet_name ?? d.worksheet_id ?? c?.worksheet_name ?? c?.worksheet_id,
+    ).label
     form.title = c?.title ?? ''
     form.title_prefix = c?.title_prefix ?? ''
     form.sub_title = c?.sub_title ?? ''
@@ -159,9 +168,9 @@ watch(
 )
 
 watch(
-  () => form.barcode,
-  (val) => {
-    if (syncNoInduk.value) {
+  [() => form.barcode, syncNoInduk],
+  ([val, synced]) => {
+    if (synced) {
       form.no_induk = val
     }
   },
@@ -174,8 +183,11 @@ const catalogsQuery = useQuery({
 })
 
 const saveMutation = useMutation({
-  mutationFn: () =>
-    acquisitionService.updateCollection(collectionId.value, {
+  mutationFn: () => {
+    const worksheet = resolveWorksheetOption(form.worksheet_name)
+    return acquisitionService.updateCollection(collectionId.value, {
+      worksheet_id: worksheet.id,
+      worksheet_name: worksheet.label,
       barcode: form.barcode.trim(),
       rfid: form.rfid.trim() || null,
       no_induk: (syncNoInduk.value ? form.barcode : form.no_induk).trim(),
@@ -224,7 +236,8 @@ const saveMutation = useMutation({
       notes: form.notes.trim() || null,
       online_location: form.online_location.trim() || null,
       workflow_status: form.workflow_status,
-    }),
+    })
+  },
   onSuccess: () => {
     feedback.value = { type: 'success', message: 'Perubahan Data Bibliografis, Cardex, dan Data Pengadaan berhasil disimpan.' }
     queryClient.invalidateQueries({ queryKey: ['collection-detail', collectionId.value] })
@@ -235,14 +248,19 @@ const saveMutation = useMutation({
   },
 })
 
+const showQuarantineConfirm = ref(false)
+const changeTitleError = ref('')
+
 const quarantineMutation = useMutation({
   mutationFn: () => acquisitionService.quarantineCollection(collectionId.value),
   onSuccess: () => {
+    showQuarantineConfirm.value = false
     feedback.value = { type: 'success', message: 'Eksemplar dipindahkan ke karantina dan disembunyikan dari OPAC.' }
     queryClient.invalidateQueries({ queryKey: ['collection-detail', collectionId.value] })
     queryClient.invalidateQueries({ queryKey: ['acquisition-collections'] })
   },
   onError: (err: Error) => {
+    showQuarantineConfirm.value = false
     feedback.value = { type: 'error', message: err.message }
   },
 })
@@ -251,19 +269,44 @@ const changeTitleMutation = useMutation({
   mutationFn: (catalogId: number) => acquisitionService.changeCollectionTitle(collectionId.value, catalogId),
   onSuccess: () => {
     showChangeTitleModal.value = false
+    changeTitleError.value = ''
     feedback.value = { type: 'success', message: 'Judul bibliografis eksemplar berhasil diganti.' }
     queryClient.invalidateQueries({ queryKey: ['collection-detail', collectionId.value] })
     queryClient.invalidateQueries({ queryKey: ['acquisition-collections'] })
   },
   onError: (err: Error) => {
-    feedback.value = { type: 'error', message: err.message }
+    changeTitleError.value = err.message
   },
 })
 
-function handleQuarantine() {
-  if (window.confirm('Yakin memindahkan eksemplar koleksi ini ke karantina?')) {
-    quarantineMutation.mutate()
+function handleSave() {
+  feedback.value = null
+  if (!form.title.trim()) {
+    feedback.value = { type: 'error', message: 'Judul Utama wajib diisi.' }
+    return
   }
+  if (!form.barcode.trim()) {
+    feedback.value = { type: 'error', message: 'No Barcode wajib diisi.' }
+    return
+  }
+  if (form.price !== '' && Number(form.price) < 0) {
+    feedback.value = { type: 'error', message: 'Harga tidak boleh bernilai negatif.' }
+    return
+  }
+  if (!Number.isFinite(Number(form.loan_duration_days)) || Number(form.loan_duration_days) < 1) {
+    feedback.value = { type: 'error', message: 'Durasi pinjam minimal 1 hari.' }
+    return
+  }
+  const onlineUrl = form.online_location.trim()
+  if (onlineUrl !== '' && !/^https?:\/\//i.test(onlineUrl)) {
+    feedback.value = { type: 'error', message: 'Tautan Koleksi Daring harus diawali dengan http:// atau https://.' }
+    return
+  }
+  saveMutation.mutate()
+}
+
+function handleQuarantine() {
+  showQuarantineConfirm.value = true
 }
 
 function goBack() {
@@ -325,7 +368,7 @@ const statusLabelPreview = computed(() => {
           type="button"
           :disabled="saveMutation.isPending.value || !form.title.trim() || !form.barcode.trim()"
           class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
-          @click="saveMutation.mutate()"
+          @click="handleSave"
         >
           <Save class="h-3.5 w-3.5" />
           {{ saveMutation.isPending.value ? 'Menyimpan...' : 'Simpan Perubahan' }}
@@ -335,6 +378,7 @@ const statusLabelPreview = computed(() => {
 
     <div
       v-if="feedback"
+      role="alert"
       class="flex items-center justify-between rounded-xl border px-4 py-2.5 text-xs font-medium"
       :class="
         feedback.type === 'success'
@@ -346,6 +390,30 @@ const statusLabelPreview = computed(() => {
       <button type="button" class="underline" @click="feedback = null">Tutup</button>
     </div>
 
+    <div
+      v-if="!Number.isFinite(collectionId) || collectionId <= 0"
+      class="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300"
+    >
+      <p class="font-semibold">ID koleksi tidak valid.</p>
+      <button type="button" class="mt-3 rounded-lg border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300" @click="goBack">
+        Kembali ke Daftar Koleksi
+      </button>
+    </div>
+    <div
+      v-else-if="detailQuery.isError.value"
+      class="rounded-xl border border-rose-200 bg-rose-50 p-6 text-center text-xs text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300"
+    >
+      <p class="font-semibold">Gagal memuat detail koleksi.</p>
+      <div class="mt-3 flex items-center justify-center gap-2">
+        <button type="button" class="rounded-lg bg-rose-600 px-3 py-1.5 font-semibold text-white hover:bg-rose-700" @click="detailQuery.refetch()">
+          Coba Lagi
+        </button>
+        <button type="button" class="rounded-lg border border-rose-300 bg-white px-3 py-1.5 font-semibold text-rose-700 hover:bg-rose-100 dark:border-rose-800 dark:bg-slate-900 dark:text-rose-300" @click="goBack">
+          Kembali
+        </button>
+      </div>
+    </div>
+
     <div v-if="detailQuery.isLoading.value" class="rounded-xl border border-slate-200 bg-white p-10 text-center text-sm text-slate-500 dark:border-slate-800 dark:bg-slate-900">
       Memuat detail koleksi &amp; data bibliografis...
     </div>
@@ -354,6 +422,22 @@ const statusLabelPreview = computed(() => {
     <div v-else-if="detailQuery.data.value?.data" class="grid grid-cols-1 gap-5 xl:grid-cols-12">
       <!-- KOLOM KIRI -->
       <div class="space-y-4 xl:col-span-8">
+        <!-- Jenis Bahan -->
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="grid grid-cols-1 items-center gap-3 sm:grid-cols-12">
+            <label for="detail_worksheet_name" class="text-xs font-bold text-slate-700 dark:text-slate-200 sm:col-span-3">Jenis Bahan</label>
+            <select
+              id="detail_worksheet_name"
+              v-model="form.worksheet_name"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
+            >
+              <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
+                {{ ws.label }}
+              </option>
+            </select>
+          </div>
+        </section>
+
         <!-- ACCORDION 1: DATA BIBLIOGRAFIS (#collapseTwo) -->
         <section class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <button
@@ -495,7 +579,7 @@ const statusLabelPreview = computed(() => {
                   </select>
                 </div>
                 <div>
-                  <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Klas DDC</label>
+                  <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Klas UDC</label>
                   <input v-model="form.dewey_no" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
@@ -711,6 +795,21 @@ const statusLabelPreview = computed(() => {
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nomor Panggil</label>
                 <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
               </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Durasi Pinjam (Hari) *</label>
+                <input v-model.number="form.loan_duration_days" type="number" min="1" max="365" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              </div>
+
+              <div>
+                <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Status Alur Kerja</label>
+                <select v-model="form.workflow_status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                  <option value="AKUISISI_DRAFT">Draft Akuisisi</option>
+                  <option value="KATALOGISASI">Katalogisasi</option>
+                  <option value="SIAP_LAYAN">Siap Layan</option>
+                  <option value="KARANTINA">Karantina</option>
+                </select>
+              </div>
             </div>
           </div>
         </section>
@@ -793,7 +892,7 @@ const statusLabelPreview = computed(() => {
                 <dd class="font-medium text-slate-700 dark:text-slate-200">{{ form.subject || '-' }}</dd>
               </div>
               <div>
-                <dt class="text-[11px] text-slate-400">No. Klas DDC</dt>
+                <dt class="text-[11px] text-slate-400">No. Klas UDC</dt>
                 <dd class="font-mono font-medium text-slate-700 dark:text-slate-200">{{ form.dewey_no || '-' }}</dd>
               </div>
               <div>
@@ -859,9 +958,22 @@ const statusLabelPreview = computed(() => {
           placeholder="Cari judul, pengarang, atau BIBID katalog..."
           class="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
         />
+        <div
+          v-if="changeTitleError"
+          role="alert"
+          class="mb-3 rounded-lg border border-rose-200 bg-rose-50 px-3 py-2 text-xs text-rose-700 dark:border-rose-900 dark:bg-rose-950/40 dark:text-rose-300"
+        >
+          {{ changeTitleError }}
+        </div>
         <div class="max-h-72 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
           <div v-if="catalogsQuery.isLoading.value" class="p-4 text-center text-xs text-slate-500">
             Mencari katalog...
+          </div>
+          <div
+            v-else-if="(catalogsQuery.data.value?.data ?? []).length === 0"
+            class="p-4 text-center text-xs text-slate-400"
+          >
+            Tidak ada katalog yang cocok dengan pencarian.
           </div>
           <button
             v-for="cat in catalogsQuery.data.value?.data ?? []"
@@ -875,6 +987,41 @@ const statusLabelPreview = computed(() => {
               <p class="text-[11px] text-slate-500">{{ cat.author ?? '-' }} • {{ cat.bibid }}</p>
             </div>
             <span class="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">Pilih</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal Konfirmasi Karantina -->
+    <div
+      v-if="showQuarantineConfirm"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="quarantine-confirm-title"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+    >
+      <div class="w-full max-w-md rounded-xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-800 dark:bg-slate-900">
+        <h3 id="quarantine-confirm-title" class="text-sm font-bold text-slate-900 dark:text-white">
+          Konfirmasi Karantina Koleksi
+        </h3>
+        <p class="mt-2 text-xs leading-relaxed text-slate-600 dark:text-slate-300">
+          Eksemplar <strong>{{ form.barcode || '-' }}</strong> akan dipindahkan ke Karantina Koleksi dan disembunyikan dari OPAC. Lanjutkan?
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="showQuarantineConfirm = false"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="quarantineMutation.isPending.value"
+            class="rounded-lg bg-rose-600 px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-60"
+            @click="quarantineMutation.mutate()"
+          >
+            {{ quarantineMutation.isPending.value ? 'Memproses...' : 'Ya, Karantina' }}
           </button>
         </div>
       </div>

@@ -45,6 +45,7 @@ import {
   type MemberLoanRow,
   type MemberPortalDashboard,
 } from '@/services/publicMemberPortalService'
+import { DEFAULT_WORKSHEET_LABEL, WORKSHEET_OPTIONS } from '@/constants/worksheets'
 import { ApiClientError } from '@/services/apiClient'
 
 type AuthMode = 'login' | 'activate' | 'forgot'
@@ -111,7 +112,7 @@ const savingPassword = ref(false)
 const fullProfile = ref<Record<string, unknown> | null>(null)
 const renewalTab = ref<'circulation' | 'membership'>('circulation')
 const proposalForm = reactive({
-  worksheet_name: 'Monograf',
+  worksheet_name: DEFAULT_WORKSHEET_LABEL,
   title: '',
   author: '',
   publisher: '',
@@ -836,7 +837,7 @@ onMounted(async () => {
               <div class="rounded-xl bg-slate-50 p-3 dark:bg-slate-800/50">
                 <dt class="text-slate-400">Masa Berlaku & Kuota Pinjam</dt>
                 <dd class="mt-0.5">
-                  {{ fullProfile.register_date || '-' }} s.d. {{ fullProfile.end_date || '-' }} ({{ fullProfile.max_loan_quota ?? 3 }} koleksi)
+                  {{ fullProfile.register_date || '-' }} s.d. {{ fullProfile.end_date || '-' }} ({{ fullProfile.max_loan_quota ?? 5 }} koleksi)
                 </dd>
               </div>
             </dl>
@@ -857,10 +858,9 @@ onMounted(async () => {
                     v-model="proposalForm.worksheet_name"
                     class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
                   >
-                    <option value="Monograf">Monograf</option>
-                    <option value="Terbitan Berseri">Terbitan Berseri</option>
-                    <option value="Bahan Grafis">Bahan Grafis</option>
-                    <option value="Sumber Elektronik">Sumber Elektronik</option>
+                    <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
+                      {{ ws.label }}
+                    </option>
                   </select>
                 </div>
                 <div>

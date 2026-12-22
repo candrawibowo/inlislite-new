@@ -231,7 +231,7 @@ class Task2ExtendedController extends Controller
             'NoPengunjung' => $member ? null : ('VIS-' . now()->format('YmdHis')),
             'VisitorName' => $member?->Fullname ?? (($data['visitor_name'] ?? '') ?: 'Pengunjung'),
             'VisitorType' => $member ? 'ANGGOTA' : 'UMUM',
-            'JenisAnggota' => $member?->jenis_label ?? null,
+            'JenisAnggota' => $member?->jenis_anggota_label ?? null,
             'JenisKelamin' => $member?->Gender ?? ($data['jenis_kelamin'] ?? null),
             'Alamat' => $member?->Address ?? ($data['alamat'] ?? null),
             'Purpose' => ($data['purpose'] ?? '') ?: 'Membaca / Riset',
@@ -336,7 +336,7 @@ class Task2ExtendedController extends Controller
                 'StatusAnggota_id' => Member::STATUS_ACTIVE,
                 'RegisterDate' => $today->format('Y-m-d'),
                 'EndDate' => $today->copy()->addYear()->format('Y-m-d'),
-                'MaxLoanQuota' => 3,
+                'MaxLoanQuota' => 5,
             ]);
             $imported++;
         }
@@ -347,19 +347,148 @@ class Task2ExtendedController extends Controller
     }
 
     // --- CARDEX & JILID ---
-    public function listCardex(): JsonResponse
+    public function cardexTree(Request $request): JsonResponse
     {
-        $items = SerialCardex::orderByDesc('ID')->limit(50)->get()->map(fn (SerialCardex $c) => [
-            'id' => $c->ID,
-            'serial_title' => $c->SerialTitle,
-            'issn' => $c->ISSN,
-            'volume' => $c->Volume,
-            'issue_number' => $c->IssueNumber,
-            'publish_date' => $c->PublishDate?->format('Y-m-d'),
-            'received_at' => $c->ReceivedAt?->format('Y-m-d'),
-            'is_bound' => $c->IsBound,
-            'binding_code' => $c->BindingCode,
-        ]);
+        $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
+        $search = trim((string) $request->query('search', ''));
+
+        $query = Catalog::query()
+            ->select(['ID', 'BIBID', 'Title', 'Author', 'PublishLocation', 'Publisher', 'PublishYear', 'ISSN', 'Worksheet_id'])
+            ->where('Worksheet_id', 2)
+            ->with(['collections' => function ($q) {
+                $q->select([
+                    'ID',
+                    'Catalog_id',
+                    'NomorBarcode',
+                    'NoInduk',
+                    'SourceName',
+                    'MediaName',
+                    'CategoryName',
+                    'Price',
+                    'Currency',
+                    'TanggalPengadaan',
+                    'SerialEdition',
+                    'SerialPublishDate',
+                ])
+                    ->whereNull('QuarantinedAt')
+                    ->orderByDesc('SerialPublishDate')
+                    ->orderBy('ID');
+            }]);
+
+        if ($search !== '') {
+            $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $escaped = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('BIBID', $likeOp, "%{$escaped}%")
+                    ->orWhere('Title', $likeOp, "%{$escaped}%")
+                    ->orWhere('Author', $likeOp, "%{$escaped}%")
+                    ->orWhere('PublishLocation', $likeOp, "%{$escaped}%")
+                    ->orWhere('Publisher', $likeOp, "%{$escaped}%")
+                    ->orWhere('PublishYear', $likeOp, "%{$escaped}%")
+                    ->orWhere('ISSN', $likeOp, "%{$escaped}%")
+                    ->orWhere('CallNumber', $likeOp, "%{$escaped}%")
+                    ->orWhereHas('collections', function ($cq) use ($escaped, $likeOp) {
+                        $cq->where('NomorBarcode', $likeOp, "%{$escaped}%")
+                            ->orWhere('SerialEdition', $likeOp, "%{$escaped}%");
+                    });
+            });
+        }
+
+        $paginator = $query->orderByDesc('ID')->paginate($perPage);
+        $paginator->getCollection()->transform(function (Catalog $catalog) {
+            $collections = $catalog->collections;
+
+            $editions = $collections
+                ->groupBy(fn (Collection $c) => trim((string) ($c->SerialEdition ?? '')) ?: '(Tanpa Edisi)')
+                ->map(function ($group, $editionName) {
+                    /** @var Collection $first */
+                    $first = $group->first();
+
+                    return [
+                        'serial_edition' => (string) $editionName,
+                        'serial_publish_date' => $first->SerialPublishDate?->format('Y-m-d'),
+                        'eksemplar' => $group->count(),
+                        'copies' => $group->map(fn (Collection $c) => [
+                            'id' => $c->ID,
+                            'barcode' => $c->NomorBarcode,
+                            'no_induk' => $c->NoInduk,
+                            'source_name' => $c->SourceName,
+                            'media_name' => $c->MediaName,
+                            'category_name' => $c->CategoryName,
+                            'currency' => $c->Currency ?: 'IDR',
+                            'price' => $c->Price,
+                            'tanggal_pengadaan' => $c->TanggalPengadaan?->format('Y-m-d'),
+                        ])->values()->all(),
+                    ];
+                })
+                ->values()
+                ->all();
+
+            return [
+                'id' => $catalog->ID,
+                'bibid' => $catalog->BIBID,
+                'title' => $catalog->Title,
+                'author' => $catalog->Author,
+                'publish_location' => $catalog->PublishLocation,
+                'publisher' => $catalog->Publisher,
+                'publish_year' => $catalog->PublishYear,
+                'issn' => $catalog->ISSN,
+                'editions_count' => count($editions),
+                'copies_count' => $collections->count(),
+                'editions' => $editions,
+            ];
+        });
+
+        return ApiResponse::paginated($paginator);
+    }
+
+    public function listCardex(Request $request): JsonResponse
+    {
+        $search = trim((string) $request->query('search', ''));
+        $bound = (string) $request->query('bound', '');
+
+        $query = SerialCardex::query()->orderByDesc('ID');
+        if ($bound === '1' || strtolower($bound) === 'true') {
+            $query->where('IsBound', true);
+        } elseif ($bound === '0' || strtolower($bound) === 'false') {
+            $query->where('IsBound', false);
+        }
+
+        if ($search !== '') {
+            $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+            $escaped = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('SerialTitle', $likeOp, "%{$escaped}%")
+                    ->orWhere('ISSN', $likeOp, "%{$escaped}%")
+                    ->orWhere('BindingCode', $likeOp, "%{$escaped}%")
+                    ->orWhere('Volume', $likeOp, "%{$escaped}%")
+                    ->orWhere('IssueNumber', $likeOp, "%{$escaped}%");
+            });
+        }
+
+        $items = $query->limit(200)->get()->map(function (SerialCardex $c) {
+            $bindingYear = null;
+            if ($c->BindingCode && preg_match('/(\d{4})/', $c->BindingCode, $m)) {
+                $bindingYear = $m[1];
+            } elseif ($c->PublishDate) {
+                $bindingYear = $c->PublishDate->format('Y');
+            }
+
+            return [
+                'id' => $c->ID,
+                'serial_title' => $c->SerialTitle,
+                'issn' => $c->ISSN,
+                'volume' => $c->Volume,
+                'issue_number' => $c->IssueNumber,
+                'publish_date' => $c->PublishDate?->format('Y-m-d'),
+                'received_at' => $c->ReceivedAt?->format('Y-m-d'),
+                'is_bound' => (bool) $c->IsBound,
+                'binding_code' => $c->BindingCode,
+                'binding_year' => $bindingYear,
+                'binding_call_number' => $c->BindingCode ? "JLD {$c->BindingCode}" : null,
+                'copies_count' => 1,
+            ];
+        });
 
         return ApiResponse::success($items);
     }
@@ -394,10 +523,40 @@ class Task2ExtendedController extends Controller
             return ApiResponse::error('CARDEX_NOT_FOUND', 'Data kardeks tidak ditemukan.', 404);
         }
 
-        $code = 'JLD-'.date('Y').'-'.str_pad((string) $record->ID, 3, '0', STR_PAD_LEFT);
+        $year = date('Y');
+        $seq = SerialCardex::where('IsBound', true)->where('BindingCode', 'like', "%-{$year}")->count() + 1;
+        $code = str_pad((string) $seq, 4, '0', STR_PAD_LEFT)."-{$year}";
         $record->update(['IsBound' => true, 'BindingCode' => $code]);
 
-        return ApiResponse::success(['id' => $record->ID, 'binding_code' => $code], "Koleksi berhasil dijilid ({$code})");
+        return ApiResponse::success(['id' => $record->ID, 'binding_code' => $code], "Koleksi berhasil dijilid (ID Jilid: {$code})");
+    }
+
+    public function unbindCardex(int $id): JsonResponse
+    {
+        $record = SerialCardex::find($id);
+        if (! $record) {
+            return ApiResponse::error('CARDEX_NOT_FOUND', 'Data kardeks tidak ditemukan.', 404);
+        }
+
+        $oldCode = $record->BindingCode;
+        $record->update(['IsBound' => false, 'BindingCode' => null]);
+
+        return ApiResponse::success(
+            ['id' => $record->ID],
+            $oldCode ? "Jilid {$oldCode} berhasil dilepas." : 'Status jilid berhasil dilepas.'
+        );
+    }
+
+    public function destroyCardex(int $id): JsonResponse
+    {
+        $record = SerialCardex::find($id);
+        if (! $record) {
+            return ApiResponse::error('CARDEX_NOT_FOUND', 'Data kardeks tidak ditemukan.', 404);
+        }
+
+        $record->delete();
+
+        return ApiResponse::success(null, 'Data kardeks / jilid berhasil dihapus.');
     }
 
     // --- CSV IMPORT COLLECTIONS ---
@@ -534,7 +693,7 @@ class Task2ExtendedController extends Controller
                 $publishLocation = rtrim($assoc['KOTA TERBIT'] ?? '', ' ,:');
                 $publishYear = $assoc['TAHUN TERBIT'] ?? '';
                 $isbn = $assoc['ISBN'] ?? '';
-                $dewey = $assoc['NO DDC'] ?? $assoc['NO DEWEY'] ?? '';
+                $dewey = $assoc['NO UDC'] ?? $assoc['NO DDC'] ?? $assoc['NO DEWEY'] ?? '';
                 $subject = $assoc['SUBJEK TOPIK'] ?? $assoc['SUBJEK'] ?? '';
                 $callNumber = ($assoc['NOMOR PANGGIL KATALOG'] ?? '') ?: ($assoc['NOMOR PANGGIL EKSEMPLAR'] ?? '') ?: ($assoc['NOMOR PANGGIL'] ?? '');
                 $noInduk = $assoc['NO. INDUK'] ?? $assoc['NO INDUK'] ?? '';
@@ -653,11 +812,33 @@ class Task2ExtendedController extends Controller
         return ApiResponse::success(['id' => $copy->ID, 'bibid' => $copy->BIBID], 'Katalog berhasil disalin ke antrean katalogisasi', 201);
     }
 
-    public function listArticles(): JsonResponse
+    public function listArticles(Request $request): JsonResponse
     {
-        $items = CatalogArticle::orderByDesc('ID')->limit(50)->get()->map(fn (CatalogArticle $a) => [
+        $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
+        $search = trim((string) $request->query('search', ''));
+        $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
+
+        $query = CatalogArticle::query()
+            ->with('catalog:ID,BIBID,Title')
+            ->orderByDesc('ID');
+
+        if ($search !== '') {
+            $escaped = addcslashes($search, '\\%_');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('Title', $likeOp, "%{$escaped}%")
+                    ->orWhere('Author', $likeOp, "%{$escaped}%")
+                    ->orWhere('Subject', $likeOp, "%{$escaped}%")
+                    ->orWhere('Abstract', $likeOp, "%{$escaped}%")
+                    ->orWhereHas('catalog', fn ($cq) => $cq->where('Title', $likeOp, "%{$escaped}%")->orWhere('BIBID', $likeOp, "%{$escaped}%"));
+            });
+        }
+
+        $paginator = $query->paginate($perPage);
+        $paginator->getCollection()->transform(fn (CatalogArticle $a) => [
             'id' => $a->ID,
             'catalog_id' => $a->Catalog_id,
+            'catalog_title' => $a->catalog?->Title,
+            'catalog_bibid' => $a->catalog?->BIBID,
             'title' => $a->Title,
             'author' => $a->Author,
             'subject' => $a->Subject,
@@ -666,7 +847,7 @@ class Task2ExtendedController extends Controller
             'abstract' => $a->Abstract,
         ]);
 
-        return ApiResponse::success($items);
+        return ApiResponse::paginated($paginator);
     }
 
     public function storeArticle(Request $request): JsonResponse
@@ -678,7 +859,7 @@ class Task2ExtendedController extends Controller
             'subject' => ['nullable', 'string', 'max:255'],
             'pages' => ['nullable', 'string', 'max:32'],
             'publish_year' => ['nullable', 'string', 'max:16'],
-            'abstract' => ['nullable', 'string'],
+            'abstract' => ['nullable', 'string', 'max:5000'],
         ]);
 
         $article = CatalogArticle::create([
@@ -692,7 +873,64 @@ class Task2ExtendedController extends Controller
             'CreateDate' => now(),
         ]);
 
+        AuditLogger::record($request, 'catalog.article_create', 'catalog_articles', $article->ID, [
+            'title' => $article->Title,
+            'catalog_id' => $article->Catalog_id,
+        ]);
+
         return ApiResponse::success(['id' => $article->ID], 'Artikel berhasil ditambahkan', 201);
+    }
+
+    public function updateArticle(Request $request, int $id): JsonResponse
+    {
+        $article = CatalogArticle::find($id);
+        if (! $article) {
+            return ApiResponse::error('ARTICLE_NOT_FOUND', 'Artikel tidak ditemukan.', 404);
+        }
+
+        $data = $request->validate([
+            'catalog_id' => ['nullable', 'integer', 'exists:catalogs,ID'],
+            'title' => ['required', 'string', 'max:255'],
+            'author' => ['nullable', 'string', 'max:255'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'pages' => ['nullable', 'string', 'max:32'],
+            'publish_year' => ['nullable', 'string', 'max:16'],
+            'abstract' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        $article->update([
+            'Catalog_id' => $data['catalog_id'] ?? null,
+            'Title' => $data['title'],
+            'Author' => $data['author'] ?? null,
+            'Subject' => $data['subject'] ?? null,
+            'Pages' => $data['pages'] ?? null,
+            'PublishYear' => $data['publish_year'] ?? $article->PublishYear,
+            'Abstract' => $data['abstract'] ?? null,
+        ]);
+
+        AuditLogger::record($request, 'catalog.article_update', 'catalog_articles', $article->ID, [
+            'title' => $article->Title,
+            'catalog_id' => $article->Catalog_id,
+        ]);
+
+        return ApiResponse::success(['id' => $article->ID], 'Artikel berhasil diperbarui.');
+    }
+
+    public function destroyArticle(Request $request, int $id): JsonResponse
+    {
+        $article = CatalogArticle::find($id);
+        if (! $article) {
+            return ApiResponse::error('ARTICLE_NOT_FOUND', 'Artikel tidak ditemukan.', 404);
+        }
+
+        $title = $article->Title;
+        $article->delete();
+
+        AuditLogger::record($request, 'catalog.article_delete', 'catalog_articles', $id, [
+            'title' => $title,
+        ]);
+
+        return ApiResponse::success(['id' => $id], "Artikel \"{$title}\" berhasil dihapus.");
     }
 
     public function exportMarc(): JsonResponse
@@ -944,7 +1182,7 @@ class Task2ExtendedController extends Controller
                     'StatusAnggota_id' => Member::STATUS_ACTIVE,
                     'RegisterDate' => $regDate,
                     'EndDate' => $endDate,
-                    'MaxLoanQuota' => 3,
+                    'MaxLoanQuota' => 5,
                 ]);
                 $imported++;
             }
@@ -994,28 +1232,31 @@ class Task2ExtendedController extends Controller
             ->select(['ID', 'BIBID', 'ControlNumber', 'ISBN', 'DeweyNo', 'Author', 'Title', 'Publisher', 'PublishYear', 'Subject', 'CallNumber'])
             ->orderByDesc('ID');
         if ($idsParam !== '') {
-            $ids = array_values(array_filter(array_map('intval', explode(',', $idsParam))));
+            $ids = array_values(array_unique(array_map(
+                'intval',
+                array_filter(explode(',', $idsParam), fn ($v) => ctype_digit(trim($v)) && (int) $v > 0)
+            )));
             if (count($ids) > 0) {
-                $query->whereIn('ID', $ids);
+                $query->whereIn('ID', array_slice($ids, 0, 200));
             }
         }
 
-        $headers = ['ID', 'BIBID', 'Control Number', '020 (ISBN)', '082 (DDC)', '100 (Pengarang)', '245 (Judul)', '260 (Penerbit)', 'Tahun Terbit', '650 (Subjek)', 'No. Panggil'];
+        $headers = ['ID', 'BIBID', 'Control Number', '020 (ISBN)', '082 (UDC)', '100 (Pengarang)', '245 (Judul)', '260 (Penerbit)', 'Tahun Terbit', '650 (Subjek)', 'No. Panggil'];
         $data = [];
         $query->chunk(500, function ($chunk) use (&$data) {
             foreach ($chunk as $c) {
                 $data[] = [
                     $c->ID,
-                    $c->BIBID,
-                    $c->ControlNumber,
-                    $c->ISBN ?? '-',
-                    $c->DeweyNo ?? '-',
-                    $c->Author ?? '-',
-                    $c->Title,
-                    $c->Publisher ?? '-',
-                    $c->PublishYear ?? '-',
-                    $c->Subject ?? '-',
-                    $c->CallNumber ?? '-',
+                    $this->sanitizeSpreadsheetCell($c->BIBID),
+                    $this->sanitizeSpreadsheetCell($c->ControlNumber),
+                    $this->sanitizeSpreadsheetCell($c->ISBN ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->DeweyNo ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->Author ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->Title),
+                    $this->sanitizeSpreadsheetCell($c->Publisher ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->PublishYear ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->Subject ?? '-'),
+                    $this->sanitizeSpreadsheetCell($c->CallNumber ?? '-'),
                 ];
             }
         });
@@ -1052,19 +1293,19 @@ class Task2ExtendedController extends Controller
             ->chunk(500, function ($chunk) use (&$data) {
                 foreach ($chunk as $c) {
                     $data[] = [
-                        $c->NomorBarcode,
-                        $c->TanggalPengadaan?->format('Y-m-d') ?? '-',
-                        $c->NoInduk ?? '-',
-                        $c->Title,
-                        $c->Author ?? '-',
-                        $c->CallNumber ?? '-',
-                        $c->MediaName ?? 'Buku',
-                        $c->SourceName ?? 'Pembelian',
-                        $c->CategoryName ?? 'Koleksi Umum',
-                        $c->RuleName ?? 'Dapat dipinjam',
-                        $c->status_label,
-                        $c->LocationLibraryName ?? 'Pusat',
-                        $c->LocationName ?? 'Ruang Layanan Utama',
+                        $this->sanitizeSpreadsheetCell($c->NomorBarcode),
+                        $this->sanitizeSpreadsheetCell($c->TanggalPengadaan?->format('Y-m-d') ?? '-'),
+                        $this->sanitizeSpreadsheetCell($c->NoInduk ?? '-'),
+                        $this->sanitizeSpreadsheetCell($c->Title),
+                        $this->sanitizeSpreadsheetCell($c->Author ?? '-'),
+                        $this->sanitizeSpreadsheetCell($c->CallNumber ?? '-'),
+                        $this->sanitizeSpreadsheetCell($c->MediaName ?? 'Buku'),
+                        $this->sanitizeSpreadsheetCell($c->SourceName ?? 'Pembelian'),
+                        $this->sanitizeSpreadsheetCell($c->CategoryName ?? 'Koleksi Umum'),
+                        $this->sanitizeSpreadsheetCell($c->RuleName ?? 'Dapat dipinjam'),
+                        $this->sanitizeSpreadsheetCell($c->status_label),
+                        $this->sanitizeSpreadsheetCell($c->LocationLibraryName ?? 'Pusat'),
+                        $this->sanitizeSpreadsheetCell($c->LocationName ?? 'Ruang Layanan Utama'),
                         $c->IsOPAC ? 'Tampil' : 'Tidak',
                     ];
                 }
@@ -1157,6 +1398,16 @@ class Task2ExtendedController extends Controller
         return ApiResponse::success(['imported' => $imported], "{$imported} rekod katalog MARC berhasil diimpor.");
     }
 
+    private function sanitizeSpreadsheetCell(mixed $value): string
+    {
+        $str = (string) ($value ?? '');
+        if ($str !== '' && in_array($str[0], ['=', '+', '-', '@', "\t", "\r"], true)) {
+            return "'".$str;
+        }
+
+        return $str;
+    }
+
     private function downloadSpreadsheet(array $headers, array $rows, string $filename, string $sheetTitle): BinaryFileResponse
     {
         $spreadsheet = new Spreadsheet();
@@ -1167,7 +1418,11 @@ class Task2ExtendedController extends Controller
             $sheet->fromArray($rows, null, 'A2');
         }
 
-        $tmpPath = tempnam(sys_get_temp_dir(), 'inlis_xlsx_').'.xlsx';
+        $baseTmp = tempnam(sys_get_temp_dir(), 'inlis_xlsx_');
+        $tmpPath = $baseTmp.'.xlsx';
+        if ($baseTmp && file_exists($baseTmp)) {
+            @unlink($baseTmp);
+        }
         (new Xlsx($spreadsheet))->save($tmpPath);
 
         return response()->download($tmpPath, $filename)->deleteFileAfterSend(true);

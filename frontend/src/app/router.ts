@@ -132,10 +132,22 @@ const router = createRouter({
           meta: { title: 'Katalog - Iopri Library Back Office' },
         },
         {
+          path: 'catalogs/:id',
+          name: 'catalog-detail',
+          component: () => import('@/features/catalogs/CatalogDetailView.vue'),
+          meta: { title: 'Detail Katalog - Iopri Library Back Office' },
+        },
+        {
           path: 'members',
           name: 'members',
           component: () => import('@/features/members/MembersView.vue'),
           meta: { title: 'Keanggotaan - Iopri Library Back Office' },
+        },
+        {
+          path: 'members/:id',
+          name: 'member-detail',
+          component: () => import('@/features/members/MemberDetailView.vue'),
+          meta: { title: 'Detail & Koreksi Anggota - Iopri Library Back Office' },
         },
         {
           path: 'circulation',

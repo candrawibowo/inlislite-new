@@ -39,11 +39,12 @@ class MemberController extends Controller
             ->withCount(['activeLoans']);
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $likeOp) {
-                $q->where('MemberNo', $likeOp, "%{$search}%")
-                    ->orWhere('Fullname', $likeOp, "%{$search}%")
-                    ->orWhere('IdentityNo', $likeOp, "%{$search}%")
-                    ->orWhere('Email', $likeOp, "%{$search}%");
+            $escaped = addcslashes($search, '%_\\');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('MemberNo', $likeOp, "%{$escaped}%")
+                    ->orWhere('Fullname', $likeOp, "%{$escaped}%")
+                    ->orWhere('IdentityNo', $likeOp, "%{$escaped}%")
+                    ->orWhere('Email', $likeOp, "%{$escaped}%");
             });
         }
 
@@ -57,36 +58,14 @@ class MemberController extends Controller
             'id' => $member->ID,
             'member_no' => $member->MemberNo,
             'fullname' => $member->Fullname,
-            'identity_type' => $member->IdentityType,
             'identity_no' => $member->IdentityNo,
-            'place_of_birth' => $member->PlaceOfBirth,
-            'date_of_birth' => $member->DateOfBirth?->format('Y-m-d'),
-            'gender' => $member->Gender,
             'email' => $member->Email,
             'phone' => $member->Phone,
-            'home_phone' => $member->HomePhone,
             'address' => $member->Address,
-            'province' => $member->Province,
-            'city' => $member->City,
-            'address_now' => $member->AddressNow,
-            'province_now' => $member->ProvinceNow,
-            'city_now' => $member->CityNow,
-            'education_level' => $member->EducationLevel,
-            'job_name' => $member->JobName,
-            'mother_name' => $member->MotherName,
-            'institution_name' => $member->InstitutionName,
-            'emergency_name' => $member->EmergencyName,
-            'emergency_phone' => $member->EmergencyPhone,
-            'emergency_relation' => $member->EmergencyRelation,
-            'marital_status' => $member->MaritalStatus,
-            'religion' => $member->Religion,
-            'unit_kerja' => $member->UnitKerja,
-            'notes' => $member->Notes,
-            'registration_fee' => (float) ($member->RegistrationFee ?? 0),
-            'is_paid' => (bool) ($member->IsPaid ?? false),
             'photo_url' => $member->PhotoUrl,
             'jenis_anggota_id' => $member->JenisAnggota_id,
             'jenis_anggota_label' => $member->jenis_anggota_label,
+            'loan_duration_days' => $member->loan_duration_days,
             'status_id' => $member->StatusAnggota_id,
             'status_label' => $member->status_label,
             'register_date' => $member->RegisterDate?->format('Y-m-d'),
@@ -128,19 +107,19 @@ class MemberController extends Controller
             'emergency_address' => ['nullable', 'string', 'max:255'],
             'emergency_phone' => ['nullable', 'string', 'max:100'],
             'emergency_relation' => ['nullable', 'string', 'max:100'],
-            'jenis_anggota_id' => ['nullable', 'integer', 'min:1'],
+            'jenis_anggota_id' => ['nullable', 'integer', 'in:1,2,3'],
             'marital_status' => ['nullable', 'string', 'max:50'],
             'religion' => ['nullable', 'string', 'max:50'],
             'unit_kerja' => ['nullable', 'string', 'max:150'],
             'register_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date'],
+            'end_date' => ['nullable', 'date', 'after_or_equal:register_date'],
             'status_id' => ['nullable', 'integer', 'in:1,3,5'],
             'notes' => ['nullable', 'string', 'max:2000'],
             'registration_fee' => ['nullable', 'numeric', 'min:0'],
             'is_paid' => ['nullable', 'boolean'],
             'loan_locations' => ['nullable', 'array'],
             'loan_collection_types' => ['nullable', 'array'],
-            'max_quota' => ['nullable', 'integer', 'min:1', 'max:20'],
+            'max_quota' => ['nullable', 'integer', 'min:5', 'max:50'],
             'duration_months' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);
 
@@ -193,7 +172,7 @@ class MemberController extends Controller
             'StatusAnggota_id' => (int) ($data['status_id'] ?? Member::STATUS_ACTIVE),
             'RegisterDate' => $registerDate->format('Y-m-d'),
             'EndDate' => $endDate->format('Y-m-d'),
-            'MaxLoanQuota' => (int) ($data['max_quota'] ?? 3),
+            'MaxLoanQuota' => max(5, (int) ($data['max_quota'] ?? 5)),
         ]);
 
         return ApiResponse::success([
@@ -213,6 +192,34 @@ class MemberController extends Controller
         if (! $member) {
             return ApiResponse::error('MEMBER_NOT_FOUND', 'Data anggota tidak ditemukan.', 404);
         }
+
+        $donations = \App\Models\MemberDonation::where('MemberNo', $member->MemberNo)
+            ->orderByDesc('ID')
+            ->limit(50)
+            ->get(['ID', 'ItemTitle', 'DonorName', 'Quantity', 'DonatedAt', 'Notes'])
+            ->map(fn ($d) => [
+                'id' => $d->ID,
+                'title' => $d->ItemTitle,
+                'author' => $d->DonorName,
+                'copies' => $d->Quantity ?? 1,
+                'donated_at' => $d->DonatedAt?->format('Y-m-d'),
+                'notes' => $d->Notes,
+            ]);
+
+        $loanHistory = \App\Models\CollectionLoanItem::with('collection:ID,NomorBarcode,Title')
+            ->where('member_id', $member->ID)
+            ->orderByDesc('ID')
+            ->limit(50)
+            ->get()
+            ->map(fn ($item) => [
+                'loan_item_id' => $item->ID,
+                'barcode' => $item->collection?->NomorBarcode,
+                'title' => $item->collection?->Title,
+                'loan_date' => $item->LoanDate?->format('Y-m-d'),
+                'due_date' => $item->DueDate?->format('Y-m-d'),
+                'return_date' => $item->ActualReturn?->format('Y-m-d'),
+                'status' => $item->LoanStatus,
+            ]);
 
         return ApiResponse::success([
             'id' => $member->ID,
@@ -248,6 +255,7 @@ class MemberController extends Controller
             'photo_url' => $member->PhotoUrl,
             'jenis_anggota_id' => $member->JenisAnggota_id,
             'jenis_anggota_label' => $member->jenis_anggota_label,
+            'loan_duration_days' => $member->loan_duration_days,
             'status_id' => $member->StatusAnggota_id,
             'status_label' => $member->status_label,
             'register_date' => $member->RegisterDate?->format('Y-m-d'),
@@ -269,6 +277,8 @@ class MemberController extends Controller
                 'notes' => $p->Notes,
                 'date' => $p->CreateDate?->format('Y-m-d'),
             ]),
+            'loan_history' => $loanHistory,
+            'donations' => $donations,
         ]);
     }
 
@@ -285,9 +295,18 @@ class MemberController extends Controller
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
             'phone' => ['sometimes', 'nullable', 'string', 'max:100'],
             'address' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'place_of_birth' => ['sometimes', 'nullable', 'string', 'max:120'],
+            'date_of_birth' => ['sometimes', 'nullable', 'date'],
+            'gender' => ['sometimes', 'nullable', 'string', 'max:32'],
+            'institution_name' => ['sometimes', 'nullable', 'string', 'max:200'],
+            'unit_kerja' => ['sometimes', 'nullable', 'string', 'max:150'],
+            'notes' => ['sometimes', 'nullable', 'string', 'max:1000'],
+            'max_quota' => ['sometimes', 'integer', 'min:5', 'max:50'],
+            'jenis_anggota_id' => ['sometimes', 'integer', 'in:1,2,3'],
             'status_id' => ['sometimes', 'integer', 'in:1,3,5'],
             'extend_months' => ['sometimes', 'integer', 'min:1', 'max:60'],
             'clear_suspend' => ['sometimes', 'boolean'],
+            'reset_password' => ['sometimes', 'boolean'],
         ]);
 
         if (isset($data['fullname'])) {
@@ -301,6 +320,30 @@ class MemberController extends Controller
         }
         if (array_key_exists('address', $data)) {
             $member->Address = $data['address'];
+        }
+        if (array_key_exists('place_of_birth', $data)) {
+            $member->PlaceOfBirth = $data['place_of_birth'];
+        }
+        if (array_key_exists('date_of_birth', $data)) {
+            $member->DateOfBirth = $data['date_of_birth'];
+        }
+        if (array_key_exists('gender', $data)) {
+            $member->Gender = $data['gender'];
+        }
+        if (array_key_exists('institution_name', $data)) {
+            $member->InstitutionName = $data['institution_name'];
+        }
+        if (array_key_exists('unit_kerja', $data)) {
+            $member->UnitKerja = $data['unit_kerja'];
+        }
+        if (array_key_exists('notes', $data)) {
+            $member->Notes = $data['notes'];
+        }
+        if (isset($data['max_quota'])) {
+            $member->MaxLoanQuota = max(5, (int) $data['max_quota']);
+        }
+        if (isset($data['jenis_anggota_id'])) {
+            $member->JenisAnggota_id = (int) $data['jenis_anggota_id'];
         }
         if (isset($data['status_id'])) {
             $member->StatusAnggota_id = $data['status_id'];
@@ -318,18 +361,31 @@ class MemberController extends Controller
                 $member->StatusAnggota_id = Member::STATUS_ACTIVE;
             }
         }
+        $passwordReset = false;
+        if (! empty($data['reset_password'])) {
+            $member->Password = \Illuminate\Support\Facades\Hash::make('member123');
+            $passwordReset = true;
+        }
 
         $member->save();
+
+        if ($passwordReset) {
+            \App\Support\AuditLogger::record($request, 'member.reset_password', 'members', $member->ID, [
+                'member_no' => $member->MemberNo,
+            ]);
+        }
 
         return ApiResponse::success([
             'id' => $member->ID,
             'member_no' => $member->MemberNo,
             'fullname' => $member->Fullname,
+            'max_quota' => $member->MaxLoanQuota,
             'status_id' => $member->StatusAnggota_id,
             'status_label' => $member->status_label,
             'end_date' => $member->EndDate?->format('Y-m-d'),
             'suspend_until' => $member->SuspendUntil?->format('Y-m-d'),
-        ], 'Data anggota diperbarui');
+            'password_reset' => $passwordReset,
+        ], $passwordReset ? 'Password keanggotaan online direset menjadi member123.' : 'Data anggota diperbarui');
     }
 
     public function renewals(Request $request): JsonResponse
@@ -352,9 +408,10 @@ class MemberController extends Controller
             ]);
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $likeOp) {
-                $q->where('MemberNo', $likeOp, "%{$search}%")
-                    ->orWhere('Fullname', $likeOp, "%{$search}%");
+            $escaped = addcslashes($search, '%_\\');
+            $query->where(function ($q) use ($escaped, $likeOp) {
+                $q->where('MemberNo', $likeOp, "%{$escaped}%")
+                    ->orWhere('Fullname', $likeOp, "%{$escaped}%");
             });
         }
 
@@ -380,7 +437,7 @@ class MemberController extends Controller
     {
         $data = $request->validate([
             'action' => ['required', 'string', 'in:activate,suspend,extend'],
-            'member_ids' => ['required', 'array', 'min:1'],
+            'member_ids' => ['required', 'array', 'min:1', 'max:200'],
             'member_ids.*' => ['integer'],
             'extend_months' => ['nullable', 'integer', 'min:1', 'max:60'],
         ]);

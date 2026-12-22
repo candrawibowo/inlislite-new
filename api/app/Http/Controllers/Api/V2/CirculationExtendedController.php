@@ -30,38 +30,52 @@ class CirculationExtendedController extends Controller
     public function renewLoan(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'barcode' => ['required', 'string'],
+            'barcode' => ['required', 'string', 'max:64'],
             'extend_days' => ['nullable', 'integer', 'min:1', 'max:30'],
         ]);
 
-        $collection = Collection::where('NomorBarcode', trim($data['barcode'], '* '))->first();
-        if (! $collection) {
-            return ApiResponse::error('COLLECTION_NOT_FOUND', 'Barcode koleksi tidak ditemukan.', 404);
-        }
-
-        $loanItem = CollectionLoanItem::where('Collection_id', $collection->ID)
-            ->where('LoanStatus', 'Loan')
-            ->latest('ID')
-            ->first();
-
-        if (! $loanItem) {
-            return ApiResponse::error('NO_ACTIVE_LOAN', 'Koleksi ini tidak sedang dipinjam.', 422);
-        }
-
         $days = (int) ($data['extend_days'] ?? 7);
-        $newDueDate = Carbon::parse($loanItem->DueDate)->addDays($days);
 
-        DB::transaction(function () use ($loanItem, $newDueDate) {
-            $loanItem->update(['DueDate' => $newDueDate]);
-            CollectionLoan::where('ID', $loanItem->CollectionLoan_id)->increment('ExtendCount');
-        });
+        try {
+            $result = DB::transaction(function () use ($data, $days) {
+                $collection = Collection::where('NomorBarcode', trim($data['barcode'], "* \t\r\n"))
+                    ->lockForUpdate()
+                    ->first();
+                if (! $collection) {
+                    throw new RuntimeException('COLLECTION_NOT_FOUND:Barcode koleksi tidak ditemukan.:404');
+                }
 
-        return ApiResponse::success([
-            'loan_item_id' => $loanItem->ID,
-            'barcode' => $collection->NomorBarcode,
-            'title' => $collection->Title,
-            'new_due_date' => $newDueDate->format('Y-m-d'),
-        ], "Perpanjangan berhasil hingga {$newDueDate->format('Y-m-d')}");
+                $loanItem = CollectionLoanItem::where('Collection_id', $collection->ID)
+                    ->where('LoanStatus', 'Loan')
+                    ->lockForUpdate()
+                    ->latest('ID')
+                    ->first();
+
+                if (! $loanItem) {
+                    throw new RuntimeException('NO_ACTIVE_LOAN:Koleksi ini tidak sedang dipinjam.:422');
+                }
+
+                $currentDue = Carbon::parse($loanItem->DueDate)->startOfDay();
+                $baseDate = $currentDue->gt(Carbon::today()) ? $currentDue : Carbon::today();
+                $newDueDate = $baseDate->addDays($days);
+
+                $loanItem->update(['DueDate' => $newDueDate]);
+                CollectionLoan::where('ID', $loanItem->CollectionLoan_id)->increment('ExtendCount');
+
+                return [
+                    'loan_item_id' => $loanItem->ID,
+                    'barcode' => $collection->NomorBarcode,
+                    'title' => $collection->Title,
+                    'new_due_date' => $newDueDate->format('Y-m-d'),
+                ];
+            });
+
+            return ApiResponse::success($result, "Perpanjangan berhasil hingga {$result['new_due_date']}");
+        } catch (RuntimeException $e) {
+            [$code, $msg, $status] = array_pad(explode(':', $e->getMessage(), 3), 3, '422');
+
+            return ApiResponse::error($code, $msg, (int) $status);
+        }
     }
 
     // --- BOOKING / KOLEKSI DIPESAN ---
@@ -92,11 +106,11 @@ class CirculationExtendedController extends Controller
     {
         $booking = CollectionBooking::find($id);
         if (! $booking) {
-            return ApiResponse::error('BOOKING_NOT_FOUND', 'Booking tidak ditemukan.', 404);
+            return ApiResponse::error('BOOKING_NOT_FOUND', 'Data pesanan koleksi tidak ditemukan.', 404);
         }
         $booking->delete();
 
-        return ApiResponse::success(['id' => $id], 'Data koleksi dipesan berhasil dihapus.');
+        return ApiResponse::success(['id' => $id], 'Data pesanan koleksi berhasil dihapus.');
     }
 
     public function createBooking(Request $request): JsonResponse
@@ -116,6 +130,15 @@ class CirculationExtendedController extends Controller
             return ApiResponse::error('COLLECTION_NOT_FOUND', 'Barcode koleksi tidak ditemukan.', 404);
         }
 
+        $exists = CollectionBooking::where('Member_id', $member->ID)
+            ->where('Collection_id', $collection->ID)
+            ->where('Status', 'PENDING')
+            ->exists();
+
+        if ($exists) {
+            return ApiResponse::error('BOOKING_EXISTS', 'Anggota ini sudah memesan koleksi yang sama dan masih menunggu diproses.', 422);
+        }
+
         $booking = CollectionBooking::create([
             'Member_id' => $member->ID,
             'Collection_id' => $collection->ID,
@@ -124,28 +147,44 @@ class CirculationExtendedController extends Controller
             'Status' => 'PENDING',
         ]);
 
-        return ApiResponse::success(['id' => $booking->ID], 'Booking koleksi berhasil dicatat', 201);
+        return ApiResponse::success(['id' => $booking->ID], 'Pesanan koleksi berhasil dicatat.', 201);
     }
 
     public function fulfillBooking(Request $request, int $id): JsonResponse
     {
-        $booking = CollectionBooking::with(['member', 'collection'])->find($id);
-        if (! $booking || $booking->Status !== 'PENDING') {
-            return ApiResponse::error('BOOKING_INVALID', 'Booking tidak ditemukan atau sudah diproses.', 422);
-        }
-
         try {
-            $loan = $this->circulationService->createLoan(
-                $booking->member->MemberNo,
-                [$booking->collection->NomorBarcode],
-                $request->user()?->id
-            );
-            $booking->update(['Status' => 'FULFILLED']);
+            $result = DB::transaction(function () use ($request, $id) {
+                $booking = CollectionBooking::with(['member', 'collection'])
+                    ->lockForUpdate()
+                    ->find($id);
 
-            return ApiResponse::success([
-                'booking_id' => $booking->ID,
-                'loan_id' => $loan['loan_id'],
-            ], 'Booking berhasil dikonversi menjadi peminjaman');
+                if (! $booking || $booking->Status !== 'PENDING') {
+                    throw new RuntimeException('BOOKING_INVALID:Pesanan koleksi tidak ditemukan atau sudah diproses.');
+                }
+
+                if ($booking->ExpiresAt && now()->gt($booking->ExpiresAt)) {
+                    $booking->update(['Status' => 'EXPIRED']);
+                    throw new RuntimeException('BOOKING_EXPIRED:Batas waktu pengambilan pesanan sudah berakhir.');
+                }
+
+                if (! $booking->member || ! $booking->collection) {
+                    throw new RuntimeException('BOOKING_INVALID:Data anggota atau koleksi pada pesanan tidak lengkap.');
+                }
+
+                $loan = $this->circulationService->createLoan(
+                    $booking->member->MemberNo,
+                    [$booking->collection->NomorBarcode],
+                    $request->user()?->id
+                );
+                $booking->update(['Status' => 'FULFILLED']);
+
+                return [
+                    'booking_id' => $booking->ID,
+                    'loan_id' => $loan['loan_id'],
+                ];
+            });
+
+            return ApiResponse::success($result, 'Pesanan koleksi berhasil diproses menjadi peminjaman.');
         } catch (RuntimeException $e) {
             [$code, $msg] = array_pad(explode(':', $e->getMessage(), 2), 2, $e->getMessage());
 
@@ -236,32 +275,36 @@ class CirculationExtendedController extends Controller
     public function storeLoanContinues(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'member_no' => ['required', 'string'],
-            'barcodes' => ['required', 'array', 'min:1'],
-            'barcodes.*' => ['required', 'string'],
+            'member_no' => ['required', 'string', 'max:64'],
+            'barcodes' => ['required', 'array', 'min:1', 'max:50'],
+            'barcodes.*' => ['required', 'string', 'max:64'],
             'loan_date' => ['nullable', 'date'],
-            'due_date' => ['nullable', 'date'],
+            'due_date' => ['nullable', 'date', 'after_or_equal:loan_date'],
         ]);
 
         try {
-            $result = $this->circulationService->createLoan(
-                $data['member_no'],
-                $data['barcodes'],
-                $request->user()?->id
-            );
+            $result = DB::transaction(function () use ($data, $request) {
+                $loanResult = $this->circulationService->createLoan(
+                    $data['member_no'],
+                    $data['barcodes'],
+                    $request->user()?->id
+                );
 
-            if (! empty($data['loan_date']) || ! empty($data['due_date'])) {
-                $updates = [];
-                if (! empty($data['loan_date'])) {
-                    $updates['LoanDate'] = Carbon::parse($data['loan_date'])->format('Y-m-d');
+                if (! empty($data['loan_date']) || ! empty($data['due_date'])) {
+                    $updates = [];
+                    if (! empty($data['loan_date'])) {
+                        $updates['LoanDate'] = Carbon::parse($data['loan_date'])->format('Y-m-d');
+                    }
+                    if (! empty($data['due_date'])) {
+                        $updates['DueDate'] = Carbon::parse($data['due_date'])->format('Y-m-d');
+                    }
+                    if ($updates !== []) {
+                        CollectionLoanItem::where('CollectionLoan_id', $loanResult['loan_id'])->update($updates);
+                    }
                 }
-                if (! empty($data['due_date'])) {
-                    $updates['DueDate'] = Carbon::parse($data['due_date'])->format('Y-m-d');
-                }
-                if ($updates !== []) {
-                    CollectionLoanItem::where('CollectionLoan_id', $result['loan_id'])->update($updates);
-                }
-            }
+
+                return $loanResult;
+            });
 
             return ApiResponse::success($result, 'Entri peminjaman susulan berhasil disimpan', 201);
         } catch (RuntimeException $e) {

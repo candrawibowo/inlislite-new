@@ -293,7 +293,7 @@ class PublicDigitalCollectionController extends Controller
             'publisher' => $c->Publisher,
             'publish_location' => $c->PublishLocation,
             'publish_year' => $c->PublishYear,
-            'worksheet_name' => $c->WorksheetName ?? 'Monograf',
+            'worksheet_name' => $c->worksheet_label,
             'cover_url' => $c->CoverURL,
         ];
     }

@@ -465,12 +465,10 @@ class PublicOpacController extends Controller
             'call_number' => $r->CallNumber,
         ])->values();
 
-        $mediaFirst = $catalog->collections->pluck('MediaName')->filter()->first();
-
         return ApiResponse::success([
             'id' => $catalog->ID,
             'bibid' => $catalog->BIBID,
-            'jenis_bahan' => $mediaFirst ? ($mediaFirst === 'Buku' ? 'Monograf' : $mediaFirst) : 'Monograf',
+            'jenis_bahan' => $catalog->worksheet_label ?? 'Monograf (Buku, dll)',
             'title' => $catalog->Title,
             'sub_title' => $catalog->SubTitle,
             'responsibility_statement' => $catalog->ResponsibilityStatement,

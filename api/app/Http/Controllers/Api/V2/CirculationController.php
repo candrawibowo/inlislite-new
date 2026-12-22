@@ -43,9 +43,9 @@ class CirculationController extends Controller
     public function storeLoan(Request $request): JsonResponse
     {
         $payload = $request->validate([
-            'member_no' => ['required', 'string'],
-            'barcodes' => ['required', 'array', 'min:1'],
-            'barcodes.*' => ['required', 'string'],
+            'member_no' => ['required', 'string', 'max:64'],
+            'barcodes' => ['required', 'array', 'min:1', 'max:50'],
+            'barcodes.*' => ['required', 'string', 'max:64'],
         ]);
 
         try {
@@ -66,12 +66,16 @@ class CirculationController extends Controller
     public function previewReturn(Request $request): JsonResponse
     {
         $payload = $request->validate([
-            'barcodes' => ['required', 'array', 'min:1'],
-            'barcodes.*' => ['required', 'string'],
+            'barcodes' => ['required', 'array', 'min:1', 'max:50'],
+            'barcodes.*' => ['required', 'string', 'max:64'],
+            'return_date' => ['nullable', 'date'],
         ]);
 
         try {
-            $result = $this->circulationService->previewReturn($payload['barcodes']);
+            $result = $this->circulationService->previewReturn(
+                $payload['barcodes'],
+                $payload['return_date'] ?? null
+            );
 
             return ApiResponse::success($result);
         } catch (RuntimeException $e) {
@@ -84,21 +88,23 @@ class CirculationController extends Controller
     public function commitReturn(Request $request): JsonResponse
     {
         $payload = $request->validate([
-            'items' => ['required', 'array', 'min:1'],
-            'items.*.barcode' => ['required', 'string'],
+            'items' => ['required', 'array', 'min:1', 'max:50'],
+            'items.*.barcode' => ['required', 'string', 'max:64'],
             'items.*.fine_amount' => ['nullable', 'numeric', 'min:0'],
             'items.*.suspend_days' => ['nullable', 'integer', 'min:0'],
             'items.*.paid' => ['nullable', 'boolean'],
             'items.*.notes' => ['nullable', 'string', 'max:255'],
+            'return_date' => ['nullable', 'date'],
         ]);
 
         try {
             $result = $this->circulationService->commitReturn(
                 $payload['items'],
-                $request->user()?->id
+                $request->user()?->id,
+                $payload['return_date'] ?? null
             );
 
-            return ApiResponse::success($result, 'Pengembalian berhasil diproses secara atomik');
+            return ApiResponse::success($result, 'Pengembalian berhasil disimpan');
         } catch (RuntimeException $e) {
             [$code, $msg] = array_pad(explode(':', $e->getMessage(), 2), 2, $e->getMessage());
 
@@ -144,15 +150,16 @@ class CirculationController extends Controller
         }
 
         if ($search !== '') {
-            $query->where(function ($q) use ($search, $criteria, $likeOp) {
+            $escaped = addcslashes($search, '%_\\');
+            $query->where(function ($q) use ($escaped, $criteria, $likeOp) {
                 match ($criteria) {
-                    'member_no' => $q->whereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$search}%")),
-                    'member_name' => $q->whereHas('member', fn ($mq) => $mq->where('Fullname', $likeOp, "%{$search}%")),
-                    'loan_id' => $q->where('CollectionLoan_id', $likeOp, "%{$search}%"),
-                    'barcode' => $q->whereHas('collection', fn ($cq) => $cq->where('NomorBarcode', $likeOp, "%{$search}%")),
-                    'title' => $q->whereHas('collection', fn ($cq) => $cq->where('Title', $likeOp, "%{$search}%")),
-                    default => $q->where('CollectionLoan_id', $likeOp, "%{$search}%")
-                        ->orWhereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$search}%")->orWhere('Fullname', $likeOp, "%{$search}%"))
+                    'member_no' => $q->whereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$escaped}%")),
+                    'member_name' => $q->whereHas('member', fn ($mq) => $mq->where('Fullname', $likeOp, "%{$escaped}%")),
+                    'loan_id' => $q->where('CollectionLoan_id', $likeOp, "%{$escaped}%"),
+                    'barcode' => $q->whereHas('collection', fn ($cq) => $cq->where('NomorBarcode', $likeOp, "%{$escaped}%")),
+                    'title' => $q->whereHas('collection', fn ($cq) => $cq->where('Title', $likeOp, "%{$escaped}%")),
+                    default => $q->where('CollectionLoan_id', $likeOp, "%{$escaped}%")
+                        ->orWhereHas('member', fn ($mq) => $mq->where('MemberNo', $likeOp, "%{$escaped}%")->orWhere('Fullname', $likeOp, "%{$escaped}%"))
                         ->orWhereHas('collection', fn ($cq) => $cq->where('NomorBarcode', $likeOp, "%{$search}%")->orWhere('Title', $likeOp, "%{$search}%")),
                 };
             });

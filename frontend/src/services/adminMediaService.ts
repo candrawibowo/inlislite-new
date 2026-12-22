@@ -122,11 +122,26 @@ export const adminMediaService = {
   getMemberCardPrint(memberId: number) {
     return apiRequest<ApiSuccess<Record<string, unknown>>>(`/print/member-card/${memberId}`)
   },
-  getCollectionLabelsPrint(ids?: number[]) {
-    const qs = ids && ids.length > 0 ? `?ids=${ids.join(',')}` : ''
-    return apiRequest<ApiSuccess<Array<Record<string, unknown>>>>(`/print/collection-labels${qs}`)
+  getCollectionLabelsPrint(ids?: number[], callNumberSource: 'catalog' | 'collection' = 'catalog') {
+    const params = new URLSearchParams()
+    if (ids && ids.length > 0) params.set('ids', ids.join(','))
+    params.set('call_number_source', callNumberSource)
+    return apiRequest<ApiSuccess<CollectionLabelPrintItem[]>>(`/print/collection-labels?${params.toString()}`)
   },
   getDepositLetterPrint(id: number) {
     return apiRequest<ApiSuccess<Record<string, unknown>>>(`/print/deposit-letter/${id}`)
   },
+}
+
+export interface CollectionLabelPrintItem {
+  id: number
+  library_name: string
+  barcode: string
+  no_induk: string
+  call_number: string
+  catalog_call_number?: string
+  collection_call_number?: string
+  call_parts: string[]
+  title: string
+  author?: string
 }

@@ -69,6 +69,19 @@ export const parity100Service = {
       body: JSON.stringify(payload),
     })
   },
+  updateMaster(
+    category: string,
+    id: number,
+    payload: { code: string; name: string; meta?: Record<string, unknown>; is_active?: boolean },
+  ) {
+    return apiRequest<ApiSuccess<{ id: number; code: string }>>(
+      `/masters/${encodeURIComponent(category)}/${id}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+    )
+  },
   deleteMaster(category: string, id: number) {
     return apiRequest<ApiSuccess<null>>(`/masters/${encodeURIComponent(category)}/${id}`, {
       method: 'DELETE',

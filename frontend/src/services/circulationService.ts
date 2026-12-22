@@ -137,10 +137,13 @@ export const circulationService = {
   deleteViolation(id: number) {
     return apiRequest<ApiSuccess<{ id: number }>>(`/circulation/violations/${id}`, { method: 'DELETE' })
   },
-  previewReturn(barcodes: string[]) {
+  previewReturn(barcodes: string[], returnDate?: string) {
     return apiRequest<ApiSuccess<ReturnPreviewResponse>>('/circulation/returns/preview', {
       method: 'POST',
-      body: JSON.stringify({ barcodes }),
+      body: JSON.stringify({
+        barcodes,
+        ...(returnDate ? { return_date: returnDate } : {}),
+      }),
     })
   },
   commitReturn(
@@ -151,12 +154,16 @@ export const circulationService = {
       paid?: boolean
       notes?: string
     }>,
+    returnDate?: string,
   ) {
     return apiRequest<ApiSuccess<{ total_returned: number; returned_at: string }>>(
       '/circulation/returns/commit',
       {
         method: 'POST',
-        body: JSON.stringify({ items }),
+        body: JSON.stringify({
+          items,
+          ...(returnDate ? { return_date: returnDate } : {}),
+        }),
       },
     )
   },

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, defineAsyncComponent } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/vue-query'
 import {
   Search,
@@ -15,10 +15,15 @@ import {
   X,
   Loader2,
   Upload,
-  Copy,
   Download,
   Printer,
+  ChevronDown,
+  EyeOff,
+  Eye,
+  ShoppingBasket,
+  FileSpreadsheet,
 } from 'lucide-vue-next'
+import { useToast } from '@/composables/useToast'
 import { catalogService } from '@/services/catalogService'
 import { adminMediaService } from '@/services/adminMediaService'
 import { autoCompressUpload, formatCompressionSummary } from '@/utils/fileCompress'
@@ -33,14 +38,15 @@ const CatalogCopyPanel = defineAsyncComponent(() => import('./CatalogCopyPanel.v
 const CatalogDigitalFilesPanel = defineAsyncComponent(() => import('./CatalogDigitalFilesPanel.vue'))
 const CatalogEntryPanel = defineAsyncComponent(() => import('./CatalogEntryPanel.vue'))
 const CatalogExportTagPanel = defineAsyncComponent(() => import('./CatalogExportTagPanel.vue'))
-import type { AuthoritySuggestion, CatalogDetail, MarcTag } from '@/types/api'
+import type { AuthoritySuggestion, CatalogDetail, CatalogListItem, MarcTag } from '@/types/api'
 
 const queryClient = useQueryClient()
 const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 
 type CatalogSubTab =
   | 'entry'
-  | 'entry-rda'
   | 'copy'
   | 'catalogs'
   | 'export-tag'
@@ -53,7 +59,6 @@ const mainTab = computed<CatalogSubTab>(() => {
   const t = String(route.query.tab ?? 'catalogs')
   const valid: CatalogSubTab[] = [
     'entry',
-    'entry-rda',
     'copy',
     'catalogs',
     'export-tag',
@@ -65,24 +70,7 @@ const mainTab = computed<CatalogSubTab>(() => {
   return valid.includes(t as CatalogSubTab) ? (t as CatalogSubTab) : 'catalogs'
 })
 
-const copyCatalogMutation = useMutation({
-  mutationFn: (id: number) => task2Service.copyCatalog(id),
-  onSuccess: (res) => {
-    feedback.value = { type: 'success', message: `${res.message} (${res.data.bibid})` }
-    queryClient.invalidateQueries({ queryKey: ['catalogs'] })
-  },
-})
-
 const printDialog = ref<InstanceType<typeof PrintPreviewDialog> | null>(null)
-
-async function openCatalogCardPrint(id: number) {
-  try {
-    const res = await parity100Service.getCatalogCardPrint(id)
-    printDialog.value?.open('catalog-card', 'Cetak Kartu Katalog Standar', res.data)
-  } catch (err) {
-    feedback.value = { type: 'error', message: err instanceof ApiClientError ? err.message : 'Gagal memuat kartu katalog.' }
-  }
-}
 
 const showImportMarcModal = ref(false)
 const marcImportText = ref('245 10 $a Contoh Judul Katalog MARC\n100 1  $a Nama Pengarang\n020    $a 978-602-000-001-0\n082 04 $a 020\n260    $a Jakarta : $b Perpusnas Press, $c 2026.\n650  4 $a Ilmu Perpustakaan')
@@ -113,6 +101,7 @@ async function handleExportMarc() {
 const search = ref('')
 const statusFilter = ref(typeof route.query.status === 'string' ? route.query.status : '')
 const page = ref(1)
+const perPage = ref(10)
 
 watch(
   mainTab,
@@ -130,13 +119,230 @@ watch(
 const selectedIds = ref<number[]>([])
 const feedback = ref<{ type: 'success' | 'error'; message: string } | null>(null)
 
-const queryKey = computed(() => ['catalogs', { page: page.value, search: search.value, status: statusFilter.value }])
+function loadCatalogBasket(): CatalogListItem[] {
+  try {
+    const raw = localStorage.getItem('inislite_catalog_basket')
+    if (!raw) return []
+    const parsed: unknown = JSON.parse(raw)
+    return Array.isArray(parsed) ? (parsed as CatalogListItem[]) : []
+  } catch {
+    return []
+  }
+}
+
+const basketItems = ref<CatalogListItem[]>(loadCatalogBasket())
+
+function saveCatalogBasket() {
+  try {
+    localStorage.setItem('inislite_catalog_basket', JSON.stringify(basketItems.value))
+  } catch {
+    toast.error('Gagal menyimpan keranjang', 'Penyimpanan browser penuh atau tidak tersedia.')
+  }
+}
+
+function addSelectedToBasket() {
+  const rows = catalogsQuery.data.value?.data ?? []
+  const toAdd = rows.filter((c) => selectedIds.value.includes(c.id))
+  let added = 0
+  for (const item of toAdd) {
+    if (!basketItems.value.some((b) => b.id === item.id)) {
+      basketItems.value.push(item)
+      added++
+    }
+  }
+  saveCatalogBasket()
+  selectedIds.value = []
+  toast.success(
+    added > 0 ? `${added} katalog masuk keranjang` : 'Sudah ada di keranjang',
+    added > 0 ? 'Buka tab Keranjang Katalog untuk menindaklanjuti.' : 'Semua katalog terpilih sudah tersimpan di keranjang.',
+  )
+}
+
+function removeSelectedFromBasket() {
+  const before = basketItems.value.length
+  basketItems.value = basketItems.value.filter((b) => !selectedIds.value.includes(b.id))
+  const removed = before - basketItems.value.length
+  saveCatalogBasket()
+  selectedIds.value = []
+  toast.info('Dikeluarkan dari keranjang', `${removed} katalog dihapus dari Keranjang Katalog.`)
+}
+
+function clearCatalogBasket() {
+  basketItems.value = []
+  saveCatalogBasket()
+  selectedIds.value = []
+  toast.info('Keranjang dikosongkan', 'Seluruh item Keranjang Katalog telah dihapus.')
+}
+
+const actionMenuOpen = ref(false)
+const actionMenuSearch = ref('')
+const confirmBatchQuarantine = ref(false)
+const confirmBatchDeletePermanent = ref(false)
+const confirmRestoreCatalog = ref<CatalogListItem | null>(null)
+const isActionBusy = ref(false)
+
+const restoreSingleMutation = useMutation({
+  mutationFn: (id: number) => catalogService.batchAction('restore', [id]),
+  onSuccess: () => {
+    const title = confirmRestoreCatalog.value?.title ?? 'Katalog'
+    confirmRestoreCatalog.value = null
+    toast.success('Berhasil dipulihkan', `"${title}" berhasil dipulihkan dari karantina ke tahap Katalogisasi.`)
+    queryClient.invalidateQueries({ queryKey: ['catalogs'] })
+  },
+  onError: (err) => {
+    confirmRestoreCatalog.value = null
+    toast.error(
+      'Gagal memulihkan katalog',
+      err instanceof ApiClientError ? err.message : 'Terjadi kesalahan saat memulihkan katalog.',
+    )
+  },
+})
+
+interface CatalogActionOption {
+  key:
+    | 'opac_show'
+    | 'opac_hide'
+    | 'print_cards'
+    | 'add_basket'
+    | 'remove_basket'
+    | 'quarantine'
+    | 'restore'
+    | 'delete_permanent'
+    | 'export_selected'
+    | 'export_all'
+    | 'send_to_cataloging'
+    | 'publish'
+  label: string
+  description: string
+  icon: unknown
+  requiresSelection: boolean
+  danger?: boolean
+  showInTabs?: CatalogSubTab[]
+  hideInTabs?: CatalogSubTab[]
+}
+
+const catalogActionOptions = computed<CatalogActionOption[]>(() => {
+  if (mainTab.value === 'basket') {
+    return [
+      { key: 'opac_show', label: 'Tampil di OPAC', description: 'Tayangkan katalog terpilih di OPAC', icon: Globe, requiresSelection: true },
+      { key: 'opac_hide', label: 'Jangan tampil di OPAC', description: 'Sembunyikan katalog terpilih dari OPAC', icon: EyeOff, requiresSelection: true },
+      { key: 'print_cards', label: 'Cetak Kartu Katalog', description: 'Cetak kartu katalog untuk item terpilih', icon: Printer, requiresSelection: true, hideInTabs: ['catalogs'] },
+      { key: 'remove_basket', label: 'Hapus dari Keranjang Katalog', description: 'Hapus item terpilih dari keranjang', icon: Trash2, requiresSelection: true },
+      { key: 'quarantine', label: 'Karantina Data', description: 'Pindahkan katalog terpilih ke karantina', icon: Archive, requiresSelection: true, danger: true },
+    ]
+  }
+
+  return [
+    { key: 'opac_show', label: 'Tampil di OPAC', description: 'Tayangkan katalog terpilih di OPAC', icon: Globe, requiresSelection: true, hideInTabs: ['quarantine'] },
+    { key: 'opac_hide', label: 'Jangan tampil di OPAC', description: 'Sembunyikan katalog terpilih dari OPAC', icon: EyeOff, requiresSelection: true, hideInTabs: ['quarantine'] },
+    { key: 'print_cards', label: 'Cetak Kartu Katalog', description: 'Cetak kartu katalog untuk item terpilih', icon: Printer, requiresSelection: true, hideInTabs: ['catalogs'] },
+    { key: 'add_basket', label: 'Masukkan ke Keranjang Katalog', description: 'Simpan sementara ke daftar tindak lanjut', icon: ShoppingBasket, requiresSelection: true, hideInTabs: ['basket', 'quarantine'] },
+    { key: 'quarantine', label: 'Karantina Data', description: 'Pindahkan katalog terpilih ke karantina', icon: Archive, requiresSelection: true, danger: true, hideInTabs: ['quarantine'] },
+    { key: 'restore', label: 'Pulihkan dari Karantina', description: 'Kembalikan katalog ke tahap katalogisasi', icon: RotateCcw, requiresSelection: true, showInTabs: ['quarantine'] },
+    { key: 'delete_permanent', label: 'Hapus Permanen', description: 'Hapus permanen katalog dari karantina', icon: Trash2, requiresSelection: true, danger: true, showInTabs: ['quarantine'] },
+    { key: 'export_selected', label: 'Export Data Katalog Terpilih', description: 'Unduh Excel untuk item terpilih', icon: FileSpreadsheet, requiresSelection: true },
+    { key: 'export_all', label: 'Export Semua Katalog', description: 'Unduh seluruh data katalog (Excel)', icon: Download, requiresSelection: false },
+    { key: 'send_to_cataloging', label: 'Kirim ke Katalogisasi', description: 'Ubah status ke tahap katalogisasi', icon: Edit3, requiresSelection: true, hideInTabs: ['quarantine'] },
+    { key: 'publish', label: 'Publish ke Siap Layan', description: 'Validasi & tayangkan ke Siap Layan', icon: Globe, requiresSelection: true, hideInTabs: ['quarantine'] },
+  ]
+})
+
+const confirmClearBasket = ref(false)
+
+const filteredCatalogActions = computed(() => {
+  const q = actionMenuSearch.value.trim().toLowerCase()
+  return catalogActionOptions.value.filter((opt) => {
+    if (opt.showInTabs && !opt.showInTabs.includes(mainTab.value)) return false
+    if (opt.hideInTabs && opt.hideInTabs.includes(mainTab.value)) return false
+    if (!q) return true
+    return opt.label.toLowerCase().includes(q) || opt.description.toLowerCase().includes(q)
+  })
+})
+
+async function executeCatalogAction(key: CatalogActionOption['key']) {
+  actionMenuOpen.value = false
+  actionMenuSearch.value = ''
+
+  if (key === 'export_all') {
+    isActionBusy.value = true
+    try {
+      await task2Service.exportCatalogTagsExcel()
+      toast.success('Export selesai', 'File Excel seluruh katalog berhasil diunduh.')
+    } catch (err) {
+      toast.error('Gagal mengekspor katalog', err instanceof ApiClientError ? err.message : 'Terjadi kesalahan saat mengunduh Excel.')
+    } finally {
+      isActionBusy.value = false
+    }
+    return
+  }
+
+  if (selectedIds.value.length === 0) {
+    toast.info('Pilih katalog dulu', 'Centang minimal 1 katalog pada tabel untuk menjalankan aksi ini.')
+    return
+  }
+
+  if (key === 'export_selected') {
+    isActionBusy.value = true
+    try {
+      await task2Service.exportCatalogTagsExcel(selectedIds.value)
+      toast.success('Export terpilih selesai', `${selectedIds.value.length} katalog berhasil diekspor ke Excel.`)
+    } catch (err) {
+      toast.error('Gagal mengekspor katalog', err instanceof ApiClientError ? err.message : 'Terjadi kesalahan saat mengunduh Excel.')
+    } finally {
+      isActionBusy.value = false
+    }
+    return
+  }
+
+  if (key === 'print_cards') {
+    isActionBusy.value = true
+    try {
+      const results = await Promise.all(selectedIds.value.map((id) => parity100Service.getCatalogCardPrint(id)))
+      const cards = results.map((r) => r.data)
+      if (cards.length === 1) {
+        printDialog.value?.open('catalog-card', 'Cetak Kartu Katalog Standar', cards[0])
+      } else {
+        printDialog.value?.open('catalog-cards', `Cetak ${cards.length} Kartu Katalog`, cards)
+      }
+    } catch (err) {
+      toast.error('Gagal memuat kartu katalog', err instanceof ApiClientError ? err.message : 'Terjadi kesalahan saat menyiapkan kartu katalog.')
+    } finally {
+      isActionBusy.value = false
+    }
+    return
+  }
+
+  if (key === 'add_basket') {
+    addSelectedToBasket()
+    return
+  }
+
+  if (key === 'remove_basket') {
+    removeSelectedFromBasket()
+    return
+  }
+
+  if (key === 'quarantine') {
+    confirmBatchQuarantine.value = true
+    return
+  }
+
+  if (key === 'delete_permanent') {
+    confirmBatchDeletePermanent.value = true
+    return
+  }
+
+  batchMutation.mutate(key)
+}
+
+const queryKey = computed(() => ['catalogs', { page: page.value, perPage: perPage.value, search: search.value, status: statusFilter.value }])
 
 const catalogsQuery = useQuery({
   queryKey,
   queryFn: () =>
     catalogService.list({
       page: page.value,
+      per_page: perPage.value,
       search: search.value.trim() || undefined,
       workflow_status: statusFilter.value || undefined,
     }),
@@ -144,17 +350,69 @@ const catalogsQuery = useQuery({
 
 // --- BATCH ACTIONS (No reload) ---
 const batchMutation = useMutation({
-  mutationFn: (action: 'send_to_cataloging' | 'quarantine' | 'restore' | 'publish') =>
+  mutationFn: (action: 'opac_show' | 'opac_hide' | 'send_to_cataloging' | 'quarantine' | 'restore' | 'delete_permanent' | 'publish') =>
     catalogService.batchAction(action, selectedIds.value),
-  onSuccess: (res) => {
+  onSuccess: (res, action) => {
+    const processedIds = [...selectedIds.value]
+    if (action === 'quarantine' || action === 'delete_permanent') {
+      basketItems.value = basketItems.value.filter((b) => !processedIds.includes(b.id))
+      saveCatalogBasket()
+    } else if (action === 'opac_show' || action === 'publish') {
+      basketItems.value = basketItems.value.map((b) =>
+        processedIds.includes(b.id)
+          ? { ...b, is_opac: true, workflow_status: action === 'publish' ? 'SIAP_LAYAN' : b.workflow_status }
+          : b,
+      )
+      saveCatalogBasket()
+    } else if (action === 'opac_hide') {
+      basketItems.value = basketItems.value.map((b) =>
+        processedIds.includes(b.id) ? { ...b, is_opac: false } : b,
+      )
+      saveCatalogBasket()
+    }
+    confirmBatchQuarantine.value = false
+    confirmBatchDeletePermanent.value = false
     feedback.value = { type: 'success', message: `${res.data.affected_count} katalog berhasil diproses.` }
     selectedIds.value = []
     queryClient.invalidateQueries({ queryKey: ['catalogs'] })
   },
   onError: (err) => {
+    confirmBatchQuarantine.value = false
+    confirmBatchDeletePermanent.value = false
     feedback.value = { type: 'error', message: err instanceof ApiClientError ? err.message : 'Batch action gagal.' }
   },
 })
+
+function formatPublication(c: CatalogListItem): string {
+  const loc = c.publish_location?.trim() || ''
+  const pub = c.publisher?.trim() || ''
+  const yr = c.publish_year?.trim() || ''
+  const left = [loc, pub].filter(Boolean).join(' : ')
+  const full = [left, yr].filter(Boolean).join(', ')
+  return full || '-'
+}
+
+function resetFilters() {
+  search.value = ''
+  if (mainTab.value !== 'quarantine') {
+    statusFilter.value = ''
+  }
+  page.value = 1
+}
+
+const allVisibleSelected = computed(() => {
+  const rows = displayedCatalogs.value
+  return rows.length > 0 && rows.every((c) => selectedIds.value.includes(c.id))
+})
+
+function toggleSelectAll() {
+  const visibleIds = displayedCatalogs.value.map((c) => c.id)
+  if (allVisibleSelected.value) {
+    selectedIds.value = selectedIds.value.filter((id) => !visibleIds.includes(id))
+  } else {
+    selectedIds.value = Array.from(new Set([...selectedIds.value, ...visibleIds]))
+  }
+}
 
 function toggleSelect(id: number) {
   if (selectedIds.value.includes(id)) {
@@ -172,7 +430,12 @@ const editorError = ref('')
 const suggestions = ref<AuthoritySuggestion[]>([])
 const digitalForm = ref({ file_name: '', file_url: '', file_type: 'PDF' })
 
-async function openEditor(id: number) {
+function openDetailPage(id: number) {
+  router.push({ name: 'catalog-detail', params: { id } })
+}
+
+// Keep unused reference suppressed while legacy modal markup remains
+void (async function _unusedOpenEditor(id: number) {
   editorError.value = ''
   editorTab.value = 'structured'
   try {
@@ -185,7 +448,7 @@ async function openEditor(id: number) {
       message: err instanceof ApiClientError ? err.message : 'Gagal membuka detail katalog.',
     }
   }
-}
+})
 
 async function loadAuthoritySuggestions() {
   const q = editingDetail.value?.subject ?? ''
@@ -323,11 +586,19 @@ function statusBadgeVariant(status: string) {
   return 'warning'
 }
 
+function statusLabel(status: string): string {
+  if (status === 'AKUISISI_DRAFT') return 'Draft'
+  if (status === 'KATALOGISASI') return 'Katalogisasi'
+  if (status === 'SIAP_LAYAN') return 'Tampil OPAC'
+  if (status === 'KARANTINA') return 'Karantina'
+  return status.replace(/_/g, ' ')
+}
+
 const pipelineTabs = [
   { value: '', label: 'Semua' },
-  { value: 'AKUISISI_DRAFT', label: 'Draft Akuisisi' },
+  { value: 'AKUISISI_DRAFT', label: 'Draft' },
   { value: 'KATALOGISASI', label: 'Katalogisasi' },
-  { value: 'SIAP_LAYAN', label: 'Siap Layan' },
+  { value: 'SIAP_LAYAN', label: 'Tampil OPAC' },
   { value: 'KARANTINA', label: 'Karantina' },
 ]
 
@@ -335,8 +606,6 @@ const pageHeader = computed(() => {
   switch (mainTab.value) {
     case 'entry':
       return { title: 'Entri Katalog', subtitle: 'Pengisian data bibliografis katalog standar AACR2.' }
-    case 'entry-rda':
-      return { title: 'Entri Katalog (RDA)', subtitle: 'Pengisian data bibliografis katalog standar Resource Description and Access (RDA).' }
     case 'copy':
       return { title: 'Salin Katalog', subtitle: 'Salin metadata dari katalog yang sudah ada atau impor rekod MARC21.' }
     case 'export-tag':
@@ -350,17 +619,42 @@ const pageHeader = computed(() => {
     case 'articles':
       return { title: 'Daftar Koleksi Artikel', subtitle: 'Pengelolaan artikel katalog, jurnal, dan terbitan berkala.' }
     default:
-      return { title: 'Daftar Katalog', subtitle: 'Pengolahan metadata MARC21, tajuk kendali DDC, konten digital, dan publikasi ke OPAC.' }
+      return { title: 'Daftar Katalog', subtitle: 'Pengolahan metadata bibliografis, klasifikasi UDC, konten digital, dan publikasi ke OPAC.' }
   }
 })
 
+watch(
+  [mainTab, () => catalogsQuery.data.value],
+  ([tab, data]) => {
+    if (tab === 'basket' && basketItems.value.length === 0 && !localStorage.getItem('inislite_catalog_basket_seeded') && data?.data?.length) {
+      const sample = data.data.slice(0, 5)
+      basketItems.value = sample
+      saveCatalogBasket()
+      try {
+        localStorage.setItem('inislite_catalog_basket_seeded', '1')
+      } catch {
+        // ignore storage quota errors
+      }
+    }
+  },
+  { immediate: true },
+)
+
 const displayedCatalogs = computed(() => {
+  if (mainTab.value === 'basket') {
+    const q = search.value.trim().toLowerCase()
+    if (!q) return basketItems.value
+    return basketItems.value.filter(
+      (c) =>
+        c.title.toLowerCase().includes(q) ||
+        (c.bibid ?? '').toLowerCase().includes(q) ||
+        (c.author ?? '').toLowerCase().includes(q) ||
+        (c.call_number ?? '').toLowerCase().includes(q),
+    )
+  }
   const rows = catalogsQuery.data.value?.data ?? []
   if (mainTab.value === 'digital') {
     return rows.filter((c) => c.digital_files_count > 0)
-  }
-  if (mainTab.value === 'basket') {
-    return rows.filter((c) => selectedIds.value.includes(c.id))
   }
   return rows
 })
@@ -376,14 +670,34 @@ const displayedCatalogs = computed(() => {
         </p>
       </div>
       <div class="flex flex-wrap items-center gap-2">
-        <button
-          v-if="mainTab === 'basket' && selectedIds.length > 0"
-          type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900"
-          @click="selectedIds = []"
-        >
-          Kosongkan Keranjang
-        </button>
+        <template v-if="mainTab === 'basket' && basketItems.length > 0">
+          <div v-if="confirmClearBasket" class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-rose-50 px-2.5 py-1.5 text-xs dark:border-rose-900/50 dark:bg-rose-950/40">
+            <span class="font-medium text-rose-700 dark:text-rose-300">Kosongkan?</span>
+            <button
+              type="button"
+              class="rounded bg-rose-600 px-2 py-0.5 text-[11px] font-semibold text-white hover:bg-rose-700"
+              @click="clearCatalogBasket(); confirmClearBasket = false"
+            >
+              Ya
+            </button>
+            <button
+              type="button"
+              class="rounded border border-slate-300 bg-white px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300"
+              @click="confirmClearBasket = false"
+            >
+              Batal
+            </button>
+          </div>
+          <button
+            v-else
+            type="button"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium text-rose-600 hover:bg-rose-50 dark:border-slate-700 dark:bg-slate-900"
+            @click="confirmClearBasket = true"
+          >
+            <Trash2 class="h-3.5 w-3.5" />
+            Kosongkan Keranjang ({{ basketItems.length }})
+          </button>
+        </template>
         <button
           type="button"
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900"
@@ -438,15 +752,29 @@ const displayedCatalogs = computed(() => {
     <CatalogDigitalFilesPanel v-else-if="mainTab === 'digital'" />
 
     <CatalogEntryPanel
-      v-else-if="mainTab === 'entry' || mainTab === 'entry-rda'"
-      :is-rda="mainTab === 'entry-rda'"
+      v-else-if="mainTab === 'entry'"
+      :is-rda="false"
       @created="feedback = { type: 'success', message: $event }"
     />
 
     <template v-else>
-    <!-- Pipeline Filter Pills -->
+    <!-- Pipeline Filter Pills / Context Strip -->
     <div class="flex flex-wrap items-center justify-between gap-3">
-      <div class="flex flex-wrap gap-1.5">
+      <div
+        v-if="mainTab === 'basket'"
+        class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-1.5 text-xs font-medium text-[#1E40AF] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+      >
+        <ShoppingBasket class="h-3.5 w-3.5 shrink-0" />
+        <span>Mode Keranjang • <strong>{{ basketItems.length }}</strong> katalog siap ditindaklanjuti</span>
+      </div>
+      <div
+        v-else-if="mainTab === 'quarantine'"
+        class="inline-flex items-center gap-2 rounded-lg border border-rose-200 bg-rose-50/80 px-3 py-1.5 text-xs font-medium text-rose-700 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300"
+      >
+        <Archive class="h-3.5 w-3.5 shrink-0" />
+        <span>Mode Karantina • Disembunyikan dari OPAC</span>
+      </div>
+      <div v-else class="flex flex-wrap gap-1.5">
         <button
           v-for="tab in pipelineTabs"
           :key="tab.value"
@@ -463,63 +791,194 @@ const displayedCatalogs = computed(() => {
         </button>
       </div>
 
-      <div class="relative w-full sm:w-72">
-        <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
-        <input
-          v-model="search"
-          type="search"
-          placeholder="Cari judul, BIBID, ISBN, call number..."
-          aria-label="Cari katalog"
-          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-9 pr-3 text-sm outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900"
-          @input="page = 1"
-        />
+      <div class="flex flex-wrap items-center gap-2">
+        <div class="relative w-full sm:w-72">
+          <Search class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
+          <input
+            v-model="search"
+            type="search"
+            placeholder="Cari judul, BIBID, ISBN, call number..."
+            aria-label="Cari katalog"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900"
+            @input="page = 1"
+          />
+        </div>
+
+        <!-- Unified Searchable Aksi Dropdown (INLISLite 3 Parity) -->
+        <div class="relative">
+          <button
+            type="button"
+            :disabled="isActionBusy || batchMutation.isPending.value"
+            class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click.stop="actionMenuOpen = !actionMenuOpen"
+          >
+            <Loader2 v-if="isActionBusy || batchMutation.isPending.value" class="h-3.5 w-3.5 animate-spin text-[#2563EB]" />
+            <span>Aksi</span>
+            <span
+              v-if="selectedIds.length > 0"
+              class="rounded-full bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+            >
+              {{ selectedIds.length }}
+            </span>
+            <ChevronDown class="h-3.5 w-3.5 text-slate-400 transition-transform" :class="actionMenuOpen ? 'rotate-180' : ''" />
+          </button>
+
+          <div
+            v-if="actionMenuOpen"
+            class="fixed inset-0 z-20"
+            @click="actionMenuOpen = false; actionMenuSearch = ''"
+          />
+
+          <div
+            v-if="actionMenuOpen"
+            role="menu"
+            class="absolute right-0 z-30 mt-2 w-72 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl dark:border-slate-700 dark:bg-slate-900"
+          >
+            <div class="border-b border-slate-100 p-2 dark:border-slate-800">
+              <div class="relative">
+                <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
+                <input
+                  v-model="actionMenuSearch"
+                  type="search"
+                  placeholder="Cari aksi..."
+                  aria-label="Cari aksi katalog"
+                  class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2.5 text-xs outline-none focus:border-[#2563EB] focus:bg-white dark:border-slate-700 dark:bg-slate-800"
+                />
+              </div>
+            </div>
+
+            <div class="max-h-72 overflow-y-auto p-1.5">
+              <div v-if="filteredCatalogActions.length === 0" class="px-3 py-4 text-center text-xs text-slate-500">
+                Aksi tidak ditemukan.
+              </div>
+              <button
+                v-for="opt in filteredCatalogActions"
+                :key="opt.key"
+                type="button"
+                role="menuitem"
+                :disabled="opt.requiresSelection && selectedIds.length === 0"
+                class="flex w-full items-start gap-2.5 rounded-lg px-2.5 py-2 text-left transition-colors disabled:cursor-not-allowed disabled:opacity-45"
+                :class="
+                  opt.danger
+                    ? 'text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40'
+                    : 'text-slate-700 hover:bg-slate-100 dark:text-slate-200 dark:hover:bg-slate-800'
+                "
+                @click="executeCatalogAction(opt.key)"
+              >
+                <component :is="opt.icon" class="mt-0.5 h-3.5 w-3.5 shrink-0" :class="opt.danger ? 'text-rose-500' : 'text-slate-400'" />
+                <span class="min-w-0 flex-1">
+                  <span class="block text-xs font-semibold leading-tight">{{ opt.label }}</span>
+                  <span class="mt-0.5 block text-[11px] leading-tight text-slate-500 dark:text-slate-400">{{ opt.description }}</span>
+                </span>
+              </button>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <!-- Batch Action Toolbar -->
+    <!-- Batch Quarantine Confirmation Modal -->
     <div
-      v-if="selectedIds.length > 0"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-2.5 text-sm dark:border-blue-900 dark:bg-blue-950/40"
+      v-if="confirmBatchQuarantine"
+      role="dialog"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      @click.self="confirmBatchQuarantine = false"
     >
-      <span class="font-medium text-blue-800 dark:text-blue-200">{{ selectedIds.length }} katalog dipilih</span>
-      <div class="flex flex-wrap gap-2">
-        <button
-          type="button"
-          class="rounded-lg bg-white px-3 py-1 text-xs font-medium text-slate-700 shadow-xs hover:bg-slate-50 dark:bg-slate-800 dark:text-slate-200"
-          @click="batchMutation.mutate('send_to_cataloging')"
-        >
-          Kirim ke Katalogisasi
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1 text-xs font-medium text-white hover:bg-emerald-700"
-          @click="batchMutation.mutate('publish')"
-        >
-          <Globe class="h-3.5 w-3.5" />
-          Publish OPAC
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1 rounded-lg bg-rose-600 px-3 py-1 text-xs font-medium text-white hover:bg-rose-700"
-          @click="batchMutation.mutate('quarantine')"
-        >
-          <Archive class="h-3.5 w-3.5" />
-          Karantina
-        </button>
-        <button
-          type="button"
-          class="inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-3 py-1 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
-          @click="batchMutation.mutate('restore')"
-        >
-          <RotateCcw class="h-3.5 w-3.5" />
-          Restore
-        </button>
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Karantina {{ selectedIds.length }} Katalog?</h3>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          Katalog terpilih akan disembunyikan dari OPAC dan seluruh eksemplar terkait ikut dipindahkan ke karantina.
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="confirmBatchQuarantine = false"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="batchMutation.isPending.value"
+            class="h-9 rounded-lg bg-rose-600 px-3.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            @click="batchMutation.mutate('quarantine')"
+          >
+            {{ batchMutation.isPending.value ? 'Memproses...' : 'Ya, Karantina' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Batch Delete Permanent Confirmation Modal -->
+    <div
+      v-if="confirmBatchDeletePermanent"
+      role="dialog"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      @click.self="confirmBatchDeletePermanent = false"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Hapus Permanen {{ selectedIds.length }} Katalog?</h3>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          Katalog beserta seluruh eksemplar dan file konten digital terkait akan dihapus permanen dan tidak dapat dipulihkan.
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="confirmBatchDeletePermanent = false"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="batchMutation.isPending.value"
+            class="h-9 rounded-lg bg-rose-600 px-3.5 text-xs font-semibold text-white hover:bg-rose-700 disabled:opacity-50"
+            @click="batchMutation.mutate('delete_permanent')"
+          >
+            {{ batchMutation.isPending.value ? 'Menghapus...' : 'Ya, Hapus Permanen' }}
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Single Restore Confirmation Modal -->
+    <div
+      v-if="confirmRestoreCatalog"
+      role="dialog"
+      aria-modal="true"
+      class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/50 p-4"
+      @click.self="confirmRestoreCatalog = null"
+    >
+      <div class="w-full max-w-md rounded-2xl border border-slate-200 bg-white p-5 shadow-xl dark:border-slate-700 dark:bg-slate-900">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Pulihkan Katalog?</h3>
+        <p class="mt-1.5 text-xs text-slate-500 dark:text-slate-400">
+          Katalog <strong>{{ confirmRestoreCatalog.title }}</strong> beserta eksemplar terkait akan dipulihkan dari karantina ke tahap <strong>Katalogisasi</strong>.
+        </p>
+        <div class="mt-4 flex justify-end gap-2">
+          <button
+            type="button"
+            class="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+            @click="confirmRestoreCatalog = null"
+          >
+            Batal
+          </button>
+          <button
+            type="button"
+            :disabled="restoreSingleMutation.isPending.value"
+            class="h-9 rounded-lg bg-emerald-600 px-3.5 text-xs font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+            @click="restoreSingleMutation.mutate(confirmRestoreCatalog.id)"
+          >
+            {{ restoreSingleMutation.isPending.value ? 'Memulihkan...' : 'Ya, Pulihkan' }}
+          </button>
+        </div>
       </div>
     </div>
 
     <div
       v-if="feedback"
-      role="status"
+      role="alert"
       aria-live="polite"
       class="rounded-xl border px-4 py-3 text-sm"
       :class="
@@ -533,40 +992,84 @@ const displayedCatalogs = computed(() => {
 
     <!-- Table -->
     <section class="rounded-xl border border-slate-200 bg-white shadow-xs dark:border-slate-800 dark:bg-slate-900">
-      <div v-if="catalogsQuery.isLoading.value" class="p-8 text-center text-sm text-slate-500">
-        Memuat data katalog MARC...
+      <div v-if="mainTab !== 'basket' && catalogsQuery.isLoading.value" class="p-8 text-center text-sm text-slate-500">
+        Memuat data katalog...
+      </div>
+      <div v-else-if="mainTab !== 'basket' && catalogsQuery.isError.value" class="p-8 text-center text-xs text-rose-600 dark:text-rose-400">
+        <p class="font-semibold">Gagal memuat daftar katalog.</p>
+        <button
+          type="button"
+          class="mt-2 rounded-lg border border-rose-200 px-3 py-1.5 font-semibold hover:bg-rose-50 dark:border-rose-900"
+          @click="catalogsQuery.refetch()"
+        >
+          Coba Lagi
+        </button>
       </div>
       <div
-        v-else-if="displayedCatalogs.length === 0"
-        class="p-10 text-center text-sm text-slate-500"
-      >
-        {{
-          mainTab === 'basket'
-            ? 'Keranjang katalog masih kosong. Centang katalog pada Daftar Katalog untuk menambahkannya ke keranjang.'
-            : 'Tidak ada katalog pada status ini.'
-        }}
-      </div>
-      <div
-        v-else-if="catalogsQuery.data.value"
+        v-else
         tabindex="0"
         role="region"
-        aria-label="Tabel Katalog MARC"
+        aria-label="Tabel Daftar Katalog"
         class="table-region"
       >
-        <table class="text-left text-sm">
-          <thead class="bg-slate-50 text-xs uppercase text-slate-500 dark:bg-slate-800/80 dark:text-slate-400">
+        <table class="w-full text-left text-xs">
+          <thead
+            class="text-[11px] uppercase tracking-wider"
+            :class="
+              mainTab === 'basket'
+                ? 'bg-blue-50/75 text-[#1E40AF] dark:bg-blue-950/35 dark:text-blue-300'
+                : 'bg-slate-50 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
+            "
+          >
             <tr>
-              <th scope="col" class="w-10 px-4 py-3" />
-              <th scope="col" class="px-4 py-3 font-medium">BIBID &amp; Judul</th>
-              <th scope="col" class="px-4 py-3 font-medium">DDC / Call Number</th>
-              <th scope="col" class="px-4 py-3 font-medium">Eksemplar / Digital</th>
-              <th scope="col" class="px-4 py-3 font-medium">Status</th>
-              <th scope="col" class="px-4 py-3 text-right font-medium">Aksi</th>
+              <th scope="col" class="w-9 px-3 py-2.5">
+                <input
+                  type="checkbox"
+                  :checked="allVisibleSelected"
+                  aria-label="Pilih semua katalog yang tampil"
+                  class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  @change="toggleSelectAll"
+                />
+              </th>
+              <th scope="col" class="w-9 px-2 py-2.5 font-medium">#</th>
+              <th scope="col" class="whitespace-nowrap px-2.5 py-2.5 font-medium">BIBID</th>
+              <th scope="col" class="px-2.5 py-2.5 font-medium">Judul</th>
+              <th v-if="mainTab === 'quarantine'" scope="col" class="whitespace-nowrap px-2.5 py-2.5 font-medium">Edisi</th>
+              <th scope="col" class="px-2.5 py-2.5 font-medium">{{ mainTab === 'quarantine' ? 'Penerbitan/Publikasi' : 'Publikasi' }}</th>
+              <th scope="col" class="px-2.5 py-2.5 font-medium">Deskripsi Fisik</th>
+              <th scope="col" class="px-2.5 py-2.5 font-medium">Subjek</th>
+              <th scope="col" class="whitespace-nowrap px-2.5 py-2.5 font-medium">{{ mainTab === 'quarantine' ? 'Nomor Panggil' : 'No. Panggil' }}</th>
+              <th v-if="mainTab === 'quarantine'" scope="col" class="whitespace-nowrap px-2.5 py-2.5 font-medium">Record Kreator</th>
+              <template v-else>
+                <th scope="col" class="whitespace-nowrap px-2.5 py-2.5 text-center font-medium">Konten Digital</th>
+                <th scope="col" class="whitespace-nowrap px-2.5 py-2.5 text-center font-medium">Eksemplar</th>
+              </template>
+              <th scope="col" class="whitespace-nowrap px-2.5 py-2.5 text-center font-medium">Status</th>
+              <th scope="col" class="whitespace-nowrap px-3 py-2.5 text-center font-medium">Aksi</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
-            <tr v-for="c in displayedCatalogs" :key="c.id">
-              <td class="px-4 py-3">
+            <tr v-if="displayedCatalogs.length === 0">
+              <td colspan="12" class="px-4 py-10 text-center text-sm text-slate-500">
+                <p>
+                  {{
+                    mainTab === 'basket'
+                      ? 'Keranjang katalog masih kosong. Centang katalog pada Daftar Katalog lalu pilih "Masukkan ke Keranjang Katalog".'
+                      : 'Tidak ada katalog pada status ini.'
+                  }}
+                </p>
+                <button
+                  v-if="search || (mainTab !== 'quarantine' && statusFilter)"
+                  type="button"
+                  class="mt-3 rounded-lg border border-slate-300 px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-200 dark:hover:bg-slate-800"
+                  @click="resetFilters"
+                >
+                  Reset Pencarian &amp; Filter
+                </button>
+              </td>
+            </tr>
+            <tr v-for="(c, idx) in displayedCatalogs" :key="c.id" class="align-middle hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+              <td class="px-3 py-2.5">
                 <input
                   type="checkbox"
                   :checked="selectedIds.includes(c.id)"
@@ -575,62 +1078,102 @@ const displayedCatalogs = computed(() => {
                   @change="toggleSelect(c.id)"
                 />
               </td>
-              <td class="px-4 py-3">
-                <p class="font-medium">{{ c.title }}</p>
-                <p class="text-xs text-slate-500">
-                  <code>{{ c.bibid }}</code> • {{ c.author ?? '-' }} • {{ c.publish_year ?? '-' }}
-                </p>
+              <td class="px-2 py-2.5 tabular-nums text-slate-500">
+                {{ mainTab === 'basket' ? idx + 1 : ((page - 1) * perPage) + idx + 1 }}
               </td>
-              <td class="whitespace-nowrap px-4 py-3 font-mono text-xs">
-                <p>{{ c.call_number ?? '-' }}</p>
-                <p class="text-[11px] text-slate-500">DDC: {{ c.dewey_no ?? '-' }}</p>
+              <td class="whitespace-nowrap px-2.5 py-2.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:text-blue-400">
+                {{ c.bibid }}
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-xs">
-                {{ c.collections_count }} eks • {{ c.digital_files_count }} file
+              <td class="max-w-[260px] px-2.5 py-2.5">
+                <button
+                  type="button"
+                  class="text-left font-semibold leading-snug text-slate-900 hover:text-[#2563EB] hover:underline dark:text-white dark:hover:text-blue-400"
+                  @click="openDetailPage(c.id)"
+                >
+                  {{ c.title }}
+                </button>
+                <p v-if="c.author" class="mt-0.5 text-[11px] text-slate-500">{{ c.author }}</p>
               </td>
-              <td class="whitespace-nowrap px-4 py-3">
-                <StatusBadge :variant="statusBadgeVariant(c.workflow_status)" :label="c.workflow_status" />
+              <td v-if="mainTab === 'quarantine'" class="whitespace-nowrap px-2.5 py-2.5 text-slate-600 dark:text-slate-300">
+                -
               </td>
-              <td class="whitespace-nowrap px-4 py-3 text-right">
-                <div class="inline-flex items-center gap-1.5">
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1.5 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300"
-                    @click="openCatalogCardPrint(c.id)"
-                  >
-                    <Printer class="h-3.5 w-3.5" />
-                    Kartu
-                  </button>
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1 rounded-lg border border-slate-200 px-2.5 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-                    @click="copyCatalogMutation.mutate(c.id)"
-                  >
-                    <Copy class="h-3.5 w-3.5" />
-                    Salin
-                  </button>
-                  <button
-                    type="button"
-                    class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-medium hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800"
-                    @click="openEditor(c.id)"
-                  >
-                    <Edit3 class="h-3.5 w-3.5" />
-                    Edit MARC
-                  </button>
-                </div>
+              <td class="max-w-[180px] px-2.5 py-2.5 text-slate-600 dark:text-slate-300">
+                {{ formatPublication(c) }}
+              </td>
+              <td class="max-w-[140px] px-2.5 py-2.5 text-slate-600 dark:text-slate-300">
+                {{ c.physical_description ?? '-' }}
+              </td>
+              <td class="max-w-[140px] px-2.5 py-2.5 text-slate-600 dark:text-slate-300">
+                {{ c.subject ?? '-' }}
+              </td>
+              <td class="whitespace-nowrap px-2.5 py-2.5 font-mono text-[11px]">
+                <p class="font-semibold text-slate-800 dark:text-slate-200">{{ c.call_number ?? '-' }}</p>
+                <p v-if="c.dewey_no" class="text-[10px] text-slate-500">UDC: {{ c.dewey_no }}</p>
+              </td>
+              <td v-if="mainTab === 'quarantine'" class="whitespace-nowrap px-2.5 py-2.5 text-slate-600 dark:text-slate-300">
+                -
+              </td>
+              <template v-else>
+                <td class="whitespace-nowrap px-2.5 py-2.5 text-center tabular-nums text-slate-700 dark:text-slate-300">
+                  {{ c.digital_files_count }}
+                </td>
+                <td class="whitespace-nowrap px-2.5 py-2.5 text-center tabular-nums text-slate-700 dark:text-slate-300">
+                  {{ c.collections_count }}
+                </td>
+              </template>
+              <td class="whitespace-nowrap px-2.5 py-2.5 text-center">
+                <StatusBadge :variant="statusBadgeVariant(c.workflow_status)" :label="statusLabel(c.workflow_status)" />
+              </td>
+              <td class="whitespace-nowrap px-3 py-2.5 text-center">
+                <button
+                  v-if="mainTab === 'quarantine'"
+                  type="button"
+                  :disabled="restoreSingleMutation.isPending.value"
+                  class="inline-flex h-7 items-center gap-1 rounded-full border border-emerald-200 bg-emerald-50 px-3 text-xs font-semibold text-emerald-700 transition-colors hover:bg-emerald-100 disabled:opacity-50 dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-300 dark:hover:bg-emerald-950/60"
+                  @click="confirmRestoreCatalog = c"
+                >
+                  <RotateCcw class="h-3.5 w-3.5" />
+                  Pulihkan
+                </button>
+                <button
+                  v-else
+                  type="button"
+                  class="inline-flex h-7 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/60"
+                  @click="openDetailPage(c.id)"
+                >
+                  <Eye class="h-3.5 w-3.5" />
+                  Detail
+                </button>
               </td>
             </tr>
           </tbody>
         </table>
       </div>
-      <PaginationBar
-        v-if="catalogsQuery.data.value"
-        :page="page"
-        :per-page="catalogsQuery.data.value.meta.per_page"
-        :total="catalogsQuery.data.value.meta.total"
-        :total-pages="catalogsQuery.data.value.meta.total_pages"
-        @update:page="page = $event"
-      />
+      <div
+        v-if="catalogsQuery.data.value && mainTab !== 'basket'"
+        class="flex flex-wrap items-center justify-between gap-3 border-t border-slate-200 px-4 py-3 dark:border-slate-800"
+      >
+        <label class="inline-flex items-center gap-2 text-xs text-slate-500">
+          <span>Tampilkan:</span>
+          <select
+            v-model.number="perPage"
+            class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-700 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            @change="page = 1"
+          >
+            <option :value="10">10</option>
+            <option :value="25">25</option>
+            <option :value="50">50</option>
+            <option :value="100">100</option>
+          </select>
+        </label>
+        <PaginationBar
+          :page="page"
+          :per-page="catalogsQuery.data.value.meta.per_page"
+          :total="catalogsQuery.data.value.meta.total"
+          :total-pages="catalogsQuery.data.value.meta.total_pages"
+          @update:page="page = $event"
+        />
+      </div>
     </section>
     </template>
 
@@ -722,19 +1265,19 @@ const displayedCatalogs = computed(() => {
             <!-- Authority Suggest -->
             <div class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-800/40">
               <div class="mb-2 flex items-center justify-between">
-                <span class="text-xs font-semibold">Tajuk Subjek &amp; Klasifikasi DDC</span>
+                <span class="text-xs font-semibold">Tajuk Subjek &amp; Klasifikasi UDC</span>
                 <button
                   type="button"
                   class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
                   @click="loadAuthoritySuggestions"
                 >
                   <Sparkles class="h-3.5 w-3.5" />
-                  Auto-Suggest Tajuk/DDC
+                  Auto-Suggest Tajuk/UDC
                 </button>
               </div>
               <div class="grid gap-3 sm:grid-cols-3">
                 <input v-model="editingDetail.subject" placeholder="Subjek (Tag 650)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950" />
-                <input v-model="editingDetail.dewey_no" placeholder="No. DDC (Tag 082)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="editingDetail.dewey_no" placeholder="No. Klas UDC" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950" />
                 <input v-model="editingDetail.call_number" placeholder="Call Number *" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950" />
               </div>
               <div v-if="suggestions.length > 0" class="mt-2 flex flex-wrap gap-1.5">

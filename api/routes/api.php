@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\Api\V2\AcquisitionController;
+use App\Http\Controllers\Api\V2\BindingController;
 use App\Http\Controllers\Api\V2\AdminRbacController;
 use App\Http\Controllers\Api\V2\AuthController;
 use App\Http\Controllers\Api\V2\CatalogController;
@@ -109,26 +110,28 @@ Route::prefix('v2')->group(function () {
         Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
 
         // Phase 1: Members & Core Circulation + Deepening (Renewals, Bookings, Stock Opname)
-        Route::get('/members/guests', [Task2ExtendedController::class, 'listGuests']);
-        Route::get('/members/guests/export', [Task2ExtendedController::class, 'exportGuests']);
-        Route::post('/members/guests', [Task2ExtendedController::class, 'storeGuest']);
-        Route::delete('/members/guests/{id}', [Task2ExtendedController::class, 'destroyGuest']);
-        Route::get('/members/donations', [Task2ExtendedController::class, 'listDonations']);
-        Route::post('/members/donations', [Task2ExtendedController::class, 'storeDonation']);
-        Route::get('/members/import-template', [Task2ExtendedController::class, 'downloadMemberImportTemplate']);
-        Route::post('/members/import-excel', [Task2ExtendedController::class, 'importMembersExcel']);
-        Route::post('/members/import-csv', [Task2ExtendedController::class, 'importMembersCsv']);
-        Route::get('/members/export', [Task2ExtendedController::class, 'exportMembers']);
+        Route::prefix('members')->middleware('permission:members.*')->group(function () {
+            Route::get('/guests', [Task2ExtendedController::class, 'listGuests']);
+            Route::get('/guests/export', [Task2ExtendedController::class, 'exportGuests']);
+            Route::post('/guests', [Task2ExtendedController::class, 'storeGuest']);
+            Route::delete('/guests/{id}', [Task2ExtendedController::class, 'destroyGuest']);
+            Route::get('/donations', [Task2ExtendedController::class, 'listDonations']);
+            Route::post('/donations', [Task2ExtendedController::class, 'storeDonation']);
+            Route::get('/import-template', [Task2ExtendedController::class, 'downloadMemberImportTemplate']);
+            Route::post('/import-excel', [Task2ExtendedController::class, 'importMembersExcel']);
+            Route::post('/import-csv', [Task2ExtendedController::class, 'importMembersCsv']);
+            Route::get('/export', [Task2ExtendedController::class, 'exportMembers']);
 
-        Route::get('/members', [MemberController::class, 'index']);
-        Route::get('/members/renewals', [MemberController::class, 'renewals']);
-        Route::post('/members/batch-action', [MemberController::class, 'batchAction']);
-        Route::post('/members', [MemberController::class, 'store']);
-        Route::get('/members/{id}', [MemberController::class, 'show']);
-        Route::patch('/members/{id}', [MemberController::class, 'update']);
-        Route::delete('/members/{id}', [MemberController::class, 'destroy']);
+            Route::get('/', [MemberController::class, 'index']);
+            Route::get('/renewals', [MemberController::class, 'renewals']);
+            Route::post('/batch-action', [MemberController::class, 'batchAction']);
+            Route::post('/', [MemberController::class, 'store']);
+            Route::get('/{id}', [MemberController::class, 'show']);
+            Route::patch('/{id}', [MemberController::class, 'update']);
+            Route::delete('/{id}', [MemberController::class, 'destroy']);
+        });
 
-        Route::prefix('circulation')->group(function () {
+        Route::prefix('circulation')->middleware('permission:circulation.*')->group(function () {
             Route::get('/loans', [CirculationController::class, 'recentLoans']);
             Route::post('/loans', [CirculationController::class, 'storeLoan']);
             Route::post('/loans/continues', [CirculationExtendedController::class, 'storeLoanContinues']);
@@ -157,7 +160,7 @@ Route::prefix('v2')->group(function () {
         });
 
         // Phase 2: Acquisitions & Cataloging (MARC)
-        Route::prefix('acquisitions')->group(function () {
+        Route::prefix('acquisitions')->middleware('permission:acquisitions.*')->group(function () {
             Route::get('/proposals', [AcquisitionController::class, 'listProposals']);
             Route::post('/proposals', [AcquisitionController::class, 'storeProposal']);
             Route::patch('/proposals/{id}', [AcquisitionController::class, 'updateProposal']);
@@ -167,20 +170,36 @@ Route::prefix('v2')->group(function () {
             Route::get('/collections/import-template', [Task2ExtendedController::class, 'downloadCollectionImportTemplate']);
             Route::post('/collections/import-csv', [Task2ExtendedController::class, 'importCollectionsCsv']);
             Route::post('/collections/import-excel', [Task2ExtendedController::class, 'importCollectionsExcel']);
+            Route::post('/collections/batch-action', [AcquisitionController::class, 'batchActionCollections']);
             Route::get('/collections/{id}', [AcquisitionController::class, 'showCollection']);
             Route::put('/collections/{id}', [AcquisitionController::class, 'updateCollection']);
             Route::post('/collections/{id}/quarantine', [AcquisitionController::class, 'quarantineCollection']);
             Route::post('/collections/{id}/restore', [AcquisitionController::class, 'restoreCollection']);
             Route::post('/collections/{id}/change-title', [AcquisitionController::class, 'changeCollectionTitle']);
+            Route::get('/cardex-tree', [Task2ExtendedController::class, 'cardexTree']);
             Route::get('/cardex', [Task2ExtendedController::class, 'listCardex']);
             Route::post('/cardex', [Task2ExtendedController::class, 'storeCardex']);
             Route::patch('/cardex/{id}/bind', [Task2ExtendedController::class, 'bindCardex']);
+            Route::patch('/cardex/{id}/unbind', [Task2ExtendedController::class, 'unbindCardex']);
+            Route::delete('/cardex/{id}', [Task2ExtendedController::class, 'destroyCardex']);
+
+            Route::get('/bindings', [BindingController::class, 'index']);
+            Route::get('/bindings/candidates', [BindingController::class, 'candidates']);
+            Route::post('/bindings', [BindingController::class, 'store']);
+            Route::get('/bindings/{idJilid}', [BindingController::class, 'show']);
+            Route::put('/bindings/{idJilid}', [BindingController::class, 'update']);
+            Route::post('/bindings/{idJilid}/items', [BindingController::class, 'addItems']);
+            Route::delete('/bindings/{idJilid}/items/{collectionId}', [BindingController::class, 'removeItem']);
+            Route::delete('/bindings/{idJilid}', [BindingController::class, 'destroy']);
         });
 
-        Route::prefix('catalogs')->group(function () {
+        Route::prefix('catalogs')->middleware('permission:catalogs.*')->group(function () {
             Route::get('/articles', [Task2ExtendedController::class, 'listArticles']);
             Route::post('/articles', [Task2ExtendedController::class, 'storeArticle']);
+            Route::put('/articles/{id}', [Task2ExtendedController::class, 'updateArticle']);
+            Route::delete('/articles/{id}', [Task2ExtendedController::class, 'destroyArticle']);
             Route::get('/digital-files', [CatalogController::class, 'listDigitalFiles']);
+            Route::delete('/digital-files/{id}', [CatalogController::class, 'destroyDigitalFile']);
             Route::get('/export-marc', [Task2ExtendedController::class, 'exportMarc']);
             Route::get('/export-tags-excel', [Task2ExtendedController::class, 'exportCatalogTagsExcel']);
             Route::post('/import-marc', [Task2ExtendedController::class, 'importMarc']);
@@ -244,9 +263,11 @@ Route::prefix('v2')->group(function () {
         Route::put('/masters/{category}/{id}', [Parity100Controller::class, 'updateMaster'])->middleware('permission:settings.*');
         Route::delete('/masters/{category}/{id}', [Parity100Controller::class, 'deleteMaster'])->middleware('permission:settings.*');
 
-        Route::get('/transfers', [Parity100Controller::class, 'listTransfers']);
-        Route::post('/transfers', [Parity100Controller::class, 'createTransfer']);
-        Route::post('/transfers/{id}/receive', [Parity100Controller::class, 'receiveTransfer']);
+        Route::prefix('transfers')->middleware('permission:acquisitions.*')->group(function () {
+            Route::get('/', [Parity100Controller::class, 'listTransfers']);
+            Route::post('/', [Parity100Controller::class, 'createTransfer']);
+            Route::post('/{id}/receive', [Parity100Controller::class, 'receiveTransfer']);
+        });
 
         Route::get('/analytics/search-histories', [Parity100Controller::class, 'listSearchHistories']);
 
@@ -254,15 +275,15 @@ Route::prefix('v2')->group(function () {
         Route::post('/sms/send', [Parity100Controller::class, 'sendSms']);
         Route::post('/sms/queue-overdue', [Parity100Controller::class, 'queueOverdueReminders']);
 
-        Route::post('/members/{id}/photo', [MediaPrintController::class, 'uploadMemberPhoto']);
-        Route::post('/catalogs/{id}/cover', [MediaPrintController::class, 'uploadCatalogCover']);
-        Route::post('/catalogs/{id}/upload-file', [MediaPrintController::class, 'uploadCatalogDigitalFile']);
+        Route::post('/members/{id}/photo', [MediaPrintController::class, 'uploadMemberPhoto'])->middleware('permission:members.*');
+        Route::post('/catalogs/{id}/cover', [MediaPrintController::class, 'uploadCatalogCover'])->middleware('permission:catalogs.*');
+        Route::post('/catalogs/{id}/upload-file', [MediaPrintController::class, 'uploadCatalogDigitalFile'])->middleware('permission:catalogs.*');
 
         Route::prefix('print')->group(function () {
-            Route::get('/member-card/{id}', [MediaPrintController::class, 'printMemberCard']);
-            Route::get('/catalog-card/{id}', [MediaPrintController::class, 'printCatalogCard']);
-            Route::get('/collection-labels', [MediaPrintController::class, 'printCollectionLabels']);
-            Route::get('/loan-receipt/{loanId}', [MediaPrintController::class, 'printLoanReceipt']);
+            Route::get('/member-card/{id}', [MediaPrintController::class, 'printMemberCard'])->middleware('permission:members.*');
+            Route::get('/catalog-card/{id}', [MediaPrintController::class, 'printCatalogCard'])->middleware('permission:catalogs.*');
+            Route::get('/collection-labels', [MediaPrintController::class, 'printCollectionLabels'])->middleware('permission:acquisitions.*');
+            Route::get('/loan-receipt/{loanId}', [MediaPrintController::class, 'printLoanReceipt'])->middleware('permission:circulation.*');
             Route::get('/deposit-letter/{id}', [MediaPrintController::class, 'printDepositLetter']);
         });
     });

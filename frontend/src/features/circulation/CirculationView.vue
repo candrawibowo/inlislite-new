@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, computed, defineAsyncComponent } from 'vue'
+import { ref, computed, defineAsyncComponent, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import { useQueryClient } from '@tanstack/vue-query'
-import { ScanBarcode, CheckCircle2, AlertCircle, Trash2, Loader2, Printer } from 'lucide-vue-next'
+import { ScanBarcode, CheckCircle2, AlertCircle, Trash2, Loader2, Printer, X } from 'lucide-vue-next'
 import { circulationService } from '@/services/circulationService'
 import { ApiClientError } from '@/services/apiClient'
 import StatusBadge from '@/components/StatusBadge.vue'
@@ -33,10 +33,11 @@ const route = useRoute()
 const queryClient = useQueryClient()
 const activeTab = computed<CirculationTab>(() => {
   const t = String(route.query.tab ?? 'loan')
+  if (t === 'extend') return 'extend-list'
+  if (t === 'return' || t === 'return-continues' || t === 'return-multiple') return 'return-list'
   const valid: CirculationTab[] = [
     'loan', 'loan-continues', 'bookings', 'loan-list',
-    'extend', 'extend-list', 'return', 'return-continues',
-    'return-multiple', 'return-list', 'violations', 'opname', 'shipments',
+    'extend-list', 'return-list', 'violations', 'opname', 'shipments',
   ]
   return valid.includes(t as CirculationTab) ? (t as CirculationTab) : 'loan'
 })
@@ -61,10 +62,21 @@ const tabMeta = computed(() => {
 })
 
 const isLoanTab = computed(() => activeTab.value === 'loan' || activeTab.value === 'loan-continues')
-const isReturnTab = computed(() => activeTab.value === 'return' || activeTab.value === 'return-continues' || activeTab.value === 'return-multiple')
+const returnEntryType = ref<'single' | 'continues' | 'multiple'>('single')
+const continuesReturnDate = ref(new Date().toISOString().slice(0, 10))
 const continuesLoanDate = ref(new Date().toISOString().slice(0, 10))
 const continuesDueDate = ref(new Date(Date.now() + 7 * 86400000).toISOString().slice(0, 10))
 const multipleBarcodesInput = ref('')
+
+watch(
+  () => String(route.query.tab ?? ''),
+  (raw) => {
+    if (raw === 'return-continues') returnEntryType.value = 'continues'
+    else if (raw === 'return-multiple') returnEntryType.value = 'multiple'
+    else if (raw === 'return') returnEntryType.value = 'single'
+  },
+  { immediate: true },
+)
 
 // --- LOAN STATE (Stateless Cart in Vue, no $_SESSION) ---
 const memberNoInput = ref('')
@@ -221,7 +233,8 @@ async function handleScanReturnBarcode() {
 
   returnLoading.value = true
   try {
-    const res = await circulationService.previewReturn([barcode])
+    const activeReturnDate = returnEntryType.value === 'continues' ? continuesReturnDate.value || undefined : undefined
+    const res = await circulationService.previewReturn([barcode], activeReturnDate)
     const item = res.data.items[0]
     if (item) {
       returnItems.value.push({
@@ -250,6 +263,7 @@ async function handleCommitReturn() {
   returnSubmitting.value = true
   feedback.value = null
   try {
+    const activeReturnDate = returnEntryType.value === 'continues' ? continuesReturnDate.value || undefined : undefined
     const res = await circulationService.commitReturn(
       returnItems.value.map((item) => ({
         barcode: item.barcode,
@@ -258,16 +272,31 @@ async function handleCommitReturn() {
         paid: item.paid,
         notes: item.notes || undefined,
       })),
+      activeReturnDate,
     )
-    showFeedback('success', `${res.data.total_returned} koleksi berhasil dikembalikan secara atomik.`)
+    showFeedback('success', `${res.data.total_returned} koleksi berhasil dikembalikan.`)
     returnItems.value = []
     queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
+    queryClient.invalidateQueries({ queryKey: ['circulation-list'] })
+    queryClient.invalidateQueries({ queryKey: ['circulation-violations'] })
+    queryClient.invalidateQueries({ queryKey: ['members'] })
+    queryClient.invalidateQueries({ queryKey: ['member-detail'] })
   } catch (err) {
     showFeedback('error', err instanceof ApiClientError ? err.message : 'Gagal memproses pengembalian.')
   } finally {
     returnSubmitting.value = false
   }
 }
+watch(activeTab, () => {
+  feedback.value = null
+  eligibility.value = null
+  loanCart.value = []
+  returnItems.value = []
+  loanBarcodeInput.value = ''
+  returnBarcodeInput.value = ''
+  multipleBarcodesInput.value = ''
+})
+
 function printPage(): void {
   window.print()
 }
@@ -305,6 +334,14 @@ function printPage(): void {
       >
         <Printer class="h-3.5 w-3.5" aria-hidden="true" />
         <span>Cetak Slip / Struk</span>
+      </button>
+      <button
+        type="button"
+        aria-label="Tutup pesan"
+        class="rounded-md p-1 opacity-70 transition hover:opacity-100"
+        @click="feedback = null"
+      >
+        <X class="h-4 w-4" aria-hidden="true" />
       </button>
     </div>
 
@@ -450,154 +487,203 @@ function printPage(): void {
       />
     </div>
 
-    <!-- TAB PENGEMBALIAN (TUNGGAL, SUSULAN, MULTIPLE) -->
-    <section
-      v-else-if="isReturnTab"
-      class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900"
-    >
-      <div class="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <h2 class="text-base font-semibold">{{ tabMeta.title }}</h2>
-          <p class="text-xs text-slate-500">
-            {{ tabMeta.subtitle }}
-          </p>
-        </div>
-      </div>
-
-      <form v-if="activeTab === 'return-multiple'" class="space-y-2" @submit.prevent="handleScanMultipleReturn">
-        <textarea
-          v-model="multipleBarcodesInput"
-          rows="3"
-          placeholder="Tempel banyak barcode sekaligus (pisahkan dengan baris baru, koma, atau spasi)..."
-          class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-950"
-        />
-        <button
-          type="submit"
-          :disabled="returnLoading"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-xs font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
-          <span>Periksa Semua Barcode</span>
-        </button>
-      </form>
-
-      <form v-else class="flex max-w-lg gap-2" @submit.prevent="handleScanReturnBarcode">
-        <input
-          v-model="returnBarcodeInput"
-          type="text"
-          placeholder="Scan barcode koleksi dikembalikan (cth: B0004)"
-          aria-label="Barcode Pengembalian"
-          class="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
-        />
-        <button
-          type="submit"
-          :disabled="returnLoading"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
-        >
-          <Loader2 v-if="returnLoading" class="h-4 w-4 animate-spin" />
-          <span>Periksa</span>
-        </button>
-      </form>
-
-      <div
-        v-if="returnItems.length === 0"
-        class="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700"
-      >
-        Scan barcode koleksi yang dikembalikan. Keterlambatan dan denda akan dihitung otomatis sebelum disimpan.
-      </div>
-
-      <div v-else class="space-y-3">
-        <div
-          v-for="item in returnItems"
-          :key="item.barcode"
-          class="rounded-xl border p-4"
-          :class="
-            item.has_violation
-              ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/20'
-              : 'border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-800/30'
-          "
-        >
-          <div class="flex flex-wrap items-start justify-between gap-2">
-            <div>
-              <p class="font-semibold">{{ item.title }}</p>
-              <p class="text-xs text-slate-500">
-                Barcode: <code>{{ item.barcode }}</code> • Peminjam: {{ item.member_name }} ({{ item.member_no }}) • Jatuh Tempo: {{ item.due_date }}
-              </p>
-            </div>
-            <div class="flex items-center gap-2">
-              <StatusBadge
-                :variant="item.has_violation ? 'danger' : 'success'"
-                :label="item.has_violation ? `Terlambat ${item.late_days} Hari` : 'Tepat Waktu'"
-              />
-              <button
-                type="button"
-                aria-label="Hapus item"
-                class="rounded-lg p-1 text-slate-400 hover:text-rose-600"
-                @click="removeReturnItem(item.barcode)"
-              >
-                <Trash2 class="h-4 w-4" />
-              </button>
-            </div>
-          </div>
-
-          <div v-if="item.has_violation" class="mt-3 grid gap-3 sm:grid-cols-3">
-            <div>
-              <label class="mb-1 block text-xs font-medium">Denda (Rp)</label>
-              <input
-                v-model.number="item.fine_amount"
-                type="number"
-                min="0"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div>
-              <label class="mb-1 block text-xs font-medium">Suspend (Hari)</label>
-              <input
-                v-model.number="item.suspend_days"
-                type="number"
-                min="0"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm dark:border-slate-700 dark:bg-slate-950"
-              />
-            </div>
-            <div class="flex items-end">
-              <label class="inline-flex items-center gap-2 text-sm">
-                <input v-model="item.paid" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-blue-600" />
-                <span>Denda sudah dibayar</span>
-              </label>
-            </div>
-          </div>
-        </div>
-
-        <div v-if="activeTab === 'loan-continues'" class="grid gap-3 rounded-lg border border-blue-200/80 bg-blue-50/50 p-3 sm:grid-cols-2 dark:border-blue-900/50 dark:bg-blue-950/20">
-          <div>
-            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Pinjam Susulan</label>
-            <input v-model="continuesLoanDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
-          </div>
-          <div>
-            <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Harus Kembali</label>
-            <input v-model="continuesDueDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
-          </div>
-        </div>
-
-        <div class="flex justify-end">
-          <button
-            type="button"
-            :disabled="returnSubmitting"
-            class="inline-flex items-center gap-2 rounded-lg bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-emerald-700 disabled:opacity-50"
-            @click="handleCommitReturn"
-          >
-            <Loader2 v-if="returnSubmitting" class="h-4 w-4 animate-spin" />
-            <span>Commit Pengembalian Atomik ({{ returnItems.length }} Koleksi)</span>
-          </button>
-        </div>
-      </div>
-    </section>
-
     <!-- TAB DAFTAR (PEMINJAMAN, PENGEMBALIAN, PERPANJANGAN) -->
-    <CirculationListPanel
-      v-else-if="activeTab === 'loan-list' || activeTab === 'return-list' || activeTab === 'extend-list'"
-      :mode="activeTab"
-    />
+    <template v-else-if="activeTab === 'loan-list' || activeTab === 'return-list' || activeTab === 'extend-list'">
+      <CirculationExtendedPanel
+        v-if="activeTab === 'extend-list'"
+        section="extend"
+        @notify="showFeedback($event.type, $event.message)"
+      />
+
+      <!-- FORM ENTRI PENGEMBALIAN TERPADU DI DALAM DAFTAR PENGEMBALIAN -->
+      <section
+        v-if="activeTab === 'return-list'"
+        class="space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900"
+      >
+        <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <h2 class="text-base font-semibold text-slate-900 dark:text-white">Entri Pengembalian</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">
+              Pilih jenis pengembalian, lalu pindai atau masukkan barcode koleksi. Keterlambatan dan denda dihitung otomatis.
+            </p>
+          </div>
+
+          <!-- Jenis Entri Pengembalian -->
+          <div class="inline-flex flex-wrap gap-1 rounded-lg bg-slate-100 p-1 dark:bg-slate-800">
+            <button
+              type="button"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+              :class="returnEntryType === 'single' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              @click="returnEntryType = 'single'"
+            >
+              Biasa
+            </button>
+            <button
+              type="button"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+              :class="returnEntryType === 'continues' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              @click="returnEntryType = 'continues'"
+            >
+              Susulan
+            </button>
+            <button
+              type="button"
+              class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
+              :class="returnEntryType === 'multiple' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              @click="returnEntryType = 'multiple'"
+            >
+              Multiple
+            </button>
+          </div>
+        </div>
+
+        <!-- Form Multiple -->
+        <form v-if="returnEntryType === 'multiple'" class="space-y-2.5" @submit.prevent="handleScanMultipleReturn">
+          <label for="ret_multi_barcodes" class="block text-xs font-semibold text-slate-700 dark:text-slate-300">
+            Daftar Barcode Koleksi
+          </label>
+          <textarea
+            id="ret_multi_barcodes"
+            v-model="multipleBarcodesInput"
+            rows="3"
+            placeholder="Tempel atau scan banyak barcode sekaligus (pisahkan dengan baris baru, koma, atau spasi)..."
+            class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+          />
+          <button
+            type="submit"
+            :disabled="returnLoading"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          >
+            <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
+            <span>Periksa Semua Barcode</span>
+          </button>
+        </form>
+
+        <!-- Form Biasa & Susulan -->
+        <form v-else class="grid gap-3 sm:grid-cols-12 sm:items-end" @submit.prevent="handleScanReturnBarcode">
+          <div :class="returnEntryType === 'continues' ? 'sm:col-span-6' : 'sm:col-span-9'">
+            <label for="ret_single_barcode" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Nomor Barcode Koleksi <span class="text-rose-500">*</span>
+            </label>
+            <input
+              id="ret_single_barcode"
+              v-model="returnBarcodeInput"
+              type="text"
+              placeholder="Scan atau ketik barcode koleksi (cth: B0004)"
+              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-xs outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+
+          <div v-if="returnEntryType === 'continues'" class="sm:col-span-3">
+            <label for="ret_continues_date" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
+              Tgl. Kembali Susulan
+            </label>
+            <input
+              id="ret_continues_date"
+              v-model="continuesReturnDate"
+              type="date"
+              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            />
+          </div>
+
+          <div class="sm:col-span-3">
+            <button
+              type="submit"
+              :disabled="returnLoading"
+              class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+            >
+              <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
+              <span>Periksa Barcode</span>
+            </button>
+          </div>
+        </form>
+
+        <!-- Daftar Sementara Item Pengembalian -->
+        <div
+          v-if="returnItems.length === 0"
+          class="rounded-xl border border-dashed border-slate-200 bg-slate-50/60 px-4 py-5 text-center text-xs text-slate-500 dark:border-slate-700 dark:bg-slate-800/30"
+        >
+          Belum ada koleksi yang dipindai. Hasil pemeriksaan keterlambatan dan denda akan muncul di sini sebelum disimpan.
+        </div>
+
+        <div v-else class="space-y-3">
+          <div
+            v-for="item in returnItems"
+            :key="item.barcode"
+            class="rounded-xl border p-4"
+            :class="
+              item.has_violation
+                ? 'border-amber-300 bg-amber-50/50 dark:border-amber-800 dark:bg-amber-950/20'
+                : 'border-slate-200 bg-slate-50/50 dark:border-slate-800 dark:bg-slate-800/30'
+            "
+          >
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <p class="text-sm font-semibold">{{ item.title }}</p>
+                <p class="text-xs text-slate-500">
+                  Barcode: <code>{{ item.barcode }}</code> • Peminjam: {{ item.member_name }} ({{ item.member_no }}) • Jatuh Tempo: {{ item.due_date }}
+                </p>
+              </div>
+              <div class="flex items-center gap-2">
+                <StatusBadge
+                  :variant="item.has_violation ? 'danger' : 'success'"
+                  :label="item.has_violation ? `Terlambat ${item.late_days} Hari` : 'Tepat Waktu'"
+                />
+                <button
+                  type="button"
+                  aria-label="Hapus item"
+                  class="rounded-lg p-1 text-slate-400 hover:text-rose-600"
+                  @click="removeReturnItem(item.barcode)"
+                >
+                  <Trash2 class="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+
+            <div v-if="item.has_violation" class="mt-3 grid gap-3 sm:grid-cols-3">
+              <div>
+                <label class="mb-1 block text-xs font-medium">Denda (Rp)</label>
+                <input
+                  v-model.number="item.fine_amount"
+                  type="number"
+                  min="0"
+                  class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+                />
+              </div>
+              <div>
+                <label class="mb-1 block text-xs font-medium">Suspend (Hari)</label>
+                <input
+                  v-model.number="item.suspend_days"
+                  type="number"
+                  min="0"
+                  class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950"
+                />
+              </div>
+              <div class="flex items-end pb-1.5">
+                <label class="inline-flex items-center gap-2 text-xs font-medium">
+                  <input v-model="item.paid" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB]" />
+                  <span>Denda sudah dibayar</span>
+                </label>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end">
+            <button
+              type="button"
+              :disabled="returnSubmitting"
+              class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50"
+              @click="handleCommitReturn"
+            >
+              <Loader2 v-if="returnSubmitting" class="h-3.5 w-3.5 animate-spin" />
+              <span>Simpan Pengembalian ({{ returnItems.length }} Koleksi)</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <CirculationListPanel :mode="activeTab" />
+    </template>
 
     <!-- TAB DATA PELANGGARAN -->
     <CirculationViolationsPanel v-else-if="activeTab === 'violations'" />

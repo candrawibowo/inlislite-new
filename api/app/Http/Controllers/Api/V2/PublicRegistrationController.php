@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Api\V2;
 
 use App\Http\Controllers\Controller;
-use App\Models\MasterReference;
 use App\Models\Member;
 use App\Support\ApiResponse;
 use Carbon\Carbon;
@@ -16,18 +15,26 @@ class PublicRegistrationController extends Controller
 {
     public function options(): JsonResponse
     {
-        $memberTypes = MasterReference::where('category', 'member_types')
-            ->where('is_active', true)
-            ->orderBy('id')
-            ->get(['id', 'code', 'name']);
-
-        if ($memberTypes->isEmpty()) {
-            $memberTypes = collect([
-                ['id' => 1, 'code' => 'UMUM', 'name' => 'Umum'],
-                ['id' => 2, 'code' => 'PENELITI', 'name' => 'Peneliti / Pegawai'],
-                ['id' => 3, 'code' => 'MAHASISWA', 'name' => 'Pelajar / Mahasiswa'],
-            ]);
-        }
+        $memberTypes = collect([
+            [
+                'id' => Member::JENIS_UMUM,
+                'code' => 'MBR-UMUM',
+                'name' => 'Umum',
+                'loan_duration_days' => Member::LOAN_DAYS_DEFAULT,
+            ],
+            [
+                'id' => Member::JENIS_MAHASISWA,
+                'code' => 'MBR-MHS',
+                'name' => 'Mahasiswa/Pelajar',
+                'loan_duration_days' => Member::LOAN_DAYS_DEFAULT,
+            ],
+            [
+                'id' => Member::JENIS_STAFF_PPKS,
+                'code' => 'MBR-PPKS',
+                'name' => 'Staff/Karyawan Kantor PPKS',
+                'loan_duration_days' => Member::LOAN_DAYS_STAFF_PPKS,
+            ],
+        ]);
 
         return ApiResponse::success([
             'rules' => [
@@ -67,7 +74,7 @@ class PublicRegistrationController extends Controller
         $data = $request->validate([
             'identity_type' => ['required', 'string', 'max:50'],
             'identity_no' => ['required', 'string', 'max:64'],
-            'jenis_anggota_id' => ['required', 'integer', 'min:1'],
+            'jenis_anggota_id' => ['required', 'integer', 'in:1,2,3'],
             'password' => ['nullable', 'string', 'min:6', 'max:120'],
             'email' => ['nullable', 'email', 'max:150'],
             'fullname' => ['required', 'string', 'max:150'],
@@ -148,7 +155,7 @@ class PublicRegistrationController extends Controller
                 'StatusAnggota_id' => Member::STATUS_PENDING,
                 'RegisterDate' => $registerDate->format('Y-m-d'),
                 'EndDate' => $endDate->format('Y-m-d'),
-                'MaxLoanQuota' => 3,
+                'MaxLoanQuota' => 5,
             ]);
 
             if (! empty($data['password'])) {

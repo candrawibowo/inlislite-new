@@ -10,9 +10,10 @@ import type {
 } from '@/types/api'
 
 export const catalogService = {
-  list(params: { page?: number; search?: string; workflow_status?: string; compact?: boolean; has_digital?: boolean } = {}) {
+  list(params: { page?: number; per_page?: number; search?: string; workflow_status?: string; compact?: boolean; has_digital?: boolean } = {}) {
     const query = new URLSearchParams()
     if (params.page) query.set('page', String(params.page))
+    if (params.per_page) query.set('per_page', String(params.per_page))
     if (params.search) query.set('search', params.search)
     if (params.workflow_status) query.set('workflow_status', params.workflow_status)
     if (params.compact) query.set('compact', '1')
@@ -52,6 +53,8 @@ export const catalogService = {
   update(
     id: number,
     payload: {
+      worksheet_id?: number
+      worksheet_name?: string
       title?: string
       author?: string | null
       publisher?: string | null
@@ -85,7 +88,12 @@ export const catalogService = {
       body: JSON.stringify(payload),
     })
   },
-  batchAction(action: 'send_to_cataloging' | 'quarantine' | 'restore' | 'publish', ids: number[]) {
+  deleteDigitalFile(id: number) {
+    return apiRequest<ApiSuccess<{ id: number }>>(`/catalogs/digital-files/${id}`, {
+      method: 'DELETE',
+    })
+  },
+  batchAction(action: 'opac_show' | 'opac_hide' | 'send_to_cataloging' | 'quarantine' | 'restore' | 'delete_permanent' | 'publish', ids: number[]) {
     return apiRequest<ApiSuccess<{ affected_count: number }>>('/catalogs/batch-action', {
       method: 'POST',
       body: JSON.stringify({ action, ids }),

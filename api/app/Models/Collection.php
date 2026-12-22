@@ -44,6 +44,11 @@ class Collection extends Model
         'Status_id',
         'LoanDurationDays',
         'QuarantinedAt',
+        'IDJILID',
+        'TahunJilid',
+        'NOMORPANGGILJILID',
+        'TGLENTRYJILID',
+        'JILIDCREATEBY',
     ];
 
     protected $casts = [
@@ -54,6 +59,7 @@ class Collection extends Model
         'Status_id' => 'integer',
         'LoanDurationDays' => 'integer',
         'QuarantinedAt' => 'datetime',
+        'TGLENTRYJILID' => 'datetime',
     ];
 
     public function catalog(): BelongsTo

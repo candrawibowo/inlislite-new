@@ -4,6 +4,12 @@ import { useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import { AlertTriangle, BookCopy, Check, ChevronDown, Copy, Plus, Save, Search, Trash2, X } from 'lucide-vue-next'
 import StatusBadge from '@/components/StatusBadge.vue'
+import {
+  DEFAULT_WORKSHEET_LABEL,
+  WORKSHEET_OPTIONS,
+  isSerialWorksheet,
+  resolveWorksheetOption,
+} from '@/constants/worksheets'
 import { useToast } from '@/composables/useToast'
 import { catalogService } from '@/services/catalogService'
 import { ApiClientError } from '@/services/apiClient'
@@ -51,16 +57,6 @@ watch(pickSearch, (val) => {
 onBeforeUnmount(() => {
   if (searchDebounceTimer) window.clearTimeout(searchDebounceTimer)
 })
-
-const worksheetOptions = [
-  'Monograf(Buku, Jurnal, Laporan, dll)',
-  'Terbitan Berkala(Surat Kabar, Majalah, dll)',
-  'Skripsi(Karya Akademik Mahasiswa S1)',
-  'Tesis(Karya Akademik Mahasiswa S2)',
-  'Bahan Grafis(Foto, Lukisan, dll)',
-  'Rekaman Video',
-  'Musik',
-]
 
 const kataSandangOptions = [
   { label: 'A', value: 'A ', chars: 2 },
@@ -176,7 +172,7 @@ interface NoteRow {
 }
 
 const form = reactive({
-  worksheet_name: 'Monograf(Buku, Jurnal, Laporan, dll)',
+  worksheet_name: DEFAULT_WORKSHEET_LABEL,
   // Judul
   title: '',
   title_prefix: '',
@@ -214,8 +210,7 @@ const form = reactive({
   is_opac: true,
 })
 
-const isMonograf = computed(() => form.worksheet_name.startsWith('Monograf'))
-const isSerial = computed(() => form.worksheet_name.startsWith('Terbitan Berkala'))
+const isSerial = computed(() => isSerialWorksheet(form.worksheet_name))
 
 const formerTitles = ref<string[]>([''])
 const formerFrequencies = ref<string[]>([''])
@@ -323,7 +318,7 @@ const maxLengths: Record<ValidatableField, { max: number; label: string; require
   current_frequency: { max: 100, label: 'Frekuensi Saat Ini' },
   edition: { max: 100, label: 'Edisi' },
   subject: { max: 255, label: 'Subjek' },
-  dewey_no: { max: 64, label: 'No. Klas DDC' },
+  dewey_no: { max: 64, label: 'No. Klas UDC' },
   call_number: { max: 100, label: 'No. Panggil' },
   isbn: { max: 40, label: 'ISBN' },
   physical_pages: { max: 100, label: 'Jumlah Halaman' },
@@ -357,7 +352,7 @@ function getFieldValidationMessage(field: ValidatableField): string | undefined 
   }
 
   if (field === 'dewey_no' && !/^[0-9A-Za-z.\s/-]+$/.test(raw)) {
-    return 'No. Klas DDC hanya boleh berisi angka, huruf, titik, garis miring, atau tanda hubung.'
+    return 'No. Klas UDC hanya boleh berisi angka, huruf, titik, garis miring, atau tanda hubung.'
   }
 
   if (field === 'isbn') {
@@ -412,7 +407,7 @@ function validateAll(): boolean {
   let firstInvalid: ValidatableField | null = null
 
   for (const field of fields) {
-    if (!isMonograf.value && ['edition', 'subject', 'dewey_no', 'call_number', 'isbn'].includes(field)) {
+    if (isSerial.value && ['edition', 'subject', 'dewey_no', 'call_number', 'isbn'].includes(field)) {
       delete fieldErrors[field]
       continue
     }
@@ -474,6 +469,7 @@ async function applyCatalogToForm(catalogId: number) {
   try {
     const res = await catalogService.get(catalogId)
     const c = res.data
+    form.worksheet_name = resolveWorksheetOption(c.worksheet_name ?? c.worksheet_id).label
     form.title = c.title ?? ''
     form.author = c.author ?? ''
     form.publisher = c.publisher ?? ''
@@ -525,10 +521,10 @@ function applyMarcTextToForm() {
 
 function buildMarcTags(): MarcTag[] {
   const tags: MarcTag[] = []
-  if (isMonograf.value && form.isbn.trim()) {
+  if (!isSerial.value && form.isbn.trim()) {
     tags.push({ tag: '020', ind1: ' ', ind2: ' ', value: `$a ${form.isbn.trim()}` })
   }
-  if (isMonograf.value && form.dewey_no.trim()) {
+  if (!isSerial.value && form.dewey_no.trim()) {
     tags.push({ tag: '082', ind1: '0', ind2: '4', value: `$a ${form.dewey_no.trim()}` })
   }
   if (form.author.trim()) {
@@ -550,7 +546,7 @@ function buildMarcTags(): MarcTag[] {
     }
   }
 
-  if (isMonograf.value && form.edition.trim()) {
+  if (!isSerial.value && form.edition.trim()) {
     tags.push({ tag: '250', ind1: ' ', ind2: ' ', value: `$a ${form.edition.trim()}` })
   }
 
@@ -595,7 +591,7 @@ function buildMarcTags(): MarcTag[] {
     }
   }
 
-  if (isMonograf.value && form.subject.trim()) {
+  if (!isSerial.value && form.subject.trim()) {
     tags.push({ tag: '650', ind1: ' ', ind2: '4', value: `$a ${form.subject.trim()}` })
   }
 
@@ -606,7 +602,7 @@ function buildMarcTags(): MarcTag[] {
     }
   }
 
-  if (isMonograf.value) {
+  if (!isSerial.value) {
     tags.push({ tag: '041', ind1: ' ', ind2: ' ', value: `$a ${form.language}` })
     tags.push({
       tag: '008',
@@ -642,7 +638,11 @@ const createMutation = useMutation({
     const firstNoteTag = filledNotes[0]?.tag ?? notesList.value[0]?.tag ?? '520'
     const firstNoteLabel = noteTypeOptions.value.find((opt) => opt.tag === firstNoteTag)?.label ?? 'Catatan Umum'
 
+    const worksheet = resolveWorksheetOption(form.worksheet_name)
+
     return catalogService.create({
+      worksheet_id: worksheet.id,
+      worksheet_name: worksheet.label,
       title: form.title.trim(),
       title_prefix: form.title_prefix || null,
       sub_title: form.sub_title.trim() || null,
@@ -661,11 +661,11 @@ const createMutation = useMutation({
       illustration_info: form.illustration_info.trim() || null,
       dimensions: form.dimensions.trim() || null,
       accompanying_material: form.accompanying_material.trim() || null,
-      isbn: isMonograf.value ? form.isbn.trim() || null : null,
-      subject: isMonograf.value ? form.subject.trim() || null : null,
-      subject_type: isMonograf.value ? form.subject_type : null,
-      dewey_no: isMonograf.value ? form.dewey_no.trim() || null : null,
-      call_number: isMonograf.value ? form.call_number.trim() || null : null,
+      isbn: !isSerial.value ? form.isbn.trim() || null : null,
+      subject: !isSerial.value ? form.subject.trim() || null : null,
+      subject_type: !isSerial.value ? form.subject_type : null,
+      dewey_no: !isSerial.value ? form.dewey_no.trim() || null : null,
+      call_number: !isSerial.value ? form.call_number.trim() || null : null,
       note_type: firstNoteLabel,
       notes: filledNotes.map((row) => row.text.trim()).join('\n') || null,
       online_location: onlineLocations.value.map((u) => u.trim()).filter(Boolean)[0] ?? null,
@@ -786,7 +786,7 @@ function goFinish() {
           v-model="form.worksheet_name"
           class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
-          <option v-for="ws in worksheetOptions" :key="ws" :value="ws">{{ ws }}</option>
+          <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">{{ ws.label }}</option>
         </select>
       </div>
     </section>
@@ -804,13 +804,13 @@ function goFinish() {
 
       <div v-if="openBibliografis" class="space-y-3 p-5">
         <!-- COLLAPSIBLE 1: JUDUL -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.judul = !sectionOpen.judul"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">Judul</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">Judul</span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.judul ? 'rotate-180' : ''" />
           </button>
 
@@ -923,13 +923,13 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE 2: TAJUK PENGARANG (AACR2) / KREATOR (RDA) -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.pengarang = !sectionOpen.pengarang"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               {{ isRda ? 'Kreator' : 'Tajuk Pengarang' }}
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.pengarang ? 'rotate-180' : ''" />
@@ -1078,13 +1078,13 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE 3: PENERBITAN / PUBLIKASI -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.penerbitan = !sectionOpen.penerbitan"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               {{ isRda ? 'Penerbitan / Publikasi' : 'Penerbitan' }}
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.penerbitan ? 'rotate-180' : ''" />
@@ -1209,8 +1209,8 @@ function goFinish() {
               </div>
             </div>
 
-            <!-- Khusus Monograf: Edisi, Subjek (+ radio), No. Klas DDC, No. Panggil, ISBN -->
-            <div v-if="isMonograf" class="space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
+            <!-- Khusus Non-Serial (Monograf / Karya Akademik): Edisi, Subjek (+ radio), No. Klas UDC, No. Panggil, ISBN -->
+            <div v-if="!isSerial" class="space-y-3 border-t border-slate-100 pt-3 dark:border-slate-800">
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div class="sm:col-span-4">
                   <label for="catalog-field-edition" class="mb-1 flex items-center gap-1.5 text-xs font-semibold">
@@ -1272,13 +1272,13 @@ function goFinish() {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label for="catalog-field-dewey_no" class="mb-1 flex items-center gap-1.5 text-xs font-semibold">
-                    <span>No. Klas DDC</span>
+                    <span>No. Klas UDC</span>
                     <AlertTriangle v-if="fieldErrors.dewey_no" class="h-3.5 w-3.5 text-amber-600" />
                   </label>
                   <input
                     id="catalog-field-dewey_no"
                     v-model="form.dewey_no"
-                    placeholder="Masukkan No. Klas DDC (cth: 025.3)..."
+                    placeholder="Masukkan No. Klas UDC (cth: 633.851)..."
                     :aria-invalid="Boolean(fieldErrors.dewey_no)"
                     :class="inputClass('dewey_no', 'font-mono')"
                     @input="handleFieldInput('dewey_no')"
@@ -1333,13 +1333,13 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE 4: DESKRIPSI FISIK -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.deskripsiFisik = !sectionOpen.deskripsiFisik"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               Deskripsi Fisik
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.deskripsiFisik ? 'rotate-180' : ''" />
@@ -1461,13 +1461,13 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE 5: CATATAN (Repeatable + Radio button) -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.catatan = !sectionOpen.catatan"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               Catatan
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.catatan ? 'rotate-180' : ''" />
@@ -1516,14 +1516,14 @@ function goFinish() {
           </div>
         </div>
 
-        <!-- COLLAPSIBLE 6: BAHASA, BENTUK KARYA TULIS & KELOMPOK SASARAN (Khusus Monograf) -->
-        <div v-if="isMonograf" class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <!-- COLLAPSIBLE 6: BAHASA, BENTUK KARYA TULIS & KELOMPOK SASARAN (Khusus Non-Serial) -->
+        <div v-if="!isSerial" class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.atributMonograf = !sectionOpen.atributMonograf"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               Bahasa, Bentuk Karya Tulis &amp; Kelompok Sasaran
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.atributMonograf ? 'rotate-180' : ''" />
@@ -1564,13 +1564,13 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE 7: LOKASI KOLEKSI DARING (Repeatable) -->
-        <div class="overflow-hidden rounded-lg border border-slate-200 dark:border-slate-800">
+        <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-slate-50/70 px-4 py-2.5 text-left dark:bg-slate-800/40"
+            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.lokasiDaring = !sectionOpen.lokasiDaring"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-slate-700 dark:text-slate-200">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
               Lokasi Koleksi Daring
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.lokasiDaring ? 'rotate-180' : ''" />

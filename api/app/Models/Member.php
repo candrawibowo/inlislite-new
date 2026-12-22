@@ -13,6 +13,13 @@ class Member extends Model
     public const STATUS_ACTIVE = 3;
     public const STATUS_SUSPENDED = 5;
 
+    public const JENIS_UMUM = 1;
+    public const JENIS_MAHASISWA = 2;
+    public const JENIS_STAFF_PPKS = 3;
+
+    public const LOAN_DAYS_DEFAULT = 3;
+    public const LOAN_DAYS_STAFF_PPKS = 14;
+
     protected $table = 'members';
     protected $primaryKey = 'ID';
 
@@ -106,9 +113,21 @@ class Member extends Model
     public function getJenisAnggotaLabelAttribute(): string
     {
         return match ($this->JenisAnggota_id) {
-            2 => 'Mahasiswa / Pelajar',
-            3 => 'Peneliti / Pegawai PPKS',
+            self::JENIS_MAHASISWA => 'Mahasiswa/Pelajar',
+            self::JENIS_STAFF_PPKS => 'Staff/Karyawan Kantor PPKS',
             default => 'Umum',
         };
+    }
+
+    public function getLoanDurationDaysAttribute(): int
+    {
+        return self::loanDurationDaysFor($this->JenisAnggota_id);
+    }
+
+    public static function loanDurationDaysFor(?int $jenisAnggotaId): int
+    {
+        return $jenisAnggotaId === self::JENIS_STAFF_PPKS
+            ? self::LOAN_DAYS_STAFF_PPKS
+            : self::LOAN_DAYS_DEFAULT;
     }
 }

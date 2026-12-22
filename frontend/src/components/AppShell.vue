@@ -33,6 +33,7 @@ const auth = useAuthStore()
 const isDark = ref(false)
 const mobileNavOpen = ref(false)
 const profileMenuOpen = ref(false)
+const currentYear = new Date().getFullYear()
 
 const userInitials = computed(() => {
   const name = auth.user?.name?.trim() || 'P'
@@ -57,6 +58,7 @@ interface NavItem {
   labelEn: string
   to: string
   icon: unknown
+  defaultTab?: string
   children?: NavChild[]
 }
 
@@ -68,10 +70,10 @@ const navItems: NavItem[] = [
     labelEn: 'Acquisitions',
     to: '/backoffice/acquisitions',
     icon: PackagePlus,
+    defaultTab: 'inventory',
     children: [
       { label: 'Daftar Nama Sumber Perolehan', labelEn: 'Acquisition Sources', path: '/backoffice/acquisitions', tab: 'sources' },
       { label: 'Entri Koleksi', labelEn: 'Collection Entry', path: '/backoffice/acquisitions', tab: 'entry' },
-      { label: 'Entri Koleksi (RDA)', labelEn: 'Collection Entry (RDA)', path: '/backoffice/acquisitions', tab: 'entry-rda' },
       { label: 'Daftar Koleksi', labelEn: 'Collection List', path: '/backoffice/acquisitions', tab: 'inventory' },
       { label: 'Jilid Koleksi', labelEn: 'Collection Binding', path: '/backoffice/acquisitions', tab: 'binding' },
       { label: 'Kardeks Terbitan Berkala', labelEn: 'Serial Cardex', path: '/backoffice/acquisitions', tab: 'cardex' },
@@ -90,7 +92,6 @@ const navItems: NavItem[] = [
     icon: Library,
     children: [
       { label: 'Entri Katalog', labelEn: 'Catalog Entry', path: '/backoffice/catalogs', tab: 'entry' },
-      { label: 'Entri Katalog (RDA)', labelEn: 'Catalog Entry (RDA)', path: '/backoffice/catalogs', tab: 'entry-rda' },
       { label: 'Salin Katalog', labelEn: 'Copy Catalog', path: '/backoffice/catalogs', tab: 'copy' },
       { label: 'Daftar Katalog', labelEn: 'Catalog List', path: '/backoffice/catalogs', tab: 'catalogs' },
       { label: 'Export Data Tag Katalog', labelEn: 'Export Catalog Tags', path: '/backoffice/catalogs', tab: 'export-tag' },
@@ -126,11 +127,7 @@ const navItems: NavItem[] = [
       { label: 'Entri Peminjaman Susulan', labelEn: 'Loan Continues', path: '/backoffice/circulation', tab: 'loan-continues' },
       { label: 'Daftar Koleksi Dipesan', labelEn: 'Bookings', path: '/backoffice/circulation', tab: 'bookings' },
       { label: 'Daftar Peminjaman', labelEn: 'Loan List', path: '/backoffice/circulation', tab: 'loan-list' },
-      { label: 'Entri Perpanjangan', labelEn: 'Entry Renewal', path: '/backoffice/circulation', tab: 'extend' },
       { label: 'Daftar Perpanjangan', labelEn: 'Renewal List', path: '/backoffice/circulation', tab: 'extend-list' },
-      { label: 'Entri Pengembalian', labelEn: 'Entry Return', path: '/backoffice/circulation', tab: 'return' },
-      { label: 'Entri Pengembalian Susulan', labelEn: 'Return Continues', path: '/backoffice/circulation', tab: 'return-continues' },
-      { label: 'Entri Pengembalian Multiple', labelEn: 'Return Multiple', path: '/backoffice/circulation', tab: 'return-multiple' },
       { label: 'Daftar Pengembalian', labelEn: 'Return List', path: '/backoffice/circulation', tab: 'return-list' },
       { label: 'Data Pelanggaran', labelEn: 'Violations', path: '/backoffice/circulation', tab: 'violations' },
       { label: 'Stock Opname', labelEn: 'Stock Opname', path: '/backoffice/circulation', tab: 'opname' },
@@ -246,7 +243,7 @@ function toggleSubGroup(key: string) {
 
 function isChildActive(item: NavItem, child: NavChild): boolean {
   if (route.name !== item.name) return false
-  const currentTab = typeof route.query.tab === 'string' ? route.query.tab : item.children?.[0]?.tab
+  const currentTab = typeof route.query.tab === 'string' ? route.query.tab : (item.defaultTab ?? item.children?.[0]?.tab)
   if (child.report) {
     const currentReport = typeof route.query.report === 'string' ? route.query.report : child.report
     return currentTab === child.tab && currentReport === child.report
@@ -631,6 +628,20 @@ onMounted(() => {
             </Transition>
           </RouterView>
         </main>
+
+        <footer
+          class="border-t border-slate-200 bg-white px-4 py-3 text-center text-xs text-slate-500 dark:border-slate-800 dark:bg-slate-900 dark:text-slate-400 sm:px-6"
+        >
+          Hak Cipta &copy; 2017 - {{ currentYear }}
+          <a
+            href="http://inlislite.perpusnas.go.id"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+          >
+            Perpustakaan Nasional Republik Indonesia
+          </a>
+        </footer>
       </div>
     </div>
   </div>

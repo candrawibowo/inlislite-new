@@ -22,11 +22,25 @@ class RequirePermission
         }
 
         $permissions = $user->role?->permissions ?? [];
-        $domain = explode('.', $permission)[0].'.*';
+        [$domainPrefix, $requiredAction] = array_pad(explode('.', $permission, 2), 2, '*');
+        $domain = $domainPrefix.'.*';
 
         $allowed = in_array('*', $permissions, true)
             || in_array($permission, $permissions, true)
             || in_array($domain, $permissions, true);
+
+        if (! $allowed && $requiredAction === '*') {
+            $isRead = in_array($request->method(), ['GET', 'HEAD', 'OPTIONS'], true);
+            foreach ($permissions as $granted) {
+                if (! is_string($granted) || ! str_starts_with($granted, $domainPrefix.'.')) {
+                    continue;
+                }
+                if ($isRead || ! str_ends_with($granted, '.view')) {
+                    $allowed = true;
+                    break;
+                }
+            }
+        }
 
         if (! $allowed) {
             return ApiResponse::error(

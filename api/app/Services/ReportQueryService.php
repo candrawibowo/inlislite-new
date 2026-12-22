@@ -117,8 +117,8 @@ class ReportQueryService
                 ],
                 'member_types' => [
                     ['value' => '1', 'label' => 'Umum'],
-                    ['value' => '2', 'label' => 'Mahasiswa / Pelajar'],
-                    ['value' => '3', 'label' => 'Peneliti / Pegawai PPKS'],
+                    ['value' => '2', 'label' => 'Mahasiswa/Pelajar'],
+                    ['value' => '3', 'label' => 'Staff/Karyawan Kantor PPKS'],
                 ],
                 'member_statuses' => [
                     ['value' => '1', 'label' => 'Pending'],
@@ -132,15 +132,10 @@ class ReportQueryService
                     ['value' => 'Kartu Pelajar / Mahasiswa', 'label' => 'Kartu Pelajar / Mahasiswa'],
                     ['value' => 'NIP', 'label' => 'NIP'],
                 ],
-                'worksheets' => [
-                    ['value' => '1', 'label' => 'Monograf'],
-                    ['value' => '2', 'label' => 'Terbitan Berkala'],
-                    ['value' => '3', 'label' => 'Skripsi'],
-                    ['value' => '4', 'label' => 'Tesis'],
-                    ['value' => '5', 'label' => 'Bahan Grafis'],
-                    ['value' => '6', 'label' => 'Rekaman Video'],
-                    ['value' => '7', 'label' => 'Musik'],
-                ],
+                'worksheets' => collect(Catalog::WORKSHEET_MAP)
+                    ->map(fn (string $label, int $id) => ['value' => (string) $id, 'label' => $label])
+                    ->values()
+                    ->all(),
                 'search_channels' => [
                     ['value' => 'OPAC', 'label' => 'OPAC'],
                     ['value' => 'LKD', 'label' => 'LKD'],
@@ -789,7 +784,7 @@ class ReportQueryService
                 $paged = $this->paginateRows($rows, $perPage, $page);
 
                 return [
-                    'title' => 'Laporan Katalog Per Kriteria — Klass DDC (Frekuensi)',
+                    'title' => 'Laporan Katalog Per Kriteria — Klas UDC (Frekuensi)',
                     'mode' => 'frequency',
                     'columns' => [
                         ['key' => 'no', 'label' => 'No.'],

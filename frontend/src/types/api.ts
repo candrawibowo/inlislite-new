@@ -129,7 +129,9 @@ export interface MemberEligibility {
     phone?: string | null
     address?: string | null
     photo_url?: string | null
+    jenis_anggota_id?: number
     jenis_anggota_label?: string | null
+    loan_duration_days?: number
     register_date?: string | null
     status_id: number
     status_label: string
@@ -220,8 +222,10 @@ export interface AcquisitionProposalItem {
   id: number
   title: string
   author: string | null
+  publish_location?: string | null
   publisher: string | null
   publish_year: string | null
+  physical_description?: string | null
   isbn: string | null
   proposed_by: string
   copies_requested: number
@@ -236,6 +240,8 @@ export interface CollectionInventoryItem {
   barcode: string
   tanggal_pengadaan: string | null
   no_induk: string | null
+  worksheet_id?: number
+  worksheet_name?: string
   title: string
   author: string | null
   publisher: string | null
@@ -259,6 +265,8 @@ export interface CollectionDetailCatalog {
   id: number
   bibid: string
   control_number: string
+  worksheet_id?: number | null
+  worksheet_name?: string | null
   title: string
   title_prefix: string | null
   sub_title: string | null
@@ -299,6 +307,8 @@ export interface CollectionDetail {
   barcode: string
   rfid: string | null
   no_induk: string | null
+  worksheet_id?: number | null
+  worksheet_name?: string | null
   tanggal_pengadaan: string | null
   media_name: string | null
   source_name: string | null
@@ -350,6 +360,8 @@ export interface UpdateCollectionPayload {
   serial_other_info?: string | null
   is_opac: boolean
   loan_duration_days: number
+  worksheet_id?: number
+  worksheet_name?: string
   title: string
   title_prefix?: string | null
   sub_title?: string | null
@@ -384,10 +396,14 @@ export interface CatalogListItem {
   id: number
   bibid: string
   control_number: string
+  worksheet_id?: number | null
+  worksheet_name?: string | null
   title: string
   author: string | null
+  publish_location?: string | null
   publisher: string | null
   publish_year: string | null
+  physical_description?: string | null
   isbn: string | null
   subject: string | null
   dewey_no: string | null

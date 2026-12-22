@@ -722,9 +722,15 @@ async function printCreatedCard(): Promise<void> {
               class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
             >
               <option :value="1">Umum</option>
-              <option :value="2">Mahasiswa / Pelajar</option>
-              <option :value="3">Peneliti / Pegawai PPKS</option>
+              <option :value="2">Mahasiswa/Pelajar</option>
+              <option :value="3">Staff/Karyawan Kantor PPKS</option>
             </select>
+            <p class="mt-1 text-[11px] text-slate-500 dark:text-slate-400">
+              Batas masa pinjam:
+              <strong class="font-semibold text-slate-700 dark:text-slate-200">
+                {{ form.jenis_anggota_id === 3 ? '14 hari (2 minggu)' : '3 hari' }}
+              </strong>
+            </p>
           </div>
 
           <div>

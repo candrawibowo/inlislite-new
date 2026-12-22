@@ -55,7 +55,7 @@ const COLLECTION_CRITERIA: CriteriaFieldDef[] = [
   { key: 'worksheets', label: 'Jenis Bahan', optionSource: 'worksheets', type: 'select' },
   { key: 'collectionmedias', label: 'Bentuk Fisik / Media', optionSource: 'collectionmedias', type: 'select' },
   { key: 'Subject', label: 'Subjek', optionSource: 'subjects', type: 'select' },
-  { key: 'no_klas', label: 'Nomor Klas DDC', type: 'range_number' },
+  { key: 'no_klas', label: 'Nomor Klas UDC', type: 'range_number' },
   { key: 'no_panggil', label: 'Nomor Panggil', type: 'call_number' },
 ]
 
@@ -92,7 +92,7 @@ export const REPORT_GROUPS: ReportGroupDef[] = [
           { key: 'subjek', label: 'Subjek', optionSource: 'subjects', type: 'select' },
           { key: 'judul', label: 'Judul', type: 'text' },
           { key: 'location', label: 'Lokasi', optionSource: 'locations', type: 'select' },
-          { key: 'no_klas', label: 'Klass DDC', optionSource: 'ddc_classes', type: 'select' },
+          { key: 'no_klas', label: 'Klas UDC', optionSource: 'ddc_classes', type: 'select' },
         ],
       },
       {

@@ -122,6 +122,16 @@ class CatalogService
                     'send_to_cataloging' => $catalog->update([
                         'WorkflowStatus' => Catalog::STATUS_CATALOGING,
                     ]),
+                    'opac_show' => (function () use ($catalog, &$affected) {
+                        if ($catalog->WorkflowStatus !== Catalog::STATUS_QUARANTINE) {
+                            $catalog->update(['IsOPAC' => true]);
+                            $affected++;
+                        }
+                    })(),
+                    'opac_hide' => (function () use ($catalog, &$affected) {
+                        $catalog->update(['IsOPAC' => false]);
+                        $affected++;
+                    })(),
                     'quarantine' => (function () use ($catalog) {
                         $catalog->update([
                             'WorkflowStatus' => Catalog::STATUS_QUARANTINE,
@@ -135,17 +145,29 @@ class CatalogService
                         ]);
                         Collection::where('Catalog_id', $catalog->ID)->update(['QuarantinedAt' => null]);
                     })(),
-                    'publish' => (function () use ($catalog) {
+                    'delete_permanent' => (function () use ($catalog, &$affected) {
+                        if ($catalog->WorkflowStatus !== Catalog::STATUS_QUARANTINE) {
+                            return;
+                        }
+                        Collection::where('Catalog_id', $catalog->ID)->delete();
+                        $catalog->digitalFiles()->delete();
+                        $catalog->delete();
+                        $affected++;
+                    })(),
+                    'publish' => (function () use ($catalog, &$affected) {
                         if (! empty($catalog->CallNumber)) {
                             $catalog->update([
                                 'WorkflowStatus' => Catalog::STATUS_READY,
                                 'IsOPAC' => true,
                             ]);
+                            $affected++;
                         }
                     })(),
                     default => throw new RuntimeException("INVALID_ACTION:Aksi {$action} tidak dikenali."),
                 };
-                $affected++;
+                if (! in_array($action, ['opac_show', 'opac_hide', 'delete_permanent', 'publish'], true)) {
+                    $affected++;
+                }
             }
 
             return $affected;
