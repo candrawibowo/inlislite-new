@@ -21,10 +21,21 @@ const newPasswordConfirm = ref('')
 const isSubmitting = ref(false)
 const errorMessage = ref('')
 const successMessage = ref('')
+const emailError = ref('')
+
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+function validateEmailInput(value: string): string {
+  const clean = value.trim()
+  if (!clean) return 'Email petugas wajib diisi.'
+  if (!EMAIL_PATTERN.test(clean)) return 'Format email tidak valid. Contoh: nama@perpustakaan.go.id'
+  return ''
+}
 
 function switchMode(next: AuthMode) {
   mode.value = next
   errorMessage.value = ''
+  emailError.value = ''
   if (next === 'login') {
     resetToken.value = ''
     newPassword.value = ''
@@ -55,8 +66,9 @@ async function handleSubmit() {
 async function handleRequestReset() {
   errorMessage.value = ''
   successMessage.value = ''
-  if (!email.value.trim()) {
-    errorMessage.value = 'Masukkan email petugas yang terdaftar.'
+  emailError.value = validateEmailInput(email.value)
+  if (emailError.value) {
+    errorMessage.value = emailError.value
     return
   }
 
@@ -64,13 +76,16 @@ async function handleRequestReset() {
   try {
     const res = await apiRequest<{ success: boolean; message: string }>('/auth/forgot-password', {
       method: 'POST',
-      body: JSON.stringify({ email: email.value.trim() }),
+      body: JSON.stringify({ email: email.value.trim().toLowerCase() }),
     })
     successMessage.value = res.message || 'Kode verifikasi reset password telah dikirim ke email Anda.'
     mode.value = 'reset'
   } catch (err) {
-    errorMessage.value =
-      err instanceof ApiClientError ? err.message : 'Gagal meminta kode reset password.'
+    const msg = err instanceof ApiClientError ? err.message : 'Gagal meminta kode reset password.'
+    errorMessage.value = msg
+    if (err instanceof ApiClientError && (err.code === 'EMAIL_NOT_FOUND' || err.code === 'USER_INACTIVE' || err.code === 'VALIDATION_ERROR')) {
+      emailError.value = msg
+    }
   } finally {
     isSubmitting.value = false
   }
@@ -79,8 +94,13 @@ async function handleRequestReset() {
 async function handleResetPassword() {
   errorMessage.value = ''
   successMessage.value = ''
-  if (!email.value.trim() || resetToken.value.trim().length !== 6) {
-    errorMessage.value = 'Masukkan email dan 6 digit kode verifikasi.'
+  emailError.value = validateEmailInput(email.value)
+  if (emailError.value) {
+    errorMessage.value = emailError.value
+    return
+  }
+  if (resetToken.value.trim().length !== 6) {
+    errorMessage.value = 'Masukkan 6 digit kode verifikasi yang dikirim ke email.'
     return
   }
   if (newPassword.value.length < 8) {
@@ -208,9 +228,9 @@ async function handleResetPassword() {
       </form>
 
       <!-- MODE 2: FORGOT PASSWORD (MINTA KODE) -->
-      <form v-else-if="mode === 'forgot'" class="space-y-4" @submit.prevent="handleRequestReset">
+      <form v-else-if="mode === 'forgot'" novalidate class="space-y-4" @submit.prevent="handleRequestReset">
         <p class="text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-          Masukkan email petugas yang terdaftar. Sistem akan mengirimkan <strong>6 digit kode verifikasi</strong> yang berlaku selama 30 menit.
+          Masukkan email petugas yang terdaftar. Sistem akan memvalidasi akun dan mengirimkan <strong>6 digit kode verifikasi</strong> yang berlaku selama 30 menit.
         </p>
 
         <div>
@@ -222,8 +242,19 @@ async function handleResetPassword() {
             autocomplete="email"
             placeholder="nama@perpustakaan.go.id"
             required
-            class="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-950"
+            :aria-invalid="Boolean(emailError)"
+            class="w-full rounded-lg border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 dark:bg-slate-950"
+            :class="
+              emailError
+                ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20 dark:border-rose-600'
+                : 'border-slate-300 focus:border-[#008037] focus:ring-[#008037]/20 dark:border-slate-700'
+            "
+            @input="emailError = ''"
+            @blur="emailError = email.trim() ? validateEmailInput(email) : ''"
           />
+          <p v-if="emailError" class="mt-1.5 text-xs font-medium text-rose-600 dark:text-rose-400">
+            {{ emailError }}
+          </p>
         </div>
 
         <button

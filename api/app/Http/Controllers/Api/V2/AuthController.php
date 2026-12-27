@@ -88,47 +88,68 @@ class AuthController extends Controller
     public function forgotPassword(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'email' => ['required', 'email'],
+            'email' => ['required', 'email:rfc', 'max:255'],
+        ], [
+            'email.required' => 'Email petugas wajib diisi.',
+            'email.email' => 'Format email tidak valid. Gunakan format seperti nama@perpustakaan.go.id.',
         ]);
+
+        if (! Schema::hasTable('password_reset_tokens')) {
+            return ApiResponse::error('SERVICE_UNAVAILABLE', 'Fitur reset password belum siap.', 503);
+        }
 
         $email = strtolower(trim($data['email']));
         $user = User::where('email', $email)->first();
 
-        if ($user && $user->is_active !== false && Schema::hasTable('password_reset_tokens')) {
-            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
-
-            DB::table('password_reset_tokens')->updateOrInsert(
-                ['email' => $email],
-                [
-                    'token' => Hash::make($otp),
-                    'created_at' => now(),
-                ]
+        if (! $user) {
+            return ApiResponse::error(
+                'EMAIL_NOT_FOUND',
+                'Email tidak terdaftar sebagai akun petugas Back Office.',
+                404
             );
-
-            try {
-                Mail::raw(
-                    "Halo {$user->name},\n\n"
-                    ."Kode verifikasi reset password Back Office Iopri Library (PPKS) Anda adalah:\n\n"
-                    ."{$otp}\n\n"
-                    ."Kode berlaku selama 30 menit. Jika Anda tidak meminta reset password, abaikan email ini.\n\n"
-                    ."Salam,\nPerpustakaan Pusat Penelitian Kelapa Sawit",
-                    function ($message) use ($email) {
-                        $message->to($email)->subject('Kode Reset Password — Iopri Library Back Office');
-                    }
-                );
-            } catch (\Throwable $e) {
-                Log::warning('Gagal mengirim email reset password backoffice', [
-                    'email' => $email,
-                    'error' => $e->getMessage(),
-                ]);
-            }
-
-            AuditLogger::record($request, 'FORGOT_PASSWORD_REQUEST', 'auth', $user->id, ['email' => $email]);
         }
+
+        if ($user->is_active === false) {
+            return ApiResponse::error(
+                'USER_INACTIVE',
+                'Akun petugas ini sedang dinonaktifkan. Hubungi Super Admin.',
+                403
+            );
+        }
+
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+        DB::table('password_reset_tokens')->updateOrInsert(
+            ['email' => $email],
+            [
+                'token' => Hash::make($otp),
+                'created_at' => now(),
+            ]
+        );
+
+        try {
+            Mail::raw(
+                "Halo {$user->name},\n\n"
+                ."Kode verifikasi reset password Back Office Iopri Library (PPKS) Anda adalah:\n\n"
+                ."{$otp}\n\n"
+                ."Kode berlaku selama 30 menit. Jika Anda tidak meminta reset password, abaikan email ini.\n\n"
+                ."Salam,\nPerpustakaan Pusat Penelitian Kelapa Sawit",
+                function ($message) use ($email) {
+                    $message->to($email)->subject('Kode Reset Password — Iopri Library Back Office');
+                }
+            );
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email reset password backoffice', [
+                'email' => $email,
+                'error' => $e->getMessage(),
+            ]);
+        }
+
+        AuditLogger::record($request, 'FORGOT_PASSWORD_REQUEST', 'auth', $user->id, ['email' => $email]);
 
         return ApiResponse::success(
             ['expires_in_minutes' => 30],
-            'Jika email terdaftar dan aktif, kode verifikasi reset password telah dikirim ke email Anda.'
+            'Kode verifikasi reset password telah dikirim ke email Anda. Berlaku selama 30 menit.'
         );
     }
 
