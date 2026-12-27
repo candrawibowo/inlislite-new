@@ -11,6 +11,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class PublicOpacController extends Controller
 {
@@ -341,51 +342,63 @@ class PublicOpacController extends Controller
     public function show(int $id): JsonResponse
     {
         $likeOp = DB::connection()->getDriverName() === 'pgsql' ? 'ilike' : 'like';
+        $hasCatalogBranch = Schema::hasColumn('catalogs', 'branch_code');
+        $hasCollectionBranch = Schema::hasColumn('collections', 'branch_code');
+
+        $catalogColumns = [
+            'ID',
+            'BIBID',
+            'Title',
+            'SubTitle',
+            'ResponsibilityStatement',
+            'Author',
+            'AdditionalAuthor',
+            'Publisher',
+            'PublishLocation',
+            'PublishYear',
+            'ISBN',
+            'ISSN',
+            'Subject',
+            'DeweyNo',
+            'CallNumber',
+            'PhysicalPages',
+            'IllustrationInfo',
+            'Dimensions',
+            'AccompanyingMaterial',
+            'Notes',
+            'OnlineLocation',
+            'CoverURL',
+            'MarcTags',
+            'WorkflowStatus',
+            'IsOPAC',
+        ];
+        if ($hasCatalogBranch) {
+            $catalogColumns[] = 'branch_code';
+        }
+
+        $collectionColumns = [
+            'ID',
+            'Catalog_id',
+            'NomorBarcode',
+            'NoInduk',
+            'CallNumber',
+            'MediaName',
+            'CategoryName',
+            'RuleName',
+            'LocationLibraryName',
+            'LocationName',
+            'Status_id',
+        ];
+        if ($hasCollectionBranch) {
+            $collectionColumns[] = 'branch_code';
+        }
 
         $catalog = Catalog::query()
-            ->select([
-                'ID',
-                'BIBID',
-                'Title',
-                'SubTitle',
-                'ResponsibilityStatement',
-                'Author',
-                'AdditionalAuthor',
-                'Publisher',
-                'PublishLocation',
-                'PublishYear',
-                'ISBN',
-                'ISSN',
-                'Subject',
-                'DeweyNo',
-                'CallNumber',
-                'PhysicalPages',
-                'IllustrationInfo',
-                'Dimensions',
-                'AccompanyingMaterial',
-                'Notes',
-                'OnlineLocation',
-                'CoverURL',
-                'MarcTags',
-                'WorkflowStatus',
-                'IsOPAC',
-                'branch_code',
-            ])
+            ->select($catalogColumns)
             ->with([
-                'collections' => fn ($q) => $q->select([
-                    'ID',
-                    'Catalog_id',
-                    'NomorBarcode',
-                    'NoInduk',
-                    'CallNumber',
-                    'MediaName',
-                    'CategoryName',
-                    'RuleName',
-                    'LocationLibraryName',
-                    'LocationName',
-                    'Status_id',
-                    'branch_code',
-                ])->whereNull('QuarantinedAt')->orderBy('ID'),
+                'collections' => fn ($q) => $q->select($collectionColumns)
+                    ->whereNull('QuarantinedAt')
+                    ->orderBy('ID'),
                 'digitalFiles' => fn ($q) => $q->select([
                     'ID',
                     'Catalog_id',
