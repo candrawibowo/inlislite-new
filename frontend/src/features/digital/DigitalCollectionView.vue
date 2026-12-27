@@ -39,7 +39,7 @@ const historyPager = useClientPagination(historyItems, 10)
       </div>
       <RouterLink
         to="/backoffice/catalogs"
-        class="rounded-lg bg-[#2563EB] px-3.5 py-2 text-[13px] font-medium text-white hover:bg-[#1D4ED8]"
+        class="rounded-lg bg-[#008037] px-3.5 py-2 text-[13px] font-medium text-white hover:bg-[#006B2E]"
       >
         Unggah Konten di Katalog
       </RouterLink>

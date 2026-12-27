@@ -150,14 +150,14 @@ function formatSize(bytes: number): string {
           type="search"
           placeholder="Cari nama file, BIBID, atau judul katalog..."
           aria-label="Cari konten digital"
-          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
           @input="page = 1"
         />
       </div>
 
       <button
         type="button"
-        class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+        class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#006B2E]"
         @click="openAddModal"
       >
         <Plus class="h-3.5 w-3.5" />
@@ -202,7 +202,7 @@ function formatSize(bytes: number): string {
               </td>
               <td class="px-4 py-2.5">
                 <div class="flex items-center gap-2">
-                  <FileText class="h-4 w-4 shrink-0 text-[#2563EB]" />
+                  <FileText class="h-4 w-4 shrink-0 text-[#008037]" />
                   <span class="font-mono font-semibold text-slate-900 dark:text-white">{{ f.file_name }}</span>
                 </div>
               </td>
@@ -316,11 +316,11 @@ function formatSize(bytes: number): string {
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Katalog Tujuan *</label>
             <div
               v-if="selectedCatalog"
-              class="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
+              class="flex items-center justify-between rounded-lg border border-[#B3DFC5] bg-[#E6F4EC]/70 px-3 py-2 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
             >
               <div class="min-w-0">
                 <p class="truncate font-semibold text-slate-900 dark:text-white">{{ selectedCatalog.title }}</p>
-                <p class="font-mono text-[11px] text-blue-700 dark:text-blue-300">{{ selectedCatalog.bibid ?? '-' }}</p>
+                <p class="font-mono text-[11px] text-[#006B2E] dark:text-emerald-300">{{ selectedCatalog.bibid ?? '-' }}</p>
               </div>
               <button type="button" class="ml-3 shrink-0 text-xs font-semibold text-rose-600 hover:underline" @click="selectedCatalog = null">
                 Ganti
@@ -333,7 +333,7 @@ function formatSize(bytes: number): string {
                   v-model="catalogSearch"
                   type="search"
                   placeholder="Cari judul atau BIBID katalog..."
-                  class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
               <div class="max-h-40 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
@@ -355,7 +355,7 @@ function formatSize(bytes: number): string {
                     <span class="font-medium text-slate-900 dark:text-white">{{ cat.title }}</span>
                     <span class="ml-2 font-mono text-[11px] text-slate-500">{{ cat.bibid }}</span>
                   </span>
-                  <span class="shrink-0 font-semibold text-[#2563EB]">Pilih</span>
+                  <span class="shrink-0 font-semibold text-[#008037]">Pilih</span>
                 </button>
               </div>
             </div>
@@ -390,7 +390,7 @@ function formatSize(bytes: number): string {
               ref="fileInputRef"
               type="file"
               accept=".pdf,.epub,.mp3,.mp4,.doc,.docx,.ppt,.pptx"
-              class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-[#E6F4EC] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @change="handleFileChange"
             />
           </div>
@@ -403,7 +403,7 @@ function formatSize(bytes: number): string {
                 v-model="urlForm.file_name"
                 type="text"
                 placeholder="cth: Laporan Tahunan 2026.pdf"
-                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
             <div>
@@ -413,7 +413,7 @@ function formatSize(bytes: number): string {
                 v-model="urlForm.file_url"
                 type="url"
                 placeholder="https://..."
-                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
             <div class="flex flex-wrap items-center justify-between gap-3">
@@ -432,7 +432,7 @@ function formatSize(bytes: number): string {
                 </select>
               </div>
               <label class="mt-5 inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-slate-700 dark:text-slate-200">
-                <input v-model="urlForm.is_publish" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB]" />
+                <input v-model="urlForm.is_publish" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#008037]" />
                 Publik (Tampil di OPAC)
               </label>
             </div>
@@ -451,7 +451,7 @@ function formatSize(bytes: number): string {
           <button
             type="submit"
             :disabled="isSubmitting"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
           >
             <Loader2 v-if="isSubmitting" class="h-3.5 w-3.5 animate-spin" />
             <Upload v-else-if="addMode === 'upload'" class="h-3.5 w-3.5" />

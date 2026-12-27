@@ -507,7 +507,7 @@ function proposalStatusLabel(status: string): string {
         <button
           v-if="activeTab === 'proposals'"
           type="button"
-          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]"
           @click="proposalDialog?.showModal()"
         >
           <Plus class="h-4 w-4" />
@@ -525,7 +525,7 @@ function proposalStatusLabel(status: string): string {
         <RouterLink
           v-if="activeTab === 'inventory'"
           :to="{ name: 'collection-create' }"
-          class="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-4 py-2 text-sm font-medium text-white hover:bg-[#1D4ED8]"
+          class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]"
         >
           <Plus class="h-4 w-4" />
           Tambah Koleksi
@@ -575,14 +575,14 @@ function proposalStatusLabel(status: string): string {
             type="search"
             placeholder="Cari judul, pengarang, penerbit, atau ISBN..."
             aria-label="Cari usulan koleksi"
-            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
             @input="proposalPage = 1"
           />
         </div>
         <select
           v-model="proposalStatus"
           aria-label="Filter status usulan"
-          class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           @change="proposalPage = 1"
         >
           <option value="">Semua Status</option>
@@ -670,7 +670,7 @@ function proposalStatusLabel(status: string): string {
                     <button
                       v-if="p.status === 'PENDING'"
                       type="button"
-                      class="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                      class="inline-flex h-8 items-center gap-1 rounded-lg bg-[#008037] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#006B2E]"
                       @click="actionProposalMutation.mutate({ id: p.id, action: 'approve' })"
                     >
                       <Check class="h-3.5 w-3.5" />
@@ -679,7 +679,7 @@ function proposalStatusLabel(status: string): string {
                     <button
                       v-else-if="p.status === 'APPROVED'"
                       type="button"
-                      class="inline-flex h-8 items-center gap-1 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+                      class="inline-flex h-8 items-center gap-1 rounded-lg bg-[#008037] px-3 text-xs font-semibold text-white transition-colors hover:bg-[#006B2E]"
                       @click="confirmProposalAction = { id: p.id, action: 'acquire', copies: p.copies_requested }"
                     >
                       <PackageCheck class="h-3.5 w-3.5" />
@@ -777,7 +777,7 @@ function proposalStatusLabel(status: string): string {
             type="search"
             placeholder="Cari barcode, nomor induk, judul, pengarang, call number..."
             aria-label="Cari daftar koleksi"
-            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
             @input="invPage = 1"
           />
         </div>
@@ -791,7 +791,7 @@ function proposalStatusLabel(status: string): string {
               class="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg border px-3.5 text-xs font-semibold transition"
               :class="
                 activeFilterCount > 0 || showFilterPanel
-                  ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:border-blue-500 dark:bg-blue-950/40 dark:text-blue-300'
+                  ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:border-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                   : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800'
               "
               @click="showFilterPanel = !showFilterPanel"
@@ -800,7 +800,7 @@ function proposalStatusLabel(status: string): string {
               Filter
               <span
                 v-if="activeFilterCount > 0"
-                class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#2563EB] px-1 text-[10px] font-bold text-white"
+                class="inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#008037] px-1 text-[10px] font-bold text-white"
               >
                 {{ activeFilterCount }}
               </span>
@@ -831,7 +831,7 @@ function proposalStatusLabel(status: string): string {
                   <select
                     id="filter-worksheet"
                     v-model="invWorksheetId"
-                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                     @change="invPage = 1"
                   >
                     <option value="">Semua Jenis Bahan</option>
@@ -846,7 +846,7 @@ function proposalStatusLabel(status: string): string {
                   <select
                     id="filter-status"
                     v-model="invStatusId"
-                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                     @change="invPage = 1"
                   >
                     <option value="">Semua Status</option>
@@ -861,7 +861,7 @@ function proposalStatusLabel(status: string): string {
                   <select
                     id="filter-opac"
                     v-model="invIsOpac"
-                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+                    class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
                     @change="invPage = 1"
                   >
                     <option value="">Semua OPAC</option>
@@ -883,7 +883,7 @@ function proposalStatusLabel(status: string): string {
                 </button>
                 <button
                   type="button"
-                  class="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                  class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
                   @click="showFilterPanel = false"
                 >
                   Terapkan
@@ -894,7 +894,7 @@ function proposalStatusLabel(status: string): string {
 
           <button
             type="button"
-            class="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            class="inline-flex h-9 items-center gap-1.5 whitespace-nowrap rounded-lg bg-[#008037] px-3.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
             @click="showImportModal = true"
           >
             <Upload class="h-3.5 w-3.5" />
@@ -919,9 +919,9 @@ function proposalStatusLabel(status: string): string {
         v-if="selectedCollectionIds.length > 0"
         role="region"
         aria-label="Aksi massal koleksi"
-        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/90 px-4 py-2.5 text-sm dark:border-blue-900/60 dark:bg-blue-950/50"
+        class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/90 px-4 py-2.5 text-sm dark:border-blue-900/60 dark:bg-blue-950/50"
       >
-        <p class="font-semibold text-blue-900 dark:text-blue-200">
+        <p class="font-semibold text-blue-900 dark:text-emerald-200">
           {{ selectedCollectionIds.length }} koleksi dipilih
         </p>
         <div class="flex flex-wrap items-center gap-2">
@@ -946,7 +946,7 @@ function proposalStatusLabel(status: string): string {
           <button
             type="button"
             :disabled="batchActionMutation.isPending.value"
-            class="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-[#2563EB] hover:bg-blue-50 disabled:opacity-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300"
+            class="inline-flex items-center gap-1.5 rounded-lg border border-blue-300 bg-white px-3 py-1.5 text-xs font-medium text-[#008037] hover:bg-[#E6F4EC] disabled:opacity-50 dark:border-blue-800 dark:bg-slate-900 dark:text-emerald-300"
             @click="addSelectedToBasket"
           >
             <ShoppingBasket class="h-3.5 w-3.5" />
@@ -972,7 +972,7 @@ function proposalStatusLabel(status: string): string {
           </button>
           <button
             type="button"
-            class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-blue-100/70 dark:text-slate-300 dark:hover:bg-blue-900/40"
+            class="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-600 hover:bg-[#D1EAD9]/70 dark:text-slate-300 dark:hover:bg-blue-900/40"
             @click="clearSelection"
           >
             Batal
@@ -1044,104 +1044,104 @@ function proposalStatusLabel(status: string): string {
                     :checked="allVisibleSelected"
                     :disabled="visibleCollections.length === 0"
                     aria-label="Pilih semua koleksi di halaman ini"
-                    class="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                    class="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#008037] focus:ring-[#008037]"
                     @change="toggleSelectAll"
                   />
                 </th>
                 <th scope="col" class="px-3 py-3 font-semibold">#</th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('NomorBarcode')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('NomorBarcode')">
                     <span>No Barcode</span>
-                    <ArrowUp v-if="invSort === 'NomorBarcode' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'NomorBarcode' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'NomorBarcode' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'NomorBarcode' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('TanggalPengadaan')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('TanggalPengadaan')">
                     <span>Tanggal Pengadaan</span>
-                    <ArrowUp v-if="invSort === 'TanggalPengadaan' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'TanggalPengadaan' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'TanggalPengadaan' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'TanggalPengadaan' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('NoInduk')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('NoInduk')">
                     <span>Nomor Induk</span>
-                    <ArrowUp v-if="invSort === 'NoInduk' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'NoInduk' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'NoInduk' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'NoInduk' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('DataBib')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('DataBib')">
                     <span>Data Bibliografis</span>
-                    <ArrowUp v-if="invSort === 'DataBib' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'DataBib' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'DataBib' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'DataBib' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Media_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Media_id')">
                     <span>Bentuk Fisik</span>
-                    <ArrowUp v-if="invSort === 'Media_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Media_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Media_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Media_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Source_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Source_id')">
                     <span>Jenis Sumber</span>
-                    <ArrowUp v-if="invSort === 'Source_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Source_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Source_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Source_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Category_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Category_id')">
                     <span>Kategori</span>
-                    <ArrowUp v-if="invSort === 'Category_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Category_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Category_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Category_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Rule_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Rule_id')">
                     <span>Akses</span>
-                    <ArrowUp v-if="invSort === 'Rule_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Rule_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Rule_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Rule_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Status_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Status_id')">
                     <span>Ketersediaan</span>
-                    <ArrowUp v-if="invSort === 'Status_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Status_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Status_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Status_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Location_Library_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Location_Library_id')">
                     <span>Lokasi Perpustakaan</span>
-                    <ArrowUp v-if="invSort === 'Location_Library_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Location_Library_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Location_Library_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Location_Library_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('Location_id')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('Location_id')">
                     <span>Lokasi Ruang</span>
-                    <ArrowUp v-if="invSort === 'Location_id' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'Location_id' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'Location_id' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'Location_id' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
                 <th scope="col" class="whitespace-nowrap px-3 py-3 font-semibold">
-                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#2563EB]" @click="toggleCollectionSort('ISOPAC')">
+                  <button type="button" class="inline-flex items-center gap-1 hover:text-[#008037]" @click="toggleCollectionSort('ISOPAC')">
                     <span>OPAC</span>
-                    <ArrowUp v-if="invSort === 'ISOPAC' && invDir === 'asc'" class="h-3 w-3 text-[#2563EB]" />
-                    <ArrowDown v-else-if="invSort === 'ISOPAC' && invDir === 'desc'" class="h-3 w-3 text-[#2563EB]" />
+                    <ArrowUp v-if="invSort === 'ISOPAC' && invDir === 'asc'" class="h-3 w-3 text-[#008037]" />
+                    <ArrowDown v-else-if="invSort === 'ISOPAC' && invDir === 'desc'" class="h-3 w-3 text-[#008037]" />
                     <ArrowUpDown v-else class="h-3 w-3 text-slate-400/70" />
                   </button>
                 </th>
@@ -1158,21 +1158,21 @@ function proposalStatusLabel(status: string): string {
                 v-for="(c, idx) in inventoryQuery.data.value.data"
                 :key="c.id"
                 class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                :class="selectedCollectionIds.includes(c.id) ? 'bg-blue-50/50 dark:bg-blue-950/20' : ''"
+                :class="selectedCollectionIds.includes(c.id) ? 'bg-[#E6F4EC]/50 dark:bg-blue-950/20' : ''"
               >
                 <td class="px-3 py-2.5 text-center">
                   <input
                     type="checkbox"
                     :checked="selectedCollectionIds.includes(c.id)"
                     :aria-label="`Pilih koleksi ${c.barcode}`"
-                    class="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                    class="h-4 w-4 cursor-pointer rounded border-slate-300 text-[#008037] focus:ring-[#008037]"
                     @change="toggleSelectRow(c.id)"
                   />
                 </td>
                 <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-500">
                   {{ (inventoryQuery.data.value.meta.page - 1) * inventoryQuery.data.value.meta.per_page + idx + 1 }}
                 </td>
-                <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB] dark:text-blue-400">
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037] dark:text-emerald-400">
                   <RouterLink
                     :to="{ name: 'collection-detail', params: { id: c.id } }"
                     class="hover:underline"
@@ -1218,7 +1218,7 @@ function proposalStatusLabel(status: string): string {
                     class="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-medium transition"
                     :class="
                       isInBasket(c.id)
-                        ? 'border-blue-300 bg-blue-50 text-[#2563EB] dark:border-blue-800 dark:bg-blue-950/40'
+                        ? 'border-blue-300 bg-[#E6F4EC] text-[#008037] dark:border-blue-800 dark:bg-blue-950/40'
                         : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'
                     "
                     @click="toggleBasketItem(c)"
@@ -1240,7 +1240,7 @@ function proposalStatusLabel(status: string): string {
             <select
               id="inv-per-page"
               v-model.number="invPerPage"
-              class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+              class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
               @change="invPage = 1"
             >
               <option :value="10">10 / hal</option>
@@ -1318,7 +1318,7 @@ function proposalStatusLabel(status: string): string {
         </div>
         <div class="flex justify-end gap-2 pt-2">
           <button type="button" class="rounded-lg border border-slate-200 px-4 py-2 text-sm dark:border-slate-700" @click="proposalDialog?.close()">Batal</button>
-          <button type="submit" :disabled="createProposalMutation.isPending.value" class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <button type="submit" :disabled="createProposalMutation.isPending.value" class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]">
             <Loader2 v-if="createProposalMutation.isPending.value" class="h-4 w-4 animate-spin" />
             Simpan Usulan
           </button>
@@ -1337,7 +1337,7 @@ function proposalStatusLabel(status: string): string {
       <div class="w-full max-w-2xl space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between border-b border-slate-200 pb-3 dark:border-slate-800">
           <div class="flex items-center gap-2">
-            <FileSpreadsheet class="h-4 w-4 text-[#2563EB]" />
+            <FileSpreadsheet class="h-4 w-4 text-[#008037]" />
             <h2 id="inv-import-title" class="text-base font-semibold">Import Koleksi (Excel / Template)</h2>
           </div>
           <button
@@ -1375,7 +1375,7 @@ function proposalStatusLabel(status: string): string {
                 class="inline-flex h-8 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 @click="downloadInvExcelTemplate"
               >
-                <Download class="h-3.5 w-3.5 text-[#2563EB]" />
+                <Download class="h-3.5 w-3.5 text-[#008037]" />
                 Template Excel (AACR)
               </button>
               <button
@@ -1426,7 +1426,7 @@ function proposalStatusLabel(status: string): string {
             ref="importExcelInputRef"
             type="file"
             accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-            class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-[#E6F4EC] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#008037] dark:border-slate-700 dark:bg-slate-950"
             @change="onInvExcelFileSelected"
           />
           <ul
@@ -1448,7 +1448,7 @@ function proposalStatusLabel(status: string): string {
           <button
             type="button"
             :disabled="!importExcelFile || invImportExcelMutation.isPending.value"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:cursor-not-allowed disabled:opacity-50"
             @click="invImportExcelMutation.mutate()"
           >
             <Loader2 v-if="invImportExcelMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
@@ -1515,7 +1515,7 @@ function proposalStatusLabel(status: string): string {
             <button
               v-if="activeProposalDetail.status === 'PENDING'"
               type="button"
-              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E]"
               @click="actionProposalMutation.mutate({ id: activeProposalDetail.id, action: 'approve' }); activeProposalDetail = null"
             >
               <Check class="h-3.5 w-3.5" />
@@ -1524,7 +1524,7 @@ function proposalStatusLabel(status: string): string {
             <button
               v-else-if="activeProposalDetail.status === 'APPROVED'"
               type="button"
-              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E]"
               @click="confirmProposalAction = { id: activeProposalDetail.id, action: 'acquire', copies: activeProposalDetail.copies_requested }; activeProposalDetail = null"
             >
               <PackageCheck class="h-3.5 w-3.5" />

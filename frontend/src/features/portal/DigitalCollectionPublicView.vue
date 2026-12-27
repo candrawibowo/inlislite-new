@@ -236,7 +236,7 @@ onMounted(loadHome)
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -277,7 +277,7 @@ onMounted(loadHome)
               type="button"
               class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
               :class="mainMode === 'cari'
-                ? 'bg-[#2563EB] text-white'
+                ? 'bg-[#008037] text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
               @click="mainMode = 'cari'"
             >
@@ -288,7 +288,7 @@ onMounted(loadHome)
               type="button"
               class="inline-flex items-center gap-1.5 rounded-xl px-4 py-2 text-xs font-semibold transition"
               :class="mainMode === 'browse'
-                ? 'bg-[#2563EB] text-white'
+                ? 'bg-[#008037] text-white'
                 : 'bg-slate-100 text-slate-600 hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-300'"
               @click="mainMode = 'browse'; loadBrowse()"
             >
@@ -300,7 +300,7 @@ onMounted(loadHome)
           <button
             v-if="mainMode === 'cari'"
             type="button"
-            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#2563EB] hover:underline"
+            class="inline-flex items-center gap-1.5 text-xs font-semibold text-[#008037] hover:underline"
             @click="showAdvanced = !showAdvanced"
           >
             <SlidersHorizontal class="h-3.5 w-3.5" aria-hidden="true" />
@@ -315,17 +315,17 @@ onMounted(loadHome)
               v-model="searchForm.q"
               type="text"
               placeholder="Kata kunci judul, pengarang, subjek, ISBN..."
-              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
             <select
               v-model="searchForm.ruas"
-              class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option v-for="r in ruasOptions" :key="r" :value="r">{{ r }}</option>
             </select>
             <select
               v-model="searchForm.format"
-              class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs font-medium outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="Semua Format File">Semua Format File</option>
               <option v-for="f in homeData.formats" :key="f" :value="f">{{ f }}</option>
@@ -333,7 +333,7 @@ onMounted(loadHome)
             <button
               type="submit"
               :disabled="searching"
-              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+              class="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
             >
               <Search class="h-4 w-4" aria-hidden="true" />
               {{ searching ? 'Mencari...' : 'Cari' }}
@@ -346,7 +346,7 @@ onMounted(loadHome)
               <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Kriteria Pencarian Lanjutan</p>
               <button
                 type="button"
-                class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
+                class="inline-flex items-center gap-1 rounded-lg bg-[#E6F4EC] px-2.5 py-1 text-[11px] font-semibold text-[#008037] hover:bg-[#B3DFC5]/60 dark:bg-[#008037]/20 dark:text-emerald-300"
                 @click="addCriterion"
               >
                 <Plus class="h-3.5 w-3.5" aria-hidden="true" />
@@ -374,7 +374,7 @@ onMounted(loadHome)
                 v-model="row.q"
                 type="text"
                 placeholder="Kata kunci..."
-                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                class="rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
               />
               <select
                 v-model="row.match"
@@ -422,7 +422,7 @@ onMounted(loadHome)
               type="button"
               class="rounded-xl px-3.5 py-1.5 text-xs font-semibold transition"
               :class="browseTag === t.key
-                ? 'bg-[#2563EB] text-white'
+                ? 'bg-[#008037] text-white'
                 : 'border border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300'"
               @click="loadBrowse(t.key)"
             >
@@ -432,7 +432,7 @@ onMounted(loadHome)
               v-model="browsePrefix"
               type="text"
               placeholder="Filter awalan..."
-              class="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="ml-auto rounded-xl border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @keyup.enter="loadBrowse()"
             />
           </div>
@@ -462,7 +462,7 @@ onMounted(loadHome)
               v-for="item in browseItems"
               :key="item.label"
               type="button"
-              class="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-left text-xs transition hover:border-blue-300 hover:bg-blue-50/40 dark:border-slate-800 dark:hover:bg-slate-800"
+              class="flex items-center justify-between rounded-xl border border-slate-200 px-3.5 py-2.5 text-left text-xs transition hover:border-[#B3DFC5] hover:bg-[#E6F4EC]/50 dark:border-slate-800 dark:hover:bg-slate-800"
               @click="openBrowseItem(item.label)"
             >
               <span class="truncate font-medium">{{ item.label }}</span>
@@ -526,7 +526,7 @@ onMounted(loadHome)
                       type="button"
                       class="flex w-full items-center justify-between rounded-lg px-2 py-1 text-left transition"
                       :class="activeFacets[group.key] === r.label
-                        ? 'bg-[#2563EB] font-semibold text-white'
+                        ? 'bg-[#008037] font-semibold text-white'
                         : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'"
                       @click="applyFacet(group.key, r.label)"
                     >
@@ -600,11 +600,11 @@ onMounted(loadHome)
                   class="h-28 w-20 shrink-0 rounded-lg border border-slate-200 object-cover dark:border-slate-700"
                 />
                 <div class="min-w-0 flex-1">
-                  <span class="inline-flex rounded-full bg-blue-50 px-2.5 py-0.5 text-[10px] font-semibold text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300">
+                  <span class="inline-flex rounded-full bg-[#E6F4EC] px-2.5 py-0.5 text-[10px] font-semibold text-[#008037] dark:bg-[#008037]/20 dark:text-emerald-300">
                     {{ item.worksheet_name }}
                   </span>
                   <h3 class="mt-1 text-sm font-semibold">
-                    <RouterLink :to="`/opac/${item.id}`" class="hover:text-[#2563EB] hover:underline">
+                    <RouterLink :to="`/opac/${item.id}`" class="hover:text-[#008037] hover:underline">
                       {{ item.title }}
                     </RouterLink>
                   </h3>
@@ -617,7 +617,7 @@ onMounted(loadHome)
                       class="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:bg-slate-200 dark:bg-slate-800 dark:text-slate-200"
                       @click="toggleFiles(item.id)"
                     >
-                      <FileText class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+                      <FileText class="h-3.5 w-3.5 text-[#008037]" aria-hidden="true" />
                       Konten Digital ({{ item.files?.length ?? 0 }})
                       <ChevronUp v-if="expandedFiles[item.id]" class="h-3.5 w-3.5" aria-hidden="true" />
                       <ChevronDown v-else class="h-3.5 w-3.5" aria-hidden="true" />
@@ -660,7 +660,7 @@ onMounted(loadHome)
                           :href="f.file_url"
                           target="_blank"
                           rel="noopener noreferrer"
-                          class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1D4ED8]"
+                          class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#006B2E]"
                         >
                           <Download class="h-3 w-3" aria-hidden="true" />
                           Baca / Unduh
@@ -753,14 +753,14 @@ onMounted(loadHome)
                 v-for="book in section.items.slice(0, 5)"
                 :key="book.id"
                 :to="`/opac/${book.id}`"
-                class="group rounded-2xl border border-slate-200 bg-white p-3 shadow-xs transition hover:border-blue-300 dark:border-slate-800 dark:bg-slate-900"
+                class="group rounded-2xl border border-slate-200 bg-white p-3 shadow-xs transition hover:border-[#B3DFC5] dark:border-slate-800 dark:bg-slate-900"
               >
                 <img
                   :src="resolveCover(book)"
                   :alt="book.title"
                   class="h-40 w-full rounded-xl object-cover"
                 />
-                <p class="mt-2.5 line-clamp-2 text-xs font-semibold group-hover:text-[#2563EB]">
+                <p class="mt-2.5 line-clamp-2 text-xs font-semibold group-hover:text-[#008037]">
                   {{ book.title }}
                 </p>
                 <p class="mt-1 truncate text-[11px] text-slate-500">{{ book.author || '-' }}</p>

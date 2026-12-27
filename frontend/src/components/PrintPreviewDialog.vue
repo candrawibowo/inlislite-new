@@ -58,7 +58,7 @@ defineExpose({ open, close })
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E]"
           @click="triggerPrint"
         >
           <Printer class="h-3.5 w-3.5" />
@@ -107,7 +107,7 @@ defineExpose({ open, close })
             class="relative flex h-[242px] w-full max-w-[388px] flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg print:break-inside-avoid print:shadow-none"
           >
             <!-- Subtle decorative accent strip -->
-            <div class="relative overflow-hidden bg-[#0F2B5B] px-5 py-3.5 text-white">
+            <div class="relative overflow-hidden bg-[#005223] px-5 py-3.5 text-white">
               <div class="pointer-events-none absolute -right-8 -top-8 h-28 w-28 rounded-full bg-white/10" />
               <div class="pointer-events-none absolute right-6 top-6 h-12 w-12 rounded-full bg-emerald-400/20" />
               <div class="relative flex items-center justify-between gap-2.5">
@@ -133,9 +133,9 @@ defineExpose({ open, close })
 
             <!-- Body -->
             <div class="flex flex-1 items-center gap-4 px-5 py-3">
-              <div class="flex h-[74px] w-[62px] shrink-0 flex-col items-center justify-center rounded-xl border border-blue-100 bg-blue-50/80 text-[#0F2B5B]">
+              <div class="flex h-[74px] w-[62px] shrink-0 flex-col items-center justify-center rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/80 text-[#005223]">
                 <span class="text-lg font-extrabold tracking-tight">{{ memberInitials(payload.fullname) }}</span>
-                <span class="mt-0.5 text-[7px] font-semibold uppercase tracking-widest text-blue-600/80">Anggota</span>
+                <span class="mt-0.5 text-[7px] font-semibold uppercase tracking-widest text-[#008037]/80">Anggota</span>
               </div>
 
               <div class="min-w-0 flex-1 space-y-1">
@@ -146,7 +146,7 @@ defineExpose({ open, close })
                 <div class="grid grid-cols-2 gap-x-2 pt-1 text-[9.5px] leading-snug text-slate-500">
                   <div>
                     <span class="block text-[8px] uppercase tracking-wider text-slate-400">No. Anggota</span>
-                    <span class="font-mono font-bold text-[#0F2B5B]">{{ payload.member_no }}</span>
+                    <span class="font-mono font-bold text-[#005223]">{{ payload.member_no }}</span>
                   </div>
                   <div>
                     <span class="block text-[8px] uppercase tracking-wider text-slate-400">Berlaku Hingga</span>
@@ -187,7 +187,7 @@ defineExpose({ open, close })
             v-if="cardSide === 'back' || cardSide === 'both'"
             class="relative flex h-[242px] w-full max-w-[388px] flex-col justify-between overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-lg print:break-inside-avoid print:shadow-none"
           >
-            <div class="flex items-center justify-between bg-[#0F2B5B] px-5 py-2.5 text-white">
+            <div class="flex items-center justify-between bg-[#005223] px-5 py-2.5 text-white">
               <p class="text-[10px] font-bold uppercase tracking-[0.14em]">Ketentuan Kartu Anggota</p>
               <span class="text-[9px] font-semibold text-emerald-300">Iopri Library</span>
             </div>

@@ -38,7 +38,7 @@ const catalogStatusRows = computed(() => {
       label: 'Tayang di OPAC',
       count: p.siap_layan,
       share: share(p.siap_layan),
-      barClass: 'text-[#2563EB] dark:text-blue-400',
+      barClass: 'text-[#008037] dark:text-emerald-400',
     },
     {
       key: 'KATALOGISASI',
@@ -86,7 +86,7 @@ const catalogStatusTotal = computed(() =>
 
       <RouterLink
         to="/backoffice/circulation"
-        class="inline-flex items-center gap-2 rounded-lg bg-[#2563EB] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#1D4ED8]"
+        class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-3.5 py-2 text-[13px] font-medium text-white transition hover:bg-[#006B2E]"
       >
         <ArrowLeftRight class="h-4 w-4" aria-hidden="true" />
         Buka Sirkulasi
@@ -134,10 +134,10 @@ const catalogStatusTotal = computed(() =>
         aria-label="Ringkasan Metrik Operasional"
         class="grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
       >
-        <!-- Card 1: Jumlah Judul (#2563EB) -->
+        <!-- Card 1: Jumlah Judul (#008037) -->
         <RouterLink
           to="/backoffice/catalogs"
-          class="block rounded-xl border border-[#2563EB] bg-[#2563EB] p-5 text-white shadow-xs transition hover:border-[#1D4ED8] hover:bg-[#1D4ED8]"
+          class="block rounded-xl border border-[#008037] bg-[#008037] p-5 text-white shadow-xs transition hover:border-[#006B2E] hover:bg-[#006B2E]"
         >
           <p class="text-[13px] font-medium text-blue-100">Jumlah Judul</p>
           <p class="mt-1.5 text-3xl font-semibold tabular-nums">

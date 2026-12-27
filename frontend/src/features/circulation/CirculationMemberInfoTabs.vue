@@ -18,7 +18,7 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
         <button
           type="button"
           class="border-b-2 px-3 py-2 text-xs font-semibold transition"
-          :class="activeTab === 'detail' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
+          :class="activeTab === 'detail' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
           @click="activeTab = 'detail'"
         >
           Detail Anggota
@@ -26,7 +26,7 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
         <button
           type="button"
           class="border-b-2 px-3 py-2 text-xs font-semibold transition"
-          :class="activeTab === 'locations' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
+          :class="activeTab === 'locations' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
           @click="activeTab = 'locations'"
         >
           Lokasi Anggota
@@ -34,7 +34,7 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
         <button
           type="button"
           class="border-b-2 px-3 py-2 text-xs font-semibold transition"
-          :class="activeTab === 'categories' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
+          :class="activeTab === 'categories' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
           @click="activeTab = 'categories'"
         >
           Kategori Koleksi
@@ -42,7 +42,7 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
         <button
           type="button"
           class="border-b-2 px-3 py-2 text-xs font-semibold transition"
-          :class="activeTab === 'history' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
+          :class="activeTab === 'history' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'"
           @click="activeTab = 'history'"
         >
           Histori Peminjaman
@@ -68,7 +68,7 @@ const activeTab = ref<'detail' | 'locations' | 'categories' | 'history'>('detail
           <div><dt class="text-slate-400">Masa Berlaku Anggota</dt><dd class="font-mono">{{ eligibility.member.end_date || '-' }}</dd></div>
           <div>
             <dt class="text-slate-400">Sisa Kuota Pinjam</dt>
-            <dd class="font-semibold text-[#2563EB]">{{ eligibility.member.remaining_quota }} / {{ eligibility.member.max_quota }} koleksi</dd>
+            <dd class="font-semibold text-[#008037]">{{ eligibility.member.remaining_quota }} / {{ eligibility.member.max_quota }} koleksi</dd>
           </div>
           <div>
             <dt class="text-slate-400">Status</dt>

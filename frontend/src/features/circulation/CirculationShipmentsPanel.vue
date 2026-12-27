@@ -71,7 +71,7 @@ function printPage(): void {
         </div>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]"
           @click="mode = 'detail'"
         >
           <ScanBarcode class="h-3.5 w-3.5" aria-hidden="true" />
@@ -112,7 +112,7 @@ function printPage(): void {
                   <div class="inline-flex items-center gap-1.5">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-[#2563EB] hover:bg-blue-100"
+                      class="inline-flex items-center gap-1 rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] px-2.5 py-1 text-xs font-medium text-[#008037] hover:bg-[#D1EAD9]"
                       @click="mode = 'detail'"
                     >
                       <Eye class="h-3.5 w-3.5" aria-hidden="true" />
@@ -190,12 +190,12 @@ function printPage(): void {
           type="text"
           required
           placeholder="Enter No.Barcode..."
-          class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
         <button
           type="submit"
           :disabled="verifyMutation.isPending.value"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
         >
           <Loader2 v-if="verifyMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
           <span>Ok</span>

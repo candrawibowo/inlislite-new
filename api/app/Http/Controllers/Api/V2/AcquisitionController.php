@@ -421,6 +421,14 @@ class AcquisitionController extends Controller
             return ApiResponse::error('NOT_FOUND', 'Eksemplar koleksi tidak ditemukan.', 404);
         }
 
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $collection->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap koleksi PPKS Medan.',
+                403
+            );
+        }
+
         if ($collection->QuarantinedAt !== null) {
             return ApiResponse::error(
                 'COLLECTION_QUARANTINED',
@@ -692,6 +700,14 @@ class AcquisitionController extends Controller
         $collection = Collection::with('catalog')->find($id);
         if (! $collection) {
             return ApiResponse::error('NOT_FOUND', 'Eksemplar koleksi tidak ditemukan.', 404);
+        }
+
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $collection->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap koleksi PPKS Medan.',
+                403
+            );
         }
 
         if ($collection->Status_id === Collection::STATUS_LOANED) {

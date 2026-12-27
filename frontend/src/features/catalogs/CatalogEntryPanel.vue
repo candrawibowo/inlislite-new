@@ -447,7 +447,7 @@ function inputClass(field: ValidatableField, extra = ''): string {
   const base = 'w-full rounded-lg border px-3 py-2 text-xs outline-none transition'
   const state = fieldErrors[field]
     ? 'border-amber-500 bg-amber-50/40 text-slate-900 focus:border-amber-600 focus:ring-1 focus:ring-amber-500/40 dark:border-amber-500/80 dark:bg-amber-950/20 dark:text-slate-100'
-    : 'border-slate-300 bg-white focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950'
+    : 'border-slate-300 bg-white focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950'
   return [base, state, extra].filter(Boolean).join(' ')
 }
 
@@ -716,7 +716,7 @@ function goFinish() {
         <button
           type="button"
           :disabled="createMutation.isPending.value"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
           @click="submitForm"
         >
           <Save class="h-3.5 w-3.5" />
@@ -727,7 +727,7 @@ function goFinish() {
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           @click="showPickTitleModal = true"
         >
-          <BookCopy class="h-3.5 w-3.5 text-[#2563EB]" />
+          <BookCopy class="h-3.5 w-3.5 text-[#008037]" />
           Salin Judul
         </button>
         <button
@@ -735,7 +735,7 @@ function goFinish() {
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
           @click="showCopyFromModal = true"
         >
-          <Copy class="h-3.5 w-3.5 text-[#2563EB]" />
+          <Copy class="h-3.5 w-3.5 text-[#008037]" />
           Salin Katalog dari
         </button>
         <button
@@ -749,7 +749,7 @@ function goFinish() {
 
       <div class="flex items-center gap-3">
         <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-          <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB]" />
+          <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#008037]" />
           Tampil di OPAC
         </label>
         <StatusBadge :variant="isRda ? 'primary' : 'neutral'" :label="isRda ? 'Mode RDA' : 'Mode AACR2'" />
@@ -784,7 +784,7 @@ function goFinish() {
         <label class="text-xs font-bold text-slate-700 dark:text-slate-200 sm:col-span-2">Jenis Bahan</label>
         <select
           v-model="form.worksheet_name"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
           <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">{{ ws.label }}</option>
         </select>
@@ -798,7 +798,7 @@ function goFinish() {
         class="flex w-full items-center justify-between bg-slate-50 px-5 py-3.5 text-left dark:bg-slate-800/60"
         @click="openBibliografis = !openBibliografis"
       >
-        <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Data Bibliografis</span>
+        <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Data Bibliografis</span>
         <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="openBibliografis ? 'rotate-180' : ''" />
       </button>
 
@@ -807,10 +807,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.judul = !sectionOpen.judul"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">Judul</span>
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">Judul</span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.judul ? 'rotate-180' : ''" />
           </button>
 
@@ -841,7 +841,7 @@ function goFinish() {
                 <select
                   id="catalog-field-title-prefix"
                   v-model="form.title_prefix"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 >
                   <option value="">--Tidak diawali--</option>
                   <option v-for="item in kataSandangOptions" :key="item.value" :value="item.value">
@@ -906,7 +906,7 @@ function goFinish() {
                 <input
                   v-model="formerTitles[fIdx]"
                   placeholder="Masukkan Judul Sebelumnya..."
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 />
                 <button
                   v-if="formerTitles.length > 1"
@@ -926,10 +926,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.pengarang = !sectionOpen.pengarang"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               {{ isRda ? 'Kreator' : 'Tajuk Pengarang' }}
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.pengarang ? 'rotate-180' : ''" />
@@ -946,7 +946,7 @@ function goFinish() {
                 <div class="sm:col-span-3">
                   <select
                     v-model="form.author_tag"
-                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                     @change="handleMainAuthorTagChange"
                   >
                     <option v-for="opt in mainAuthorTagOptions" :key="opt.value" :value="opt.value">
@@ -968,7 +968,7 @@ function goFinish() {
                 <div v-if="isRda" class="sm:col-span-3">
                   <select
                     v-model="form.relator_term"
-                    class="w-full rounded-lg border border-blue-300 bg-blue-50/40 px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-blue-800 dark:bg-slate-950"
+                    class="w-full rounded-lg border border-blue-300 bg-[#E6F4EC]/40 px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-blue-800 dark:bg-slate-950"
                   >
                     <option v-for="rt in relatorTerms" :key="rt" :value="rt">{{ rt }}</option>
                   </select>
@@ -989,7 +989,7 @@ function goFinish() {
                     type="radio"
                     name="main-author-type"
                     :value="opt"
-                    class="h-3.5 w-3.5 text-[#2563EB]"
+                    class="h-3.5 w-3.5 text-[#008037]"
                   />
                   <span>{{ opt }}</span>
                 </label>
@@ -1021,7 +1021,7 @@ function goFinish() {
                   <div class="sm:col-span-3">
                     <select
                       v-model="row.tag"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
                       @change="handleAdditionalAuthorTagChange(row)"
                     >
                       <option v-for="opt in additionalAuthorTagOptions" :key="opt.value" :value="opt.value">
@@ -1033,13 +1033,13 @@ function goFinish() {
                     <input
                       v-model="row.name"
                       :placeholder="isRda ? 'Masukkan Kreator Tambahan...' : 'Masukkan Tajuk Pengarang Tambahan...'"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
                     />
                   </div>
                   <div v-if="isRda" class="sm:col-span-3">
                     <select
                       v-model="row.relator_term"
-                      class="w-full rounded-lg border border-blue-300 bg-blue-50/40 px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-blue-800 dark:bg-slate-900"
+                      class="w-full rounded-lg border border-blue-300 bg-[#E6F4EC]/40 px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-blue-800 dark:bg-slate-900"
                     >
                       <option v-for="rt in relatorTerms" :key="rt" :value="rt">{{ rt }}</option>
                     </select>
@@ -1067,7 +1067,7 @@ function goFinish() {
                       type="radio"
                       :name="`add-author-type-${idx}`"
                       :value="opt"
-                      class="h-3.5 w-3.5 text-[#2563EB]"
+                      class="h-3.5 w-3.5 text-[#008037]"
                     />
                     <span>{{ opt }}</span>
                   </label>
@@ -1081,10 +1081,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.penerbitan = !sectionOpen.penerbitan"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               {{ isRda ? 'Penerbitan / Publikasi' : 'Penerbitan' }}
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.penerbitan ? 'rotate-180' : ''" />
@@ -1194,7 +1194,7 @@ function goFinish() {
                   <input
                     v-model="formerFrequencies[ffIdx]"
                     placeholder="Masukkan Frekuensi Publikasi Sebelumnya..."
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   />
                   <button
                     v-if="formerFrequencies.length > 1"
@@ -1261,7 +1261,7 @@ function goFinish() {
                         type="radio"
                         name="subject-type"
                         :value="opt"
-                        class="h-3.5 w-3.5 text-[#2563EB]"
+                        class="h-3.5 w-3.5 text-[#008037]"
                       />
                       <span>{{ opt }}</span>
                     </label>
@@ -1336,10 +1336,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.deskripsiFisik = !sectionOpen.deskripsiFisik"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               Deskripsi Fisik
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.deskripsiFisik ? 'rotate-180' : ''" />
@@ -1426,19 +1426,19 @@ function goFinish() {
         </div>
 
         <!-- COLLAPSIBLE KHUSUS RDA: JENIS ISI (336), JENIS MEDIA (337), JENIS WADAH (338) -->
-        <div v-if="isRda" class="overflow-hidden rounded-lg border border-blue-200 dark:border-blue-900/50">
+        <div v-if="isRda" class="overflow-hidden rounded-lg border border-[#B3DFC5] dark:border-blue-900/50">
           <button
             type="button"
-            class="flex w-full items-center justify-between bg-blue-50/60 px-4 py-2.5 text-left dark:bg-blue-950/30"
+            class="flex w-full items-center justify-between bg-[#E6F4EC]/60 px-4 py-2.5 text-left dark:bg-blue-950/30"
             @click="sectionOpen.rda = !sectionOpen.rda"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#008037] dark:text-emerald-400">
               Karakteristik Sumber Daya (RDA)
             </span>
-            <ChevronDown class="h-4 w-4 text-[#2563EB] transition-transform" :class="sectionOpen.rda ? 'rotate-180' : ''" />
+            <ChevronDown class="h-4 w-4 text-[#008037] transition-transform" :class="sectionOpen.rda ? 'rotate-180' : ''" />
           </button>
 
-          <div v-if="sectionOpen.rda" class="grid grid-cols-1 gap-3 bg-blue-50/20 p-4 dark:bg-blue-950/10 sm:grid-cols-3">
+          <div v-if="sectionOpen.rda" class="grid grid-cols-1 gap-3 bg-[#E6F4EC]/20 p-4 dark:bg-blue-950/10 sm:grid-cols-3">
             <div>
               <label class="mb-1 block text-xs font-semibold">Jenis Isi (Content Type)</label>
               <select v-model="form.content_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs dark:border-slate-700 dark:bg-slate-950">
@@ -1464,10 +1464,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.catatan = !sectionOpen.catatan"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               Catatan
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.catatan ? 'rotate-180' : ''" />
@@ -1484,7 +1484,7 @@ function goFinish() {
                   v-model="noteRow.text"
                   rows="2"
                   placeholder="Masukkan Catatan..."
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 />
                 <button
                   v-if="notesList.length > 1"
@@ -1507,7 +1507,7 @@ function goFinish() {
                     type="radio"
                     :name="`note-tag-${nIdx}`"
                     :value="opt.tag"
-                    class="h-3.5 w-3.5 text-[#2563EB]"
+                    class="h-3.5 w-3.5 text-[#008037]"
                   />
                   <span>{{ opt.label }}</span>
                 </label>
@@ -1520,10 +1520,10 @@ function goFinish() {
         <div v-if="!isSerial" class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.atributMonograf = !sectionOpen.atributMonograf"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               Bahasa, Bentuk Karya Tulis &amp; Kelompok Sasaran
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.atributMonograf ? 'rotate-180' : ''" />
@@ -1535,7 +1535,7 @@ function goFinish() {
               <select
                 id="catalog-field-language"
                 v-model="form.language"
-                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               >
                 <option v-for="lang in languageOptions" :key="lang" :value="lang">{{ lang }}</option>
               </select>
@@ -1545,7 +1545,7 @@ function goFinish() {
               <select
                 id="catalog-field-literary-form"
                 v-model="form.literary_form"
-                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               >
                 <option v-for="lf in literaryFormOptions" :key="lf" :value="lf">{{ lf }}</option>
               </select>
@@ -1555,7 +1555,7 @@ function goFinish() {
               <select
                 id="catalog-field-target-audience"
                 v-model="form.target_audience"
-                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               >
                 <option v-for="ta in targetAudienceOptions" :key="ta" :value="ta">{{ ta }}</option>
               </select>
@@ -1567,10 +1567,10 @@ function goFinish() {
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
           <button
             type="button"
-            class="flex w-full items-center justify-between border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-left transition-colors hover:bg-blue-50 dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
+            class="flex w-full items-center justify-between border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-left transition-colors hover:bg-[#E6F4EC] dark:border-slate-700/80 dark:bg-blue-950/40 dark:hover:bg-blue-950/60"
             @click="sectionOpen.lokasiDaring = !sectionOpen.lokasiDaring"
           >
-            <span class="text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:text-blue-300">
+            <span class="text-xs font-bold uppercase tracking-wider text-[#005223] dark:text-emerald-300">
               Lokasi Koleksi Daring
             </span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="sectionOpen.lokasiDaring ? 'rotate-180' : ''" />
@@ -1591,7 +1591,7 @@ function goFinish() {
                   :class="
                     onlineLocationErrors[uIdx]
                       ? 'border-amber-500 bg-amber-50/40 text-slate-900 focus:border-amber-600 focus:ring-1 focus:ring-amber-500/40 dark:border-amber-500/80 dark:bg-amber-950/20 dark:text-slate-100'
-                      : 'border-slate-300 bg-white focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950'
+                      : 'border-slate-300 bg-white focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950'
                   "
                   @input="onlineLocationErrors[uIdx] && validateOnlineLocation(uIdx)"
                   @blur="validateOnlineLocation(uIdx)"
@@ -1641,7 +1641,7 @@ function goFinish() {
               <p class="text-xs font-semibold">{{ cat.title }}</p>
               <p class="text-[11px] text-slate-500">{{ cat.author ?? '-' }} • {{ cat.bibid }}</p>
             </div>
-            <span class="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">Pilih</span>
+            <span class="rounded bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-semibold text-[#008037]">Pilih</span>
           </button>
         </div>
       </div>
@@ -1661,7 +1661,7 @@ function goFinish() {
           <button
             type="button"
             class="rounded-lg px-3 py-1.5 text-xs font-semibold"
-            :class="copyMode === 'internal' ? 'bg-[#2563EB] text-white' : 'border border-slate-300 text-slate-600'"
+            :class="copyMode === 'internal' ? 'bg-[#008037] text-white' : 'border border-slate-300 text-slate-600'"
             @click="copyMode = 'internal'"
           >
             Dari Katalog Terdaftar
@@ -1669,7 +1669,7 @@ function goFinish() {
           <button
             type="button"
             class="rounded-lg px-3 py-1.5 text-xs font-semibold"
-            :class="copyMode === 'marc' ? 'bg-[#2563EB] text-white' : 'border border-slate-300 text-slate-600'"
+            :class="copyMode === 'marc' ? 'bg-[#008037] text-white' : 'border border-slate-300 text-slate-600'"
             @click="copyMode = 'marc'"
           >
             Dari Rekod MARC21
@@ -1690,7 +1690,7 @@ function goFinish() {
                 <p class="text-xs font-semibold">{{ cat.title }}</p>
                 <p class="text-[11px] text-slate-500">{{ cat.author ?? '-' }} • {{ cat.bibid }}</p>
               </div>
-              <span class="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">Salin</span>
+              <span class="rounded bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-semibold text-[#008037]">Salin</span>
             </button>
           </div>
         </template>
@@ -1705,7 +1705,7 @@ function goFinish() {
           <div class="flex justify-end">
             <button
               type="button"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
               @click="applyMarcTextToForm"
             >
               <Check class="h-3.5 w-3.5" />

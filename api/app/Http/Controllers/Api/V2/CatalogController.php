@@ -349,6 +349,14 @@ class CatalogController extends Controller
             return ApiResponse::error('CATALOG_NOT_FOUND', 'Katalog tidak ditemukan.', 404);
         }
 
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $catalog->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap katalog PPKS Medan.',
+                403
+            );
+        }
+
         $data = $request->validate([
             'worksheet_id' => ['sometimes', 'nullable', 'integer', 'between:1,6'],
             'worksheet_name' => ['sometimes', 'nullable', 'string', 'max:120'],
@@ -409,11 +417,19 @@ class CatalogController extends Controller
         ], 'Metadata katalog berhasil diperbarui');
     }
 
-    public function publish(int $id): JsonResponse
+    public function publish(Request $request, int $id): JsonResponse
     {
         $catalog = Catalog::find($id);
         if (! $catalog) {
             return ApiResponse::error('CATALOG_NOT_FOUND', 'Katalog tidak ditemukan.', 404);
+        }
+
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $catalog->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap katalog PPKS Medan.',
+                403
+            );
         }
 
         try {
@@ -436,6 +452,14 @@ class CatalogController extends Controller
         $catalog = Catalog::find($id);
         if (! $catalog) {
             return ApiResponse::error('CATALOG_NOT_FOUND', 'Katalog tidak ditemukan.', 404);
+        }
+
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $catalog->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap katalog PPKS Medan.',
+                403
+            );
         }
 
         $data = $request->validate([

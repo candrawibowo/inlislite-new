@@ -268,7 +268,7 @@ onBeforeUnmount(() => {
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -288,7 +288,7 @@ onBeforeUnmount(() => {
             class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             @click="openChangeLocation"
           >
-            <MapPin class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+            <MapPin class="h-3.5 w-3.5 text-[#008037]" aria-hidden="true" />
             <span class="hidden sm:inline">{{ savedLocation.location }}</span>
             <span class="text-slate-400">|</span>
             <span>Ganti Lokasi</span>
@@ -311,7 +311,7 @@ onBeforeUnmount(() => {
         v-if="loadingLocations"
         class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
       >
-        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#2563EB]" aria-hidden="true" />
+        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#008037]" aria-hidden="true" />
         <p class="mt-3 text-sm text-slate-500">Memuat daftar lokasi layanan...</p>
       </div>
 
@@ -321,7 +321,7 @@ onBeforeUnmount(() => {
         class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
             <Building2 class="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -341,7 +341,7 @@ onBeforeUnmount(() => {
               id="location-library"
               v-model="selectedLibrary"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option v-for="lib in libraries" :key="lib.name" :value="lib.name">
                 {{ lib.name }}
@@ -357,7 +357,7 @@ onBeforeUnmount(() => {
               id="location-room"
               v-model="selectedLocation"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option v-for="loc in availableLocations" :key="loc" :value="loc">
                 {{ loc }}
@@ -376,7 +376,7 @@ onBeforeUnmount(() => {
             </button>
             <button
               type="submit"
-              class="inline-flex items-center gap-2 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+              class="inline-flex items-center gap-2 rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B2E]"
             >
               Simpan
             </button>
@@ -398,7 +398,7 @@ onBeforeUnmount(() => {
 
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Dibaca Hari Ini (Eksemplar)</p>
-            <p class="mt-1 text-2xl font-bold text-[#2563EB]">{{ stats.eksemplar_today }}</p>
+            <p class="mt-1 text-2xl font-bold text-[#008037]">{{ stats.eksemplar_today }}</p>
             <p class="text-xs text-slate-500 dark:text-slate-400">Total pemanfaatan eksemplar</p>
           </div>
 
@@ -415,7 +415,7 @@ onBeforeUnmount(() => {
           class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
         >
           <div class="mx-auto max-w-lg text-center">
-            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+            <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
               <UserCheck class="h-6 w-6" aria-hidden="true" />
             </div>
             <h1 class="mt-4 text-xl font-semibold tracking-tight">Pindai Kartu Anggota</h1>
@@ -436,12 +436,12 @@ onBeforeUnmount(() => {
                     type="text"
                     autocomplete="off"
                     placeholder="Contoh: 20260001"
-                    class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   />
                   <button
                     type="submit"
                     :disabled="checkingMember"
-                    class="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                    class="inline-flex items-center gap-1.5 rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B2E] disabled:opacity-60"
                   >
                     <Search class="h-4 w-4" aria-hidden="true" />
                     {{ checkingMember ? 'Memeriksa...' : 'Cek' }}
@@ -496,7 +496,7 @@ onBeforeUnmount(() => {
                 <UserRound v-else class="h-7 w-7" aria-hidden="true" />
               </div>
               <div>
-                <span class="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-[11px] font-semibold text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300">
+                <span class="inline-flex items-center rounded-full bg-[#E6F4EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300">
                   {{ activeVisitor.isMember ? `Anggota • ${activeVisitor.member?.member_no}` : 'Pengunjung Non-Anggota' }}
                 </span>
                 <h2 class="mt-1 text-base font-semibold text-slate-900 dark:text-slate-100">
@@ -531,13 +531,13 @@ onBeforeUnmount(() => {
                     type="text"
                     autocomplete="off"
                     placeholder="Pindai atau ketik Nomor Barcode Koleksi..."
-                    class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+                    class="w-full rounded-xl border border-slate-300 bg-white py-2.5 pl-10 pr-4 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
                   />
                 </div>
                 <button
                   type="submit"
                   :disabled="scanningBook"
-                  class="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                  class="inline-flex items-center gap-1.5 rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B2E] disabled:opacity-60"
                 >
                   <BookOpen class="h-4 w-4" aria-hidden="true" />
                   {{ scanningBook ? 'Menyimpan...' : 'Simpan' }}

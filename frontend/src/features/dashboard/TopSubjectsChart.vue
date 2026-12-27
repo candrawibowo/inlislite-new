@@ -27,7 +27,7 @@ const totalAll = computed(() => props.subjects.reduce((sum, s) => sum + s.total,
         </span>
       </div>
       <progress
-        class="bar-track block h-1.5 w-full text-[#2563EB] dark:text-blue-400"
+        class="bar-track block h-1.5 w-full text-[#008037] dark:text-emerald-400"
         :value="item.total"
         :max="maxCount"
         :aria-label="`${item.subject}: ${item.total} judul`"

@@ -55,7 +55,7 @@ const visiblePages = computed(() => {
         <span>Tampilkan:</span>
         <select
           :value="resolvedPerPage"
-          class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
+          class="rounded-md border border-slate-200 bg-white px-2 py-1 text-xs font-medium text-slate-800 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100"
           @change="emit('update:perPage', Number(($event.target as HTMLSelectElement).value))"
         >
           <option v-for="opt in perPageOptions" :key="opt" :value="opt">{{ opt }}</option>
@@ -82,7 +82,7 @@ const visiblePages = computed(() => {
         class="inline-flex h-8 min-w-8 items-center justify-center rounded-lg border px-2 font-semibold tabular-nums transition-colors"
         :class="
           p === page
-            ? 'border-[#2563EB] bg-[#2563EB] text-white'
+            ? 'border-[#008037] bg-[#008037] text-white'
             : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
         "
         @click="emit('update:page', p)"

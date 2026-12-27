@@ -1,4 +1,4 @@
-<script setup lang="ts">
+f<script setup lang="ts">
 import { computed, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
@@ -96,7 +96,7 @@ function printPage(): void {
       <form class="flex flex-1 flex-wrap items-center gap-2" @submit.prevent="submitSearch">
         <select
           v-model="criteria"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         >
           <option value="all">-Pilih Kriteria-</option>
           <option value="member_no">No. Anggota</option>
@@ -112,13 +112,13 @@ function printPage(): void {
             v-model="searchInput"
             type="search"
             placeholder="Kata kunci pencarian..."
-            class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
         <button
           type="submit"
-          class="rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+          class="rounded-lg bg-[#008037] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
         >
           Cari
         </button>
@@ -169,7 +169,7 @@ function printPage(): void {
             </tr>
             <tr v-for="row in query.data.value?.data ?? []" :key="row.id" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
               <td class="px-4 py-3">
-                <button type="button" class="font-mono font-semibold text-[#2563EB] hover:underline" @click="openDetail(row)">
+                <button type="button" class="font-mono font-semibold text-[#008037] hover:underline" @click="openDetail(row)">
                   {{ row.loan_id }}
                 </button>
                 <p class="text-[11px] text-slate-600 dark:text-slate-300">
@@ -240,7 +240,7 @@ function printPage(): void {
         <div class="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
           <button
             type="button"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
             @click="printPage"
           >
             <Printer class="h-3.5 w-3.5" aria-hidden="true" />

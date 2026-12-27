@@ -35,7 +35,7 @@ const meta = computed(() => props.data?.meta)
     <div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-white px-4 py-2.5 dark:border-slate-800 dark:bg-slate-900">
       <div class="flex flex-wrap items-center gap-2 text-xs text-slate-600 dark:text-slate-300">
         <span class="font-medium text-slate-900 dark:text-white">Hasil Telusur:</span>
-        <span class="rounded-full bg-blue-50 px-2.5 py-0.5 font-medium text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300">
+        <span class="rounded-full bg-[#E6F4EC] px-2.5 py-0.5 font-medium text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300">
           {{ activeFilterLabel }}
         </span>
       </div>
@@ -56,7 +56,7 @@ const meta = computed(() => props.data?.meta)
         class="rounded-full px-3 py-1 text-xs font-medium transition"
         :class="
           selectedCategory === ''
-            ? 'bg-[#2563EB] text-white'
+            ? 'bg-[#008037] text-white'
             : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
         "
         @click="emit('update:category', '')"
@@ -70,7 +70,7 @@ const meta = computed(() => props.data?.meta)
         class="rounded-full px-3 py-1 text-xs font-medium transition"
         :class="
           selectedCategory === cat.name
-            ? 'bg-[#2563EB] text-white'
+            ? 'bg-[#008037] text-white'
             : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
         "
         @click="emit('update:category', cat.name)"
@@ -90,7 +90,7 @@ const meta = computed(() => props.data?.meta)
         <button
           type="button"
           class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition"
-          :class="viewMode === 'list' ? 'bg-[#2563EB] text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+          :class="viewMode === 'list' ? 'bg-[#008037] text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
           @click="viewMode = 'list'"
         >
           <LayoutList class="h-3.5 w-3.5" aria-hidden="true" />
@@ -99,7 +99,7 @@ const meta = computed(() => props.data?.meta)
         <button
           type="button"
           class="inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition"
-          :class="viewMode === 'grid' ? 'bg-[#2563EB] text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
+          :class="viewMode === 'grid' ? 'bg-[#008037] text-white' : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
           @click="viewMode = 'grid'"
         >
           <Columns2 class="h-3.5 w-3.5" aria-hidden="true" />
@@ -136,7 +136,7 @@ const meta = computed(() => props.data?.meta)
       </p>
       <button
         type="button"
-        class="mt-3 rounded-lg bg-[#2563EB] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+        class="mt-3 rounded-lg bg-[#008037] px-3.5 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E]"
         @click="emit('reset')"
       >
         Kembali ke Pencarian Awal
@@ -152,7 +152,7 @@ const meta = computed(() => props.data?.meta)
       <article
         v-for="item in items"
         :key="item.id"
-        class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-[#2563EB]/40 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
+        class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-4 transition hover:border-[#008037]/40 hover:shadow-sm dark:border-slate-800 dark:bg-slate-900"
       >
         <div>
           <div class="flex flex-wrap items-start justify-between gap-2">
@@ -160,7 +160,7 @@ const meta = computed(() => props.data?.meta)
               <span
                 v-for="cat in item.categories"
                 :key="cat"
-                class="rounded-md bg-blue-50 px-2 py-0.5 text-[11px] font-medium text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300"
+                class="rounded-md bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-medium text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300"
               >
                 {{ cat }}
               </span>
@@ -185,7 +185,7 @@ const meta = computed(() => props.data?.meta)
           </div>
 
           <h3 class="mt-2.5 text-sm font-semibold leading-snug text-slate-900 dark:text-white">
-            <RouterLink :to="`/opac/${item.id}`" class="hover:text-[#2563EB] hover:underline">
+            <RouterLink :to="`/opac/${item.id}`" class="hover:text-[#008037] hover:underline">
               {{ item.title }}
             </RouterLink>
           </h3>
@@ -214,7 +214,7 @@ const meta = computed(() => props.data?.meta)
               class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg border px-2.5 text-xs font-medium transition"
               :class="
                 isInTampung(item.id)
-                  ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                  ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300'
                   : 'border-slate-200 text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
               "
               @click="toggleTampung({ id: item.id, bibid: item.bibid, title: item.title, author: item.author, call_number: item.call_number })"
@@ -226,7 +226,7 @@ const meta = computed(() => props.data?.meta)
 
             <RouterLink
               :to="`/opac/${item.id}`"
-              class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white transition hover:bg-[#1D4ED8]"
+              class="inline-flex h-8 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-[#008037] px-3 text-xs font-medium text-white transition hover:bg-[#006B2E]"
             >
               <Eye class="h-3.5 w-3.5" aria-hidden="true" />
               <span>Lihat Detail</span>

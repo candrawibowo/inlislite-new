@@ -117,7 +117,7 @@ function confirmClearBasket() {
     <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
       <div>
         <h2 class="flex items-center gap-2 text-base font-bold">
-          <ShoppingBasket class="h-4 w-4 text-[#2563EB]" />
+          <ShoppingBasket class="h-4 w-4 text-[#008037]" />
           Keranjang Koleksi ({{ props.items.length }})
         </h2>
         <p class="text-xs text-slate-500">Kumpulan eksemplar terpilih dari Daftar Koleksi untuk tindak lanjut cetak label, ubah OPAC, atau karantina.</p>
@@ -130,7 +130,7 @@ function confirmClearBasket() {
             type="search"
             placeholder="Cari barcode, judul, lokasi..."
             aria-label="Cari keranjang koleksi"
-            class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
 
@@ -162,9 +162,9 @@ function confirmClearBasket() {
       v-if="selectedIds.length > 0"
       role="region"
       aria-label="Aksi massal keranjang koleksi"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/90 px-4 py-2.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/50"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/90 px-4 py-2.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/50"
     >
-      <p class="font-semibold text-blue-900 dark:text-blue-200">{{ selectedIds.length }} koleksi dipilih</p>
+      <p class="font-semibold text-blue-900 dark:text-emerald-200">{{ selectedIds.length }} koleksi dipilih</p>
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -186,7 +186,7 @@ function confirmClearBasket() {
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 font-medium text-[#2563EB] hover:bg-blue-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300"
+          class="inline-flex items-center gap-1 rounded-lg border border-blue-300 bg-white px-2.5 py-1.5 font-medium text-[#008037] hover:bg-[#E6F4EC] dark:border-blue-800 dark:bg-slate-900 dark:text-emerald-300"
           @click="emit('printLabels', [...selectedIds])"
         >
           <Printer class="h-3.5 w-3.5" />
@@ -222,7 +222,7 @@ function confirmClearBasket() {
                 type="checkbox"
                 :checked="allVisibleSelected"
                 aria-label="Pilih semua koleksi di keranjang"
-                class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]"
                 @change="toggleSelectAll"
               />
             </th>
@@ -249,14 +249,14 @@ function confirmClearBasket() {
                 type="checkbox"
                 :checked="selectedIds.includes(item.id)"
                 :aria-label="`Pilih koleksi ${item.barcode}`"
-                class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]"
                 @change="toggleSelectRow(item.id)"
               />
             </td>
             <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-500">
               {{ (pager.page.value - 1) * pager.perPage.value + idx + 1 }}
             </td>
-            <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB]">
+            <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037]">
               <RouterLink :to="`/backoffice/acquisitions/collections/${item.id}`" class="hover:underline">
                 {{ item.barcode }}
               </RouterLink>
@@ -304,7 +304,7 @@ function confirmClearBasket() {
         <select
           id="basket-per-page"
           v-model.number="pager.perPage.value"
-          class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
         >
           <option :value="10">10 / hal</option>
           <option :value="25">25 / hal</option>

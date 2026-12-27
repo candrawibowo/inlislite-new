@@ -131,7 +131,7 @@ const services: PortalServiceItem[] = [
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -158,7 +158,7 @@ const services: PortalServiceItem[] = [
 
           <RouterLink
             to="/backoffice"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-[#1D4ED8]"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white shadow-xs transition hover:bg-[#006B2E]"
           >
             <ShieldCheck class="h-3.5 w-3.5" aria-hidden="true" />
             <span>{{ auth.isAuthenticated ? 'Buka Back Office' : 'Login Petugas' }}</span>
@@ -172,7 +172,7 @@ const services: PortalServiceItem[] = [
       <div class="overflow-hidden rounded-2xl border border-slate-200/90 bg-white/95 shadow-[0_20px_50px_-15px_rgba(15,23,42,0.12)] dark:border-slate-800 dark:bg-slate-900/95">
         <!-- Header Card -->
         <div class="border-b border-slate-200/80 px-6 py-4 dark:border-slate-800">
-          <p class="text-xs font-semibold uppercase tracking-wider text-[#2563EB] dark:text-blue-400">
+          <p class="text-xs font-semibold uppercase tracking-wider text-[#008037] dark:text-emerald-400">
             Welcome to Iopri Library
           </p>
           <h1 class="mt-0.5 text-lg font-semibold tracking-tight text-slate-900 dark:text-white">
@@ -192,7 +192,7 @@ const services: PortalServiceItem[] = [
             class="group relative flex flex-col justify-between p-5 transition-colors duration-150"
             :class="
               item.accent
-                ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                ? 'bg-[#008037] text-white hover:bg-[#006B2E]'
                 : 'bg-white text-slate-900 hover:bg-slate-50/90 dark:bg-slate-900 dark:text-slate-100 dark:hover:bg-slate-800/70'
             "
           >
@@ -202,7 +202,7 @@ const services: PortalServiceItem[] = [
                 :class="
                   item.accent
                     ? 'bg-white/15 text-white'
-                    : 'bg-slate-100 text-slate-700 group-hover:bg-blue-50 group-hover:text-[#2563EB] dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-blue-500/15 dark:group-hover:text-blue-400'
+                    : 'bg-slate-100 text-slate-700 group-hover:bg-[#E6F4EC] group-hover:text-[#008037] dark:bg-slate-800 dark:text-slate-300 dark:group-hover:bg-[#008037]/20 dark:group-hover:text-emerald-400'
                 "
               >
                 <component :is="item.icon" class="h-4 w-4" aria-hidden="true" />
@@ -217,7 +217,7 @@ const services: PortalServiceItem[] = [
                 </span>
                 <ArrowUpRight
                   class="h-4 w-4 transition-transform duration-150 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                  :class="item.accent ? 'text-blue-100' : 'text-slate-300 group-hover:text-[#2563EB] dark:text-slate-600 dark:group-hover:text-blue-400'"
+                  :class="item.accent ? 'text-[#E6F4EC]' : 'text-slate-300 group-hover:text-[#008037] dark:text-slate-600 dark:group-hover:text-emerald-400'"
                   aria-hidden="true"
                 />
               </div>
@@ -229,7 +229,7 @@ const services: PortalServiceItem[] = [
               </h2>
               <p
                 class="mt-1 line-clamp-2 text-xs leading-relaxed"
-                :class="item.accent ? 'text-blue-100' : 'text-slate-500 dark:text-slate-400'"
+                :class="item.accent ? 'text-[#E6F4EC]' : 'text-slate-500 dark:text-slate-400'"
               >
                 {{ item.subtitle }}
               </p>

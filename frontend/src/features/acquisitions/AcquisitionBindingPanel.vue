@@ -211,7 +211,7 @@ function toggleAddItemId(id: number) {
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h2 class="flex items-center gap-2 text-base font-bold">
-            <BookCopy class="h-4 w-4 text-[#2563EB]" />
+            <BookCopy class="h-4 w-4 text-[#008037]" />
             Jilid Koleksi
           </h2>
           <p class="text-xs text-slate-500">Kelompokkan beberapa eksemplar atau edisi serial menjadi satu bundel jilid.</p>
@@ -223,12 +223,12 @@ function toggleAddItemId(id: number) {
               v-model="search"
               type="search"
               placeholder="Cari ID Jilid, judul, barcode..."
-              class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
           <button
             type="button"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
             @click="openCreateModal"
           >
             <Plus class="h-3.5 w-3.5" />
@@ -255,7 +255,7 @@ function toggleAddItemId(id: number) {
               <td class="px-3 py-2.5 tabular-nums text-slate-500">
                 {{ (pager.page.value - 1) * pager.perPage.value + idx + 1 }}
               </td>
-              <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB]">
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037]">
                 {{ b.id_jilid }}
               </td>
               <td class="whitespace-nowrap px-3 py-2.5 tabular-nums">{{ b.tahun_jilid ?? '-' }}</td>
@@ -343,11 +343,11 @@ function toggleAddItemId(id: number) {
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold">Nomor Panggil Jilid *</label>
-              <input v-model="createForm.nomor_panggil_jilid" required placeholder="cth: JLD 633.851 PPK 2026" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs font-mono outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="createForm.nomor_panggil_jilid" required placeholder="cth: JLD 633.851 PPK 2026" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs font-mono outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold">Lokasi Ruang</label>
-              <input v-model="createForm.location_name" placeholder="Opsional (cth: Ruang Referensi)" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950" />
+              <input v-model="createForm.location_name" placeholder="Opsional (cth: Ruang Referensi)" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950" />
             </div>
           </div>
 
@@ -356,7 +356,7 @@ function toggleAddItemId(id: number) {
               <p class="text-xs font-semibold">Pilih Eksemplar untuk Dijilid ({{ selectedDraftItems.length }} dipilih)</p>
               <div class="relative w-64">
                 <Search class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" />
-                <input v-model="candidateSearch" type="search" placeholder="Cari barcode, judul, edisi..." class="h-8 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-2.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950" />
+                <input v-model="candidateSearch" type="search" placeholder="Cari barcode, judul, edisi..." class="h-8 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-2.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950" />
               </div>
             </div>
 
@@ -378,9 +378,9 @@ function toggleAddItemId(id: number) {
                     @click="toggleDraftItem(item)"
                   >
                     <td class="px-3 py-2">
-                      <input type="checkbox" :checked="isDraftSelected(item.id)" class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]" @click.stop="toggleDraftItem(item)" />
+                      <input type="checkbox" :checked="isDraftSelected(item.id)" class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]" @click.stop="toggleDraftItem(item)" />
                     </td>
-                    <td class="px-3 py-2 font-mono font-semibold text-[#2563EB]">{{ item.barcode }}</td>
+                    <td class="px-3 py-2 font-mono font-semibold text-[#008037]">{{ item.barcode }}</td>
                     <td class="px-3 py-2 font-mono">{{ item.no_induk ?? '-' }}</td>
                     <td class="px-3 py-2">
                       <p class="font-medium">{{ item.title ?? '-' }}</p>
@@ -400,7 +400,7 @@ function toggleAddItemId(id: number) {
             <button
               type="submit"
               :disabled="selectedDraftItems.length === 0 || !createForm.nomor_panggil_jilid.trim() || createMutation.isPending.value"
-              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+              class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
             >
               <Loader2 v-if="createMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
               Simpan Jilid ({{ selectedDraftItems.length }} eks)
@@ -415,7 +415,7 @@ function toggleAddItemId(id: number) {
       <div class="flex max-h-[90vh] w-full max-w-3xl flex-col rounded-2xl border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-900">
         <div class="flex items-center justify-between border-b border-slate-200 px-5 py-3.5 dark:border-slate-800">
           <div>
-            <h3 class="text-sm font-bold">Detail Jilid: <span class="font-mono text-[#2563EB]">{{ activeBundleId }}</span></h3>
+            <h3 class="text-sm font-bold">Detail Jilid: <span class="font-mono text-[#008037]">{{ activeBundleId }}</span></h3>
             <p class="text-[11px] text-slate-500">{{ detailQuery.data.value?.data.title ?? '-' }}</p>
           </div>
           <button type="button" aria-label="Tutup" class="rounded-lg p-1 hover:bg-slate-100 dark:hover:bg-slate-800" @click="closeDetail">
@@ -434,7 +434,7 @@ function toggleAddItemId(id: number) {
               <input v-model="editForm.location_name" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900" />
             </div>
             <div class="flex items-end sm:col-span-3">
-              <button type="submit" :disabled="updateMutation.isPending.value" class="h-9 w-full rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60">
+              <button type="submit" :disabled="updateMutation.isPending.value" class="h-9 w-full rounded-lg bg-[#008037] px-3 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60">
                 Simpan Perubahan
               </button>
             </div>
@@ -444,7 +444,7 @@ function toggleAddItemId(id: number) {
             <p class="text-xs font-semibold">Daftar Eksemplar dalam Jilid ({{ detailQuery.data.value?.data.items.length ?? 0 }} eks)</p>
             <button
               type="button"
-              class="inline-flex h-8 items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40"
+              class="inline-flex h-8 items-center gap-1 rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] px-3 text-xs font-semibold text-[#008037] hover:bg-[#D1EAD9] dark:border-blue-900 dark:bg-blue-950/40"
               @click="showAddItemsModal = !showAddItemsModal; candidateSearch = ''; addItemIds = []"
             >
               <Plus class="h-3.5 w-3.5" />
@@ -452,13 +452,13 @@ function toggleAddItemId(id: number) {
             </button>
           </div>
 
-          <div v-if="showAddItemsModal" class="space-y-2 rounded-lg border border-blue-200 bg-blue-50/40 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
+          <div v-if="showAddItemsModal" class="space-y-2 rounded-lg border border-[#B3DFC5] bg-[#E6F4EC]/40 p-3 dark:border-blue-900/50 dark:bg-blue-950/20">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <input v-model="candidateSearch" type="search" placeholder="Cari eksemplar bebas..." class="h-8 w-64 rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-900" />
               <button
                 type="button"
                 :disabled="addItemIds.length === 0 || addItemsMutation.isPending.value"
-                class="h-8 rounded-lg bg-[#2563EB] px-3 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                class="h-8 rounded-lg bg-[#008037] px-3 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
                 @click="addItemsMutation.mutate()"
               >
                 Tambahkan ({{ addItemIds.length }})
@@ -469,7 +469,7 @@ function toggleAddItemId(id: number) {
                 <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                   <tr v-for="cand in candidatesQuery.data.value?.data ?? []" :key="cand.id" class="cursor-pointer hover:bg-slate-50 dark:hover:bg-slate-800/50" @click="toggleAddItemId(cand.id)">
                     <td class="w-8 px-2.5 py-1.5"><input type="checkbox" :checked="addItemIds.includes(cand.id)" @click.stop="toggleAddItemId(cand.id)" /></td>
-                    <td class="px-2.5 py-1.5 font-mono font-semibold text-[#2563EB]">{{ cand.barcode }}</td>
+                    <td class="px-2.5 py-1.5 font-mono font-semibold text-[#008037]">{{ cand.barcode }}</td>
                     <td class="px-2.5 py-1.5">{{ cand.title ?? '-' }} <span v-if="cand.serial_edition" class="text-slate-500">({{ cand.serial_edition }})</span></td>
                   </tr>
                 </tbody>
@@ -492,7 +492,7 @@ function toggleAddItemId(id: number) {
               <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                 <tr v-for="(item, idx) in detailQuery.data.value?.data.items ?? []" :key="item.id">
                   <td class="px-3 py-2 tabular-nums text-slate-500">{{ idx + 1 }}</td>
-                  <td class="px-3 py-2 font-mono font-semibold text-[#2563EB]">{{ item.barcode }}</td>
+                  <td class="px-3 py-2 font-mono font-semibold text-[#008037]">{{ item.barcode }}</td>
                   <td class="px-3 py-2 font-mono">{{ item.no_induk ?? '-' }}</td>
                   <td class="px-3 py-2">{{ item.title ?? '-' }}</td>
                   <td class="px-3 py-2">{{ item.serial_edition ?? '-' }}</td>

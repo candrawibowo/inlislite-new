@@ -115,7 +115,7 @@ const deleteMutation = useMutation({
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="flex items-center gap-2 text-base font-bold">
-          <Building2 class="h-4 w-4 text-[#2563EB]" />
+          <Building2 class="h-4 w-4 text-[#008037]" />
           Daftar Nama Sumber Perolehan
         </h2>
         <p class="text-xs text-slate-500">Kelola daftar rekanan, penerbit, dan donatur sumber perolehan koleksi.</p>
@@ -127,12 +127,12 @@ const deleteMutation = useMutation({
             v-model="search"
             type="search"
             placeholder="Cari kode, nama sumber, alamat..."
-            class="rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
           @click="showForm && editingId === null ? resetForm() : openCreateForm()"
         >
           <Plus class="h-3.5 w-3.5" />
@@ -194,7 +194,7 @@ const deleteMutation = useMutation({
         <button
           type="submit"
           :disabled="saveMutation.isPending.value"
-          class="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          class="rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
         >
           {{ saveMutation.isPending.value ? 'Menyimpan...' : editingId !== null ? 'Simpan Perubahan' : 'Simpan' }}
         </button>
@@ -215,7 +215,7 @@ const deleteMutation = useMutation({
         </thead>
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
           <tr v-for="item in pager.paginatedItems.value" :key="item.id" class="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
-            <td class="px-3 py-2.5 font-mono font-semibold text-[#2563EB]">{{ item.code }}</td>
+            <td class="px-3 py-2.5 font-mono font-semibold text-[#008037]">{{ item.code }}</td>
             <td class="px-3 py-2.5 font-medium">{{ item.name }}</td>
             <td class="px-3 py-2.5 text-slate-600 dark:text-slate-300">{{ item.meta?.address || '-' }}</td>
             <td class="px-3 py-2.5 text-slate-600 dark:text-slate-300">{{ item.meta?.phone || '-' }}</td>

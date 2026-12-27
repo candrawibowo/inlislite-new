@@ -123,7 +123,7 @@ const deleteTargetCount = computed(() =>
           type="search"
           placeholder="Cari barcode, nomor induk, judul..."
           aria-label="Cari karantina koleksi"
-          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           @input="page = 1"
         />
       </div>
@@ -134,9 +134,9 @@ const deleteTargetCount = computed(() =>
       v-if="selectedIds.length > 0"
       role="region"
       aria-label="Aksi massal karantina koleksi"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/90 px-4 py-2.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/50"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/90 px-4 py-2.5 text-xs dark:border-blue-900/60 dark:bg-blue-950/50"
     >
-      <p class="font-semibold text-blue-900 dark:text-blue-200">{{ selectedIds.length }} koleksi dipilih</p>
+      <p class="font-semibold text-blue-900 dark:text-emerald-200">{{ selectedIds.length }} koleksi dipilih</p>
       <div class="flex flex-wrap items-center gap-2">
         <button
           type="button"
@@ -176,7 +176,7 @@ const deleteTargetCount = computed(() =>
                 type="checkbox"
                 :checked="allVisibleSelected"
                 aria-label="Pilih semua koleksi di karantina"
-                class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]"
                 @change="toggleSelectAll"
               />
             </th>
@@ -203,14 +203,14 @@ const deleteTargetCount = computed(() =>
                 type="checkbox"
                 :checked="selectedIds.includes(item.id)"
                 :aria-label="`Pilih koleksi ${item.barcode}`"
-                class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]"
+                class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]"
                 @change="toggleSelectRow(item.id)"
               />
             </td>
             <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-500">
               {{ (page - 1) * perPage + idx + 1 }}
             </td>
-            <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB]">
+            <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037]">
               <RouterLink :to="`/backoffice/acquisitions/collections/${item.id}`" class="hover:underline">
                 {{ item.barcode }}
               </RouterLink>
@@ -271,7 +271,7 @@ const deleteTargetCount = computed(() =>
         <select
           id="quarantine-per-page"
           v-model.number="perPage"
-          class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+          class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
           @change="page = 1"
         >
           <option :value="10">10 / hal</option>

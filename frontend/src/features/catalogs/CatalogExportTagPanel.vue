@@ -43,14 +43,14 @@ async function handleDownload() {
         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">Aksi</label>
         <select
           v-model="actionMode"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
         >
           <option value="EXPORT">Export Data Terpilih ({{ selectedIds.length }})</option>
           <option value="EXPORTALL">Export Semua Data</option>
         </select>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
           @click="handleDownload"
         >
           <Check class="h-3.5 w-3.5" />
@@ -64,7 +64,7 @@ async function handleDownload() {
           v-model="search"
           type="search"
           placeholder="Cari judul, pengarang, penerbit..."
-          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           @input="page = 1"
         />
       </div>
@@ -98,7 +98,7 @@ async function handleDownload() {
                   type="checkbox"
                   :checked="selectedIds.includes(c.id)"
                   :aria-label="`Pilih ${c.title}`"
-                  class="h-4 w-4 rounded border-slate-300 text-[#2563EB]"
+                  class="h-4 w-4 rounded border-slate-300 text-[#008037]"
                   @change="toggleSelect(c.id)"
                 />
               </td>

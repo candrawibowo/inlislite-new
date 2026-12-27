@@ -6,6 +6,7 @@ import { ScanBarcode, CheckCircle2, AlertCircle, Trash2, Loader2, Printer, X } f
 import { circulationService } from '@/services/circulationService'
 import { ApiClientError } from '@/services/apiClient'
 import StatusBadge from '@/components/StatusBadge.vue'
+import { createScanDebouncer, normalizeScannedCode } from '@/utils/barcodeScanner'
 import type { CollectionCheck, MemberEligibility, ReturnPreviewItem } from '@/types/api'
 
 const CirculationExtendedPanel = defineAsyncComponent(() => import('./CirculationExtendedPanel.vue'))
@@ -108,10 +109,13 @@ function showFeedback(type: 'success' | 'error', message: string) {
   feedback.value = { type, message }
 }
 
+const scanDebouncer = createScanDebouncer(1200)
+
 async function handleCheckMember() {
   feedback.value = null
-  const code = memberNoInput.value.trim()
+  const code = normalizeScannedCode(memberNoInput.value)
   if (!code) return
+  memberNoInput.value = code
 
   memberLoading.value = true
   try {
@@ -128,8 +132,12 @@ async function handleCheckMember() {
 
 async function handleAddLoanBarcode() {
   feedback.value = null
-  const barcode = loanBarcodeInput.value.trim()
+  const barcode = normalizeScannedCode(loanBarcodeInput.value)
   if (!barcode || !eligibility.value) return
+  if (!scanDebouncer.shouldAccept(`loan:${barcode}`)) {
+    loanBarcodeInput.value = ''
+    return
+  }
 
   if (loanCart.value.some((c) => c.barcode === barcode)) {
     showFeedback('error', `Barcode ${barcode} sudah ada di keranjang peminjaman.`)
@@ -222,8 +230,12 @@ async function handleScanMultipleReturn() {
 
 async function handleScanReturnBarcode() {
   feedback.value = null
-  const barcode = returnBarcodeInput.value.trim()
+  const barcode = normalizeScannedCode(returnBarcodeInput.value)
   if (!barcode) return
+  if (!scanDebouncer.shouldAccept(`return:${barcode}`)) {
+    returnBarcodeInput.value = ''
+    return
+  }
 
   if (returnItems.value.some((item) => item.barcode === barcode)) {
     showFeedback('error', `Barcode ${barcode} sudah ada di daftar pengembalian.`)
@@ -356,12 +368,12 @@ function printPage(): void {
             type="text"
             placeholder="Scan / ketik No. Anggota (cth: MBR20260001)"
             aria-label="Nomor Anggota"
-            class="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+            class="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-950"
           />
           <button
             type="submit"
             :disabled="memberLoading"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-60"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E] disabled:opacity-60"
           >
             <Loader2 v-if="memberLoading" class="h-4 w-4 animate-spin" />
             <span>Cek</span>
@@ -413,7 +425,7 @@ function printPage(): void {
             :disabled="!eligibility?.eligible"
             placeholder="Scan barcode koleksi (cth: B0001, B0002)"
             aria-label="Barcode Koleksi"
-            class="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800/50"
+            class="flex-1 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800/50"
           />
           <button
             type="submit"
@@ -455,7 +467,7 @@ function printPage(): void {
           </li>
         </ul>
 
-        <div v-if="activeTab === 'loan-continues'" class="grid gap-3 rounded-lg border border-blue-200/80 bg-blue-50/50 p-3 sm:grid-cols-2 dark:border-blue-900/50 dark:bg-blue-950/20">
+        <div v-if="activeTab === 'loan-continues'" class="grid gap-3 rounded-lg border border-[#B3DFC5]/80 bg-[#E6F4EC]/50 p-3 sm:grid-cols-2 dark:border-blue-900/50 dark:bg-blue-950/20">
           <div>
             <label class="mb-1 block text-[11px] font-semibold text-slate-700 dark:text-slate-300">Tgl. Pinjam Susulan</label>
             <input v-model="continuesLoanDate" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-900" />
@@ -470,7 +482,7 @@ function printPage(): void {
           <button
             type="button"
             :disabled="loanCart.length === 0 || loanSubmitting"
-            class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-medium text-white transition hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+            class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-5 py-2.5 text-sm font-medium text-white transition hover:bg-[#006B2E] disabled:cursor-not-allowed disabled:opacity-50"
             @click="handleCommitLoan"
           >
             <Loader2 v-if="loanSubmitting" class="h-4 w-4 animate-spin" />
@@ -513,7 +525,7 @@ function printPage(): void {
             <button
               type="button"
               class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-              :class="returnEntryType === 'single' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              :class="returnEntryType === 'single' ? 'bg-[#008037] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
               @click="returnEntryType = 'single'"
             >
               Biasa
@@ -521,7 +533,7 @@ function printPage(): void {
             <button
               type="button"
               class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-              :class="returnEntryType === 'continues' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              :class="returnEntryType === 'continues' ? 'bg-[#008037] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
               @click="returnEntryType = 'continues'"
             >
               Susulan
@@ -529,7 +541,7 @@ function printPage(): void {
             <button
               type="button"
               class="rounded-md px-3 py-1.5 text-xs font-semibold transition"
-              :class="returnEntryType === 'multiple' ? 'bg-[#2563EB] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              :class="returnEntryType === 'multiple' ? 'bg-[#008037] text-white shadow-xs' : 'text-slate-600 hover:text-slate-900 dark:text-slate-300'"
               @click="returnEntryType = 'multiple'"
             >
               Multiple
@@ -547,12 +559,12 @@ function printPage(): void {
             v-model="multipleBarcodesInput"
             rows="3"
             placeholder="Tempel atau scan banyak barcode sekaligus (pisahkan dengan baris baru, koma, atau spasi)..."
-            class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+            class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-950"
           />
           <button
             type="submit"
             :disabled="returnLoading"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
           >
             <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
             <span>Periksa Semua Barcode</span>
@@ -570,7 +582,7 @@ function printPage(): void {
               v-model="returnBarcodeInput"
               type="text"
               placeholder="Scan atau ketik barcode koleksi (cth: B0004)"
-              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-xs outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-950"
+              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3.5 font-mono text-xs outline-none focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -582,7 +594,7 @@ function printPage(): void {
               id="ret_continues_date"
               v-model="continuesReturnDate"
               type="date"
-              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -590,7 +602,7 @@ function printPage(): void {
             <button
               type="submit"
               :disabled="returnLoading"
-              class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+              class="inline-flex h-9 w-full items-center justify-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
             >
               <Loader2 v-if="returnLoading" class="h-3.5 w-3.5 animate-spin" />
               <span>Periksa Barcode</span>
@@ -661,7 +673,7 @@ function printPage(): void {
               </div>
               <div class="flex items-end pb-1.5">
                 <label class="inline-flex items-center gap-2 text-xs font-medium">
-                  <input v-model="item.paid" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB]" />
+                  <input v-model="item.paid" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#008037]" />
                   <span>Denda sudah dibayar</span>
                 </label>
               </div>
@@ -672,7 +684,7 @@ function printPage(): void {
             <button
               type="button"
               :disabled="returnSubmitting"
-              class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#2563EB] px-5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-50"
+              class="inline-flex h-9 items-center gap-2 rounded-lg bg-[#008037] px-5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-50"
               @click="handleCommitReturn"
             >
               <Loader2 v-if="returnSubmitting" class="h-3.5 w-3.5 animate-spin" />

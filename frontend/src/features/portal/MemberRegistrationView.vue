@@ -248,7 +248,7 @@ onMounted(loadInitial)
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -278,7 +278,7 @@ onMounted(loadInitial)
         v-if="loadingOptions"
         class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
       >
-        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#2563EB]" aria-hidden="true" />
+        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#008037]" aria-hidden="true" />
         <p class="mt-3 text-sm text-slate-500">Memuat formulir pendaftaran...</p>
       </div>
 
@@ -287,9 +287,9 @@ onMounted(loadInitial)
         v-else-if="step === 'rules'"
         class="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
       >
-        <div class="rounded-xl border border-blue-200 bg-blue-50/70 p-4 text-xs text-blue-900 dark:border-blue-500/30 dark:bg-blue-500/10 dark:text-blue-200">
+        <div class="rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/70 p-4 text-xs text-blue-900 dark:border-[#008037]/30 dark:bg-emerald-500/10 dark:text-emerald-200">
           Klik
-          <RouterLink to="/keanggotaan-online" class="font-bold underline hover:text-[#2563EB]">
+          <RouterLink to="/keanggotaan-online" class="font-bold underline hover:text-[#008037]">
             di sini
           </RouterLink>
           jika Anda telah terdaftar sebagai anggota, namun belum memiliki password akses layanan Keanggotaan Online.
@@ -308,7 +308,7 @@ onMounted(loadInitial)
 
         <div class="mt-4 divide-y divide-slate-200 dark:divide-slate-800">
           <article v-for="(rule, idx) in options.rules" :key="idx" class="flex items-start gap-3.5 py-4">
-            <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+            <div class="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
               <component :is="ruleIcons[idx % ruleIcons.length]" class="h-4.5 w-4.5" aria-hidden="true" />
             </div>
             <div>
@@ -370,7 +370,7 @@ onMounted(loadInitial)
               id="reg-idtype"
               v-model="form.identity_type"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option v-for="t in options.identity_types" :key="t" :value="t">{{ t }}</option>
             </select>
@@ -386,7 +386,7 @@ onMounted(loadInitial)
               type="text"
               required
               placeholder="Contoh: 127101..."
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @input="sanitizeNumericInput('identity_no')"
             />
           </div>
@@ -399,7 +399,7 @@ onMounted(loadInitial)
               id="reg-type"
               v-model.number="form.jenis_anggota_id"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option v-for="m in options.member_types" :key="m.id" :value="m.id">{{ m.name }}</option>
             </select>
@@ -414,7 +414,7 @@ onMounted(loadInitial)
               v-model="form.password"
               minlength="6"
               placeholder="Opsional untuk login mandiri"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -427,7 +427,7 @@ onMounted(loadInitial)
               v-model="form.fullname"
               type="text"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -437,7 +437,7 @@ onMounted(loadInitial)
               id="reg-email"
               v-model="form.email"
               type="email"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -447,7 +447,7 @@ onMounted(loadInitial)
               id="reg-pob"
               v-model="form.place_of_birth"
               type="text"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -460,7 +460,7 @@ onMounted(loadInitial)
               v-model="form.date_of_birth"
               type="date"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -470,7 +470,7 @@ onMounted(loadInitial)
               id="reg-mother"
               v-model="form.mother_name"
               type="text"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -478,7 +478,7 @@ onMounted(loadInitial)
             <p class="block text-xs font-semibold">Jenis Kelamin <span class="text-rose-500">*</span></p>
             <div class="mt-2 flex gap-4">
               <label v-for="jk in ['Laki-laki', 'Perempuan']" :key="jk" class="flex items-center gap-2 text-xs">
-                <input v-model="form.gender" type="radio" :value="jk" class="accent-[#2563EB]" />
+                <input v-model="form.gender" type="radio" :value="jk" class="accent-[#008037]" />
                 {{ jk }}
               </label>
             </div>
@@ -495,7 +495,7 @@ onMounted(loadInitial)
                 id="reg-addr"
                 v-model="form.address"
                 rows="2"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
 
@@ -504,7 +504,7 @@ onMounted(loadInitial)
               <select
                 id="reg-prov"
                 v-model="selectedProvinceCode"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="">Pilih Provinsi</option>
                 <option v-for="p in provinces" :key="p.code" :value="p.code">{{ p.name }}</option>
@@ -517,7 +517,7 @@ onMounted(loadInitial)
                 id="reg-city"
                 v-model="form.city"
                 :disabled="regencies.length === 0"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="">Pilih Kabupaten/Kota</option>
                 <option v-for="c in regencies" :key="c.code" :value="c.name">{{ c.name }}</option>
@@ -526,7 +526,7 @@ onMounted(loadInitial)
           </div>
 
           <label class="mt-4 inline-flex cursor-pointer items-center gap-2 text-xs font-medium">
-            <input v-model="sameAddress" type="checkbox" class="accent-[#2563EB]" />
+            <input v-model="sameAddress" type="checkbox" class="accent-[#008037]" />
             Alamat tinggal sama dengan alamat Identitas
           </label>
 
@@ -537,7 +537,7 @@ onMounted(loadInitial)
                 id="reg-addr-now"
                 v-model="form.address_now"
                 rows="2"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
 
@@ -546,7 +546,7 @@ onMounted(loadInitial)
               <select
                 id="reg-prov-now"
                 v-model="selectedProvinceNowCode"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="">Pilih Provinsi</option>
                 <option v-for="p in provinces" :key="p.code" :value="p.code">{{ p.name }}</option>
@@ -559,7 +559,7 @@ onMounted(loadInitial)
                 id="reg-city-now"
                 v-model="form.city_now"
                 :disabled="regenciesNow.length === 0"
-                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"
+                class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] disabled:opacity-60 dark:border-slate-700 dark:bg-slate-800"
               >
                 <option value="">Pilih Kabupaten/Kota</option>
                 <option v-for="c in regenciesNow" :key="c.code" :value="c.name">{{ c.name }}</option>
@@ -575,7 +575,7 @@ onMounted(loadInitial)
             <select
               id="reg-edu"
               v-model="form.education_level"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="">Pilih Pendidikan</option>
               <option v-for="e in options.education_levels" :key="e" :value="e">{{ e }}</option>
@@ -587,7 +587,7 @@ onMounted(loadInitial)
             <select
               id="reg-job"
               v-model="form.job_name"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="">Pilih Pekerjaan</option>
               <option v-for="j in options.jobs" :key="j" :value="j">{{ j }}</option>
@@ -599,7 +599,7 @@ onMounted(loadInitial)
             <select
               id="reg-rel"
               v-model="form.religion"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="">Pilih Agama</option>
               <option v-for="r in options.religions" :key="r" :value="r">{{ r }}</option>
@@ -611,7 +611,7 @@ onMounted(loadInitial)
             <select
               id="reg-mar"
               v-model="form.marital_status"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option value="">Pilih Status</option>
               <option v-for="m in options.marital_statuses" :key="m" :value="m">{{ m }}</option>
@@ -625,7 +625,7 @@ onMounted(loadInitial)
               v-model="form.phone"
               type="text"
               inputmode="numeric"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @input="sanitizeNumericInput('phone')"
             />
           </div>
@@ -637,7 +637,7 @@ onMounted(loadInitial)
               v-model="form.home_phone"
               type="text"
               inputmode="numeric"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @input="sanitizeNumericInput('home_phone')"
             />
           </div>
@@ -648,7 +648,7 @@ onMounted(loadInitial)
               id="reg-inst"
               v-model="form.institution_name"
               type="text"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -659,7 +659,7 @@ onMounted(loadInitial)
               v-model="form.institution_phone"
               type="text"
               inputmode="numeric"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @input="sanitizeNumericInput('institution_phone')"
             />
           </div>
@@ -670,7 +670,7 @@ onMounted(loadInitial)
               id="reg-inst-addr"
               v-model="form.institution_address"
               rows="2"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
         </div>
@@ -684,7 +684,7 @@ onMounted(loadInitial)
                 <input
                   type="checkbox"
                   :checked="allLocationsSelected"
-                  class="accent-[#2563EB]"
+                  class="accent-[#008037]"
                   @change="toggleAllLocations(($event.target as HTMLInputElement).checked)"
                 />
                 Select All
@@ -692,7 +692,7 @@ onMounted(loadInitial)
             </div>
             <div class="mt-2 space-y-1.5">
               <label v-for="loc in options.loan_locations" :key="loc" class="flex items-center gap-2 text-xs">
-                <input v-model="form.loan_locations" type="checkbox" :value="loc" class="accent-[#2563EB]" />
+                <input v-model="form.loan_locations" type="checkbox" :value="loc" class="accent-[#008037]" />
                 {{ loc }}
               </label>
             </div>
@@ -705,7 +705,7 @@ onMounted(loadInitial)
                 <input
                   type="checkbox"
                   :checked="allCollectionsSelected"
-                  class="accent-[#2563EB]"
+                  class="accent-[#008037]"
                   @change="toggleAllCollections(($event.target as HTMLInputElement).checked)"
                 />
                 Select All
@@ -713,7 +713,7 @@ onMounted(loadInitial)
             </div>
             <div class="mt-2 space-y-1.5">
               <label v-for="col in options.loan_collection_types" :key="col" class="flex items-center gap-2 text-xs">
-                <input v-model="form.loan_collection_types" type="checkbox" :value="col" class="accent-[#2563EB]" />
+                <input v-model="form.loan_collection_types" type="checkbox" :value="col" class="accent-[#008037]" />
                 {{ col }}
               </label>
             </div>
@@ -723,7 +723,7 @@ onMounted(loadInitial)
         <!-- Pernyataan & Submit -->
         <div class="border-t border-slate-200 pt-5 dark:border-slate-800">
           <label class="flex cursor-pointer items-start gap-2 text-xs">
-            <input v-model="agreedStatement" type="checkbox" class="mt-0.5 accent-[#2563EB]" />
+            <input v-model="agreedStatement" type="checkbox" class="mt-0.5 accent-[#008037]" />
             <span>
               Saya menyatakan bahwa data yang saya isikan di atas adalah benar dan siap mematuhi segala peraturan
               Perpustakaan Pusat Penelitian Kelapa Sawit.
@@ -762,8 +762,8 @@ onMounted(loadInitial)
           Anda telah terdaftar sebagai anggota <strong>Perpustakaan Pusat Penelitian Kelapa Sawit</strong> dengan nomor anggota:
         </p>
 
-        <div class="mt-4 rounded-xl border border-dashed border-blue-300 bg-blue-50/70 px-6 py-4 dark:border-blue-500/40 dark:bg-blue-500/10">
-          <p class="font-mono text-2xl font-bold tracking-wider text-[#2563EB]">
+        <div class="mt-4 rounded-xl border border-dashed border-blue-300 bg-[#E6F4EC]/70 px-6 py-4 dark:border-[#008037]/40 dark:bg-emerald-500/10">
+          <p class="font-mono text-2xl font-bold tracking-wider text-[#008037]">
             {{ successResult.member_no }}
           </p>
         </div>

@@ -34,8 +34,8 @@ const chartData = computed(() => ({
     {
       label: 'Pengunjung',
       data: props.trend.map((t) => t.guests),
-      backgroundColor: '#2563EB',
-      hoverBackgroundColor: '#1D4ED8',
+      backgroundColor: '#008037',
+      hoverBackgroundColor: '#006B2E',
       borderRadius: { topLeft: 5, topRight: 5, bottomLeft: 0, bottomRight: 0 },
       borderSkipped: 'bottom' as const,
       barPercentage: 0.72,
@@ -118,7 +118,7 @@ const chartOptions: ChartOptions<'bar'> = {
     <!-- Custom HTML Legend with Inline Totals -->
     <div class="flex flex-wrap items-center gap-x-5 gap-y-1.5 text-[13px]">
       <div class="inline-flex items-center gap-2">
-        <span class="h-2.5 w-2.5 rounded-full bg-[#2563EB]" aria-hidden="true" />
+        <span class="h-2.5 w-2.5 rounded-full bg-[#008037]" aria-hidden="true" />
         <span class="text-slate-600 dark:text-slate-400">Pengunjung</span>
         <strong class="font-semibold tabular-nums text-slate-900 dark:text-slate-100">{{ totals.guests }}</strong>
       </div>

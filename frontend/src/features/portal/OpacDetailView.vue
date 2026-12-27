@@ -161,14 +161,14 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
         <div class="flex min-w-0 items-center gap-3">
           <button
             type="button"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 transition hover:border-[#008037] hover:text-[#008037] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
             @click="goBack"
           >
             <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
             <span>Kembali</span>
           </button>
 
-          <div class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#2563EB] text-white sm:flex">
+          <div class="hidden h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#008037] text-white sm:flex">
             <BookOpen class="h-3.5 w-3.5" aria-hidden="true" />
           </div>
 
@@ -195,7 +195,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
 
           <RouterLink
             to="/opac"
-            class="hidden items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] sm:inline-flex"
+            class="hidden items-center gap-1.5 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] sm:inline-flex"
           >
             Daftar OPAC
           </RouterLink>
@@ -224,10 +224,10 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <div class="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#008037] hover:text-[#008037] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 @click="showCiteModal = true"
               >
-                <Quote class="h-3.5 w-3.5 text-[#2563EB]" />
+                <Quote class="h-3.5 w-3.5 text-[#008037]" />
                 Cite This
               </button>
 
@@ -237,7 +237,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                 :class="
                   isInTampung(detail.id)
                     ? 'bg-emerald-600 text-white hover:bg-emerald-700'
-                    : 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+                    : 'bg-[#008037] text-white hover:bg-[#006B2E]'
                 "
                 @click="
                   toggleTampung({
@@ -255,16 +255,16 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
 
               <button
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#2563EB] hover:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
+                class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-[#008037] hover:text-[#008037] dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200"
                 @click="exportRecord('marc')"
               >
-                <Download class="h-3.5 w-3.5 text-[#2563EB]" />
+                <Download class="h-3.5 w-3.5 text-[#008037]" />
                 Export Record
               </button>
             </div>
 
             <span class="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs font-semibold tabular-nums text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <TrendingUp class="h-3.5 w-3.5 text-[#2563EB]" />
+              <TrendingUp class="h-3.5 w-3.5 text-[#008037]" />
               Dipinjam {{ detail.loans_count }}×
             </span>
           </div>
@@ -280,7 +280,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                   class="h-full w-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent" />
-                <span class="absolute left-3 top-3 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
+                <span class="absolute left-3 top-3 rounded-full bg-[#008037] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white">
                   {{ detail.jenis_bahan }}
                 </span>
                 <div class="absolute bottom-3 left-3 right-3 text-white">
@@ -308,7 +308,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                   <RouterLink
                     v-if="detail.author"
                     :to="{ path: '/opac', query: { search: detail.author, field: 'author' } }"
-                    class="font-semibold text-[#2563EB] hover:underline dark:text-blue-400"
+                    class="font-semibold text-[#008037] hover:underline dark:text-emerald-400"
                   >
                     {{ detail.author }}
                   </RouterLink>
@@ -343,6 +343,19 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                 <dt class="font-semibold text-slate-500 sm:col-span-3">Subjek</dt>
                 <dd class="font-medium sm:col-span-9">{{ detail.subject }}</dd>
               </div>
+              <div class="grid grid-cols-1 gap-1 py-2.5 sm:grid-cols-12">
+                <dt class="font-semibold text-slate-500 sm:col-span-3">Lokasi Buku</dt>
+                <dd class="flex flex-wrap items-center gap-1.5 sm:col-span-9">
+                  <span
+                    v-for="loc in detail.available_branches?.length ? detail.available_branches : [detail.branch_label ?? 'PPKS Medan']"
+                    :key="loc"
+                    class="inline-flex items-center gap-1 rounded-full border border-[#B3DFC5] bg-[#E6F4EC] px-2.5 py-0.5 text-[11px] font-semibold text-[#005223] dark:border-emerald-900/60 dark:bg-emerald-950/40 dark:text-emerald-200"
+                  >
+                    <MapPin class="h-3 w-3" aria-hidden="true" />
+                    {{ loc }}
+                  </span>
+                </dd>
+              </div>
             </dl>
           </div>
         </section>
@@ -353,7 +366,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <button
               type="button"
               class="inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold transition"
-              :class="activeTab === 'eksemplar' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800'"
+              :class="activeTab === 'eksemplar' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-500 hover:text-slate-800'"
               @click="activeTab = 'eksemplar'"
             >
               <MapPin class="h-3.5 w-3.5" />
@@ -362,7 +375,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <button
               type="button"
               class="inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold transition"
-              :class="activeTab === 'digital' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800'"
+              :class="activeTab === 'digital' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-500 hover:text-slate-800'"
               @click="activeTab = 'digital'"
             >
               <FileText class="h-3.5 w-3.5" />
@@ -371,7 +384,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <button
               type="button"
               class="inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold transition"
-              :class="activeTab === 'marc' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800'"
+              :class="activeTab === 'marc' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-500 hover:text-slate-800'"
               @click="activeTab = 'marc'"
             >
               <FileCode2 class="h-3.5 w-3.5" />
@@ -380,7 +393,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <button
               type="button"
               class="inline-flex items-center gap-1.5 border-b-2 px-4 py-3 text-xs font-semibold transition"
-              :class="activeTab === 'unduh' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-500 hover:text-slate-800'"
+              :class="activeTab === 'unduh' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-500 hover:text-slate-800'"
               @click="activeTab = 'unduh'"
             >
               <Download class="h-3.5 w-3.5" />
@@ -408,7 +421,15 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                     <td class="px-3 py-2.5 font-mono font-semibold">{{ col.barcode }}</td>
                     <td class="px-3 py-2.5 font-mono">{{ col.call_number ?? detail.call_number ?? '-' }}</td>
                     <td class="px-3 py-2.5">{{ col.media_name ?? '-' }}</td>
-                    <td class="px-3 py-2.5">{{ col.location_library_name ?? '-' }}</td>
+                    <td class="px-3 py-2.5">
+                      <span class="inline-flex items-center gap-1 font-semibold text-[#005223] dark:text-emerald-300">
+                        <MapPin class="h-3 w-3 shrink-0" aria-hidden="true" />
+                        {{ col.branch_label || col.location_library_name || 'PPKS Medan' }}
+                      </span>
+                      <p v-if="col.location_library_name && col.location_library_name !== col.branch_label" class="text-[11px] text-slate-500">
+                        {{ col.location_library_name }}
+                      </p>
+                    </td>
                     <td class="px-3 py-2.5">{{ col.location_name ?? '-' }}</td>
                     <td class="px-3 py-2.5">{{ col.rule_name ?? '-' }}</td>
                     <td class="px-3 py-2.5">
@@ -426,10 +447,10 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <div v-else-if="activeTab === 'digital'" class="space-y-3">
               <div
                 v-if="detail.online_location"
-                class="flex items-center justify-between rounded-xl border border-blue-200 bg-blue-50/50 px-4 py-3 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
+                class="flex items-center justify-between rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/50 px-4 py-3 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
               >
                 <span>Lokasi Koleksi Daring: <strong class="font-mono">{{ detail.online_location }}</strong></span>
-                <a :href="detail.online_location" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#2563EB] hover:underline">
+                <a :href="detail.online_location" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 font-semibold text-[#008037] hover:underline">
                   Buka Tautan <ExternalLink class="h-3.5 w-3.5" />
                 </a>
               </div>
@@ -445,7 +466,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                     :href="file.file_url"
                     target="_blank"
                     rel="noopener noreferrer"
-                    class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 font-semibold text-white hover:bg-[#1D4ED8]"
+                    class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 font-semibold text-white hover:bg-[#006B2E]"
                   >
                     <ExternalLink class="h-3.5 w-3.5" />
                     Buka File
@@ -477,7 +498,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
                 </thead>
                 <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
                   <tr v-for="(tag, idx) in detail.marc_tags" :key="idx">
-                    <td class="px-3 py-2 font-bold text-[#2563EB]">{{ tag.tag }}</td>
+                    <td class="px-3 py-2 font-bold text-[#008037]">{{ tag.tag }}</td>
                     <td class="px-3 py-2">{{ tag.ind1 || '#' }}</td>
                     <td class="px-3 py-2">{{ tag.ind2 || '#' }}</td>
                     <td class="px-3 py-2">{{ tag.value }}</td>
@@ -490,7 +511,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
             <div v-else class="flex flex-wrap items-center gap-3">
               <button
                 type="button"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]"
                 @click="exportRecord('txt')"
               >
                 <Download class="h-3.5 w-3.5" />
@@ -519,7 +540,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
         <!-- Karya Terkait -->
         <section class="rounded-2xl border border-slate-200 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
           <h2 class="mb-3 flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <Layers class="h-4 w-4 text-[#2563EB]" />
+            <Layers class="h-4 w-4 text-[#008037]" />
             Karya Terkait
           </h2>
 
@@ -532,11 +553,11 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
               v-for="rel in detail.related_works"
               :key="rel.id"
               :to="`/opac/${rel.id}`"
-              class="rounded-xl border border-slate-200 p-3.5 transition hover:border-[#2563EB] hover:bg-blue-50/30 dark:border-slate-800 dark:hover:border-blue-500/60 dark:hover:bg-slate-800/50"
+              class="rounded-xl border border-slate-200 p-3.5 transition hover:border-[#008037] hover:bg-[#E6F4EC]/30 dark:border-slate-800 dark:hover:border-[#008037]/60 dark:hover:bg-slate-800/50"
             >
               <p class="line-clamp-2 text-xs font-semibold text-slate-900 dark:text-white">{{ rel.title }}</p>
               <p class="mt-1 truncate text-[11px] text-slate-500">{{ rel.author ?? '-' }} • {{ rel.publish_year ?? '-' }}</p>
-              <p class="mt-1 font-mono text-[11px] text-[#2563EB]">{{ rel.call_number || rel.dewey_no || rel.bibid }}</p>
+              <p class="mt-1 font-mono text-[11px] text-[#008037]">{{ rel.call_number || rel.dewey_no || rel.bibid }}</p>
             </RouterLink>
           </div>
         </section>
@@ -560,7 +581,7 @@ function exportRecord(format: 'marc' | 'json' | 'txt'): void {
         <div class="space-y-3">
           <div v-for="c in citations" :key="c.key" class="rounded-xl border border-slate-200 bg-slate-50 p-3 dark:border-slate-800 dark:bg-slate-950">
             <div class="mb-1 flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase text-[#2563EB]">{{ c.key }}</span>
+              <span class="text-[11px] font-bold uppercase text-[#008037]">{{ c.key }}</span>
               <button
                 type="button"
                 class="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[11px] font-semibold text-slate-600 hover:bg-slate-200 dark:text-slate-300"

@@ -175,7 +175,7 @@ const resultsQuery = useQuery({
       <div class="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-2.5 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="sm" class="transition-transform group-hover:scale-105" />
@@ -195,7 +195,7 @@ const resultsQuery = useQuery({
             <button
               type="button"
               class="border-b-2 py-4 transition"
-              :class="!hasSearched && activeLandingSection === 'latest' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              :class="!hasSearched && activeLandingSection === 'latest' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
               @click="resetSearch(); activeLandingSection = 'latest'"
             >
               Beranda
@@ -203,7 +203,7 @@ const resultsQuery = useQuery({
             <button
               type="button"
               class="border-b-2 py-4 transition"
-              :class="!hasSearched && activeLandingSection === 'browse' ? 'border-[#2563EB] text-[#2563EB]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
+              :class="!hasSearched && activeLandingSection === 'browse' ? 'border-[#008037] text-[#008037]' : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-300'"
               @click="resetSearch(); activeLandingSection = 'browse'"
             >
               Browse Katalog
@@ -215,7 +215,7 @@ const resultsQuery = useQuery({
 
           <div class="flex items-center gap-2">
             <span class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-medium text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200">
-              <Bookmark class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+              <Bookmark class="h-3.5 w-3.5 text-[#008037]" aria-hidden="true" />
               <span>Tampung ({{ tampungItems.length }})</span>
             </span>
             <RouterLink
@@ -240,7 +240,7 @@ const resultsQuery = useQuery({
     </header>
 
     <!-- Hero Banner + Search + Koleksi Terbaru Carousel (jika belum mencari) -->
-    <section class="relative overflow-hidden bg-gradient-to-br from-[#1E3A8A] via-[#1D4ED8] to-[#0F172A] text-white">
+    <section class="relative overflow-hidden bg-gradient-to-br from-[#005223] via-[#008037] to-[#0B9A49] text-white">
       <div
         aria-hidden="true"
         class="pointer-events-none absolute inset-0 bg-cover bg-center opacity-20"
@@ -252,10 +252,10 @@ const resultsQuery = useQuery({
           <h1 class="text-3xl font-extrabold tracking-[0.28em] sm:text-4xl">
             OPAC
           </h1>
-          <p class="mt-1 text-xs font-medium uppercase tracking-widest text-blue-100">
+          <p class="mt-1 text-xs font-medium uppercase tracking-widest text-[#E6F4EC]">
             Online Public Access Catalog
           </p>
-          <p class="mt-0.5 text-xs text-blue-200">
+          <p class="mt-0.5 text-xs text-[#B3DFC5]">
             Perpustakaan Pusat Penelitian Kelapa Sawit
           </p>
         </div>
@@ -372,12 +372,12 @@ const resultsQuery = useQuery({
 
             <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-100 pt-2.5 text-xs dark:border-slate-800">
               <div class="flex items-center gap-3">
-                <button type="button" class="inline-flex items-center gap-1 font-medium text-[#2563EB]" @click="addKeywordRule">
+                <button type="button" class="inline-flex items-center gap-1 font-medium text-[#008037] hover:text-[#006B2E]" @click="addKeywordRule">
                   <Plus class="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Tambah kata kunci</span>
                 </button>
                 <label class="inline-flex cursor-pointer items-center gap-1.5 text-slate-600 dark:text-slate-300">
-                  <input v-model="availableOnlyInput" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+                  <input v-model="availableOnlyInput" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
                   <span>Tersedia saja</span>
                 </label>
               </div>
@@ -394,7 +394,7 @@ const resultsQuery = useQuery({
             <h2 class="text-center text-base font-semibold tracking-tight text-white">
               Koleksi Terbaru
             </h2>
-            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-blue-100">
+            <span class="rounded-full bg-white/15 px-2 py-0.5 text-[11px] font-medium text-[#E6F4EC]">
               Top {{ latestItems.length }}
             </span>
           </div>
@@ -419,7 +419,7 @@ const resultsQuery = useQuery({
                   class="h-full w-full object-cover"
                 />
                 <div class="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-slate-950/15 to-transparent" />
-                <span class="absolute left-2.5 top-2.5 rounded-full bg-[#2563EB] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white shadow-xs">
+                <span class="absolute left-2.5 top-2.5 rounded-full bg-[#008037] px-2.5 py-0.5 text-[10px] font-semibold uppercase text-white shadow-xs">
                   {{ currentLatest.media_types[0] || 'Buku' }}
                 </span>
                 <span class="absolute bottom-2.5 left-2.5 right-2.5 rounded-md bg-white/95 px-2 py-1 text-center text-[11px] font-semibold text-slate-800 dark:bg-slate-900/95 dark:text-slate-200">
@@ -432,13 +432,13 @@ const resultsQuery = useQuery({
                   <div class="h-[22px]">
                     <span
                       v-if="currentLatest.categories[0]"
-                      class="inline-block max-w-full truncate rounded-md bg-blue-50 px-2 py-0.5 text-[10px] font-semibold uppercase text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300"
+                      class="inline-block max-w-full truncate rounded-md bg-[#E6F4EC] px-2 py-0.5 text-[10px] font-semibold uppercase text-[#008037] dark:bg-[#008037]/20 dark:text-emerald-300"
                     >
                       {{ currentLatest.categories[0] }}
                     </span>
                   </div>
                   <h3 class="mt-1.5 h-11 line-clamp-2 text-base font-bold leading-snug">
-                    <RouterLink :to="`/opac/${currentLatest.id}`" class="hover:text-[#2563EB] hover:underline">
+                    <RouterLink :to="`/opac/${currentLatest.id}`" class="hover:text-[#008037] hover:underline">
                       {{ currentLatest.title }}
                     </RouterLink>
                   </h3>
@@ -471,13 +471,13 @@ const resultsQuery = useQuery({
                       type="button"
                       :aria-label="`Koleksi ${idx + 1}`"
                       class="h-2 rounded-full transition-[width]"
-                      :class="idx === latestIndex ? 'w-5 bg-[#2563EB]' : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'"
+                      :class="idx === latestIndex ? 'w-5 bg-[#008037]' : 'w-2 bg-slate-300 hover:bg-slate-400 dark:bg-slate-700'"
                       @click="latestIndex = idx"
                     />
                   </div>
                   <RouterLink
                     :to="`/opac/${currentLatest.id}`"
-                    class="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                    class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E]"
                   >
                     Lihat Detail
                   </RouterLink>

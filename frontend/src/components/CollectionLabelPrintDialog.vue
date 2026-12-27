@@ -16,7 +16,7 @@ import { encodeCode128B } from '@/utils/code128'
 
 type CallNumberSource = 'catalog' | 'collection'
 type PaperPresetKey = 'tj103' | 'a4' | 'roll50x30'
-type LabelModel = 'barcode_title' | 'barcode_only'
+type LabelModel = 'barcode_title' | 'barcode_only' | 'call_number_only'
 type LayoutDirection = 'vertical' | 'horizontal'
 type TextAlign = 'left' | 'center' | 'right'
 type FontFamilyKey = 'sans' | 'serif' | 'mono'
@@ -276,7 +276,7 @@ defineExpose({ open, close })
           <button
             type="button"
             :disabled="labels.length === 0"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
             @click="triggerPrint"
           >
             <Printer class="h-3.5 w-3.5" />
@@ -299,7 +299,7 @@ defineExpose({ open, close })
         <aside class="w-full shrink-0 space-y-5 overflow-y-auto border-b border-slate-200 bg-slate-50/70 p-4 dark:border-slate-800 dark:bg-slate-900/60 lg:w-[340px] lg:border-b-0 lg:border-r">
           <!-- Section 1: Pengaturan Utama (INLISLite 3) -->
           <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-800/50">
-            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700 dark:text-blue-300">
+            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700 dark:text-emerald-300">
               Pengaturan Cetak
             </h3>
 
@@ -313,7 +313,7 @@ defineExpose({ open, close })
                     v-model="settings.callNumberSource"
                     type="radio"
                     value="catalog"
-                    class="h-3.5 w-3.5 text-[#2563EB] focus:ring-[#2563EB]"
+                    class="h-3.5 w-3.5 text-[#008037] focus:ring-[#008037]"
                   />
                   Katalog
                 </label>
@@ -322,7 +322,7 @@ defineExpose({ open, close })
                     v-model="settings.callNumberSource"
                     type="radio"
                     value="collection"
-                    class="h-3.5 w-3.5 text-[#2563EB] focus:ring-[#2563EB]"
+                    class="h-3.5 w-3.5 text-[#008037] focus:ring-[#008037]"
                   />
                   Koleksi
                 </label>
@@ -336,7 +336,7 @@ defineExpose({ open, close })
               <select
                 id="lbl_paper_size"
                 v-model="settings.paperPreset"
-                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-600 dark:bg-slate-800"
+                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#008037] dark:border-slate-600 dark:bg-slate-800"
                 @change="handlePaperChange"
               >
                 <option value="tj103">Tom &amp; Jerry No. 103 (32 × 64 mm)</option>
@@ -352,10 +352,11 @@ defineExpose({ open, close })
               <select
                 id="lbl_model"
                 v-model="settings.model"
-                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-600 dark:bg-slate-800"
+                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#008037] dark:border-slate-600 dark:bg-slate-800"
               >
                 <option value="barcode_title">Barcode + Judul</option>
                 <option value="barcode_only">Barcode Saja</option>
+                <option value="call_number_only">Nomor Panggil Saja</option>
               </select>
             </div>
 
@@ -366,7 +367,7 @@ defineExpose({ open, close })
               <select
                 id="lbl_format"
                 v-model="settings.documentFormat"
-                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-600 dark:bg-slate-800"
+                class="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs outline-none focus:border-[#008037] dark:border-slate-600 dark:bg-slate-800"
               >
                 <option value="pdf">Portable Document Format (PDF)</option>
               </select>
@@ -375,7 +376,7 @@ defineExpose({ open, close })
 
           <!-- Section 2: Layout & Susunan -->
           <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-800/50">
-            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700 dark:text-blue-300">
+            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700 dark:text-emerald-300">
               Layout Preview
             </h3>
 
@@ -386,7 +387,7 @@ defineExpose({ open, close })
                   type="button"
                   class="rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors"
                   :class="settings.layoutDirection === 'vertical'
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.layoutDirection = 'vertical'"
                 >
@@ -396,7 +397,7 @@ defineExpose({ open, close })
                   type="button"
                   class="rounded-lg border px-2 py-1.5 text-xs font-semibold transition-colors"
                   :class="settings.layoutDirection === 'horizontal'
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.layoutDirection = 'horizontal'"
                 >
@@ -413,7 +414,7 @@ defineExpose({ open, close })
                   aria-label="Rata kiri"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium"
                   :class="settings.textAlign === 'left'
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.textAlign = 'left'"
                 >
@@ -424,7 +425,7 @@ defineExpose({ open, close })
                   aria-label="Rata tengah"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium"
                   :class="settings.textAlign === 'center'
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.textAlign = 'center'"
                 >
@@ -435,7 +436,7 @@ defineExpose({ open, close })
                   aria-label="Rata kanan"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-medium"
                   :class="settings.textAlign === 'right'
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.textAlign = 'right'"
                 >
@@ -471,7 +472,7 @@ defineExpose({ open, close })
                   min="0"
                   max="8"
                   step="0.5"
-                  class="mt-1.5 w-full accent-[#2563EB]"
+                  class="mt-1.5 w-full accent-[#008037]"
                 />
               </div>
             </div>
@@ -479,7 +480,7 @@ defineExpose({ open, close })
 
           <!-- Section 3: Jenis & Ukuran Huruf -->
           <div class="space-y-3 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-800/50">
-            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700 dark:text-blue-300">
+            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700 dark:text-emerald-300">
               Huruf &amp; Ukuran
             </h3>
 
@@ -506,7 +507,7 @@ defineExpose({ open, close })
                   aria-label="Tebal (Bold)"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs font-bold"
                   :class="settings.fontBold
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.fontBold = !settings.fontBold"
                 >
@@ -517,7 +518,7 @@ defineExpose({ open, close })
                   aria-label="Miring (Italic)"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs italic"
                   :class="settings.fontItalic
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.fontItalic = !settings.fontItalic"
                 >
@@ -528,7 +529,7 @@ defineExpose({ open, close })
                   aria-label="Garis Bawah (Underline)"
                   class="inline-flex items-center justify-center gap-1 rounded-lg border py-1.5 text-xs underline"
                   :class="settings.fontUnderline
-                    ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                    ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                     : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300'"
                   @click="settings.fontUnderline = !settings.fontUnderline"
                 >
@@ -543,7 +544,7 @@ defineExpose({ open, close })
                   <label for="lbl_title_size">Ukuran Font Judul</label>
                   <span class="font-mono font-semibold">{{ settings.titleFontSizePt }} pt</span>
                 </div>
-                <input id="lbl_title_size" v-model.number="settings.titleFontSizePt" type="range" min="5" max="13" step="0.5" class="w-full accent-[#2563EB]" />
+                <input id="lbl_title_size" v-model.number="settings.titleFontSizePt" type="range" min="5" max="13" step="0.5" class="w-full accent-[#008037]" />
               </div>
 
               <div v-if="settings.showCallNumber">
@@ -551,7 +552,7 @@ defineExpose({ open, close })
                   <label for="lbl_call_size">Ukuran No. Panggil</label>
                   <span class="font-mono font-semibold">{{ settings.callNumberFontSizePt }} pt</span>
                 </div>
-                <input id="lbl_call_size" v-model.number="settings.callNumberFontSizePt" type="range" min="5" max="13" step="0.5" class="w-full accent-[#2563EB]" />
+                <input id="lbl_call_size" v-model.number="settings.callNumberFontSizePt" type="range" min="5" max="13" step="0.5" class="w-full accent-[#008037]" />
               </div>
 
               <div>
@@ -559,7 +560,7 @@ defineExpose({ open, close })
                   <label for="lbl_bc_font">Ukuran Teks Barcode</label>
                   <span class="font-mono font-semibold">{{ settings.barcodeFontSizePt }} pt</span>
                 </div>
-                <input id="lbl_bc_font" v-model.number="settings.barcodeFontSizePt" type="range" min="5.5" max="13" step="0.5" class="w-full accent-[#2563EB]" />
+                <input id="lbl_bc_font" v-model.number="settings.barcodeFontSizePt" type="range" min="5.5" max="13" step="0.5" class="w-full accent-[#008037]" />
               </div>
 
               <div>
@@ -567,26 +568,26 @@ defineExpose({ open, close })
                   <label for="lbl_bc_height">Tinggi Barcode</label>
                   <span class="font-mono font-semibold">{{ settings.barcodeHeightMm }} mm</span>
                 </div>
-                <input id="lbl_bc_height" v-model.number="settings.barcodeHeightMm" type="range" min="6" max="18" step="0.5" class="w-full accent-[#2563EB]" />
+                <input id="lbl_bc_height" v-model.number="settings.barcodeHeightMm" type="range" min="6" max="18" step="0.5" class="w-full accent-[#008037]" />
               </div>
             </div>
           </div>
 
           <!-- Section 4: Elemen Tambahan -->
           <div class="space-y-2 rounded-xl border border-slate-200 bg-white p-3.5 dark:border-slate-700/80 dark:bg-slate-800/50">
-            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700 dark:text-blue-300">
+            <h3 class="border-b border-slate-100 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700 dark:text-emerald-300">
               Elemen Label
             </h3>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-              <input v-model="settings.showCallNumber" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="settings.showCallNumber" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]" />
               Tampilkan No. Panggil
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-              <input v-model="settings.showLibraryName" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="settings.showLibraryName" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]" />
               Tampilkan Nama Perpustakaan
             </label>
             <label class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-200">
-              <input v-model="settings.showBorder" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="settings.showBorder" type="checkbox" class="h-3.5 w-3.5 rounded border-slate-300 text-[#008037]" />
               Tampilkan Garis Bantu Potong
             </label>
           </div>
@@ -606,7 +607,7 @@ defineExpose({ open, close })
 
             <div class="flex items-center gap-2">
               <label for="lbl_zoom" class="text-[11px] text-slate-500">Zoom Preview</label>
-              <input id="lbl_zoom" v-model.number="settings.previewZoom" type="range" min="75" max="150" step="5" class="w-24 accent-[#2563EB]" />
+              <input id="lbl_zoom" v-model.number="settings.previewZoom" type="range" min="75" max="150" step="5" class="w-24 accent-[#008037]" />
               <span class="w-9 text-right font-mono text-[11px] font-semibold">{{ settings.previewZoom }}%</span>
             </div>
           </div>
@@ -693,6 +694,32 @@ defineExpose({ open, close })
                         :style="{ fontSize: `${settings.barcodeFontSizePt}pt` }"
                       >
                         {{ item.barcodeValue }}
+                      </p>
+                    </div>
+                  </template>
+
+                  <!-- Model: Nomor Panggil Saja -->
+                  <template v-else-if="settings.model === 'call_number_only'">
+                    <div class="flex min-w-0 flex-1 flex-col items-center justify-center leading-tight">
+                      <template v-if="item.effectiveCallNumber && item.effectiveCallNumber !== '-'">
+                        <p
+                          v-for="(part, pIdx) in item.effectiveCallNumber.split(/\s+/).filter(Boolean)"
+                          :key="`prev-cn-${pIdx}`"
+                          class="w-full break-words font-mono"
+                          :style="{
+                            fontSize: `${Math.max(8, settings.callNumberFontSizePt + 2.5)}pt`,
+                            lineHeight: 1.2,
+                          }"
+                        >
+                          {{ part }}
+                        </p>
+                      </template>
+                      <p
+                        v-else
+                        class="w-full font-mono text-slate-400"
+                        :style="{ fontSize: `${Math.max(8, settings.callNumberFontSizePt + 1)}pt` }"
+                      >
+                        -
                       </p>
                     </div>
                   </template>
@@ -814,6 +841,32 @@ defineExpose({ open, close })
                 :style="{ fontSize: `${settings.barcodeFontSizePt}pt` }"
               >
                 {{ item.barcodeValue }}
+              </p>
+            </div>
+          </template>
+
+          <!-- Model: Nomor Panggil Saja (Print Output) -->
+          <template v-else-if="settings.model === 'call_number_only'">
+            <div class="flex min-w-0 flex-1 flex-col items-center justify-center leading-tight">
+              <template v-if="item.effectiveCallNumber && item.effectiveCallNumber !== '-'">
+                <p
+                  v-for="(part, pIdx) in item.effectiveCallNumber.split(/\s+/).filter(Boolean)"
+                  :key="`print-cn-${pIdx}`"
+                  class="w-full break-words font-mono"
+                  :style="{
+                    fontSize: `${Math.max(8, settings.callNumberFontSizePt + 2.5)}pt`,
+                    lineHeight: 1.2,
+                  }"
+                >
+                  {{ part }}
+                </p>
+              </template>
+              <p
+                v-else
+                class="w-full font-mono text-slate-400"
+                :style="{ fontSize: `${Math.max(8, settings.callNumberFontSizePt + 1)}pt` }"
+              >
+                -
               </p>
             </div>
           </template>

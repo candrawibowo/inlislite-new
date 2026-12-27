@@ -65,14 +65,14 @@ async function handleLogout() {
     <!-- Header Profil Petugas -->
     <div class="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
       <div class="flex items-center gap-4">
-        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#2563EB] text-base font-bold text-white">
+        <div class="flex h-12 w-12 items-center justify-center rounded-full bg-[#008037] text-base font-bold text-white">
           {{ (auth.user?.name ?? 'P').slice(0, 2).toUpperCase() }}
         </div>
         <div>
           <h1 class="text-lg font-bold text-slate-900 dark:text-white">{{ auth.user?.name ?? 'Petugas' }}</h1>
           <p class="text-xs text-slate-500">
             {{ auth.user?.email ?? '-' }} •
-            <span class="font-semibold text-[#2563EB] dark:text-blue-400">{{ auth.user?.role ?? 'Admin' }}</span>
+            <span class="font-semibold text-[#008037] dark:text-emerald-400">{{ auth.user?.role ?? 'Admin' }}</span>
           </p>
         </div>
       </div>
@@ -94,7 +94,7 @@ async function handleLogout() {
         class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors"
         :class="
           activeTab === 'password'
-            ? 'border-[#2563EB] text-[#2563EB]'
+            ? 'border-[#008037] text-[#008037]'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
         "
         @click="switchTab('password')"
@@ -107,7 +107,7 @@ async function handleLogout() {
         class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition-colors"
         :class="
           activeTab === 'logs'
-            ? 'border-[#2563EB] text-[#2563EB]'
+            ? 'border-[#008037] text-[#008037]'
             : 'border-transparent text-slate-500 hover:text-slate-800 dark:hover:text-slate-200'
         "
         @click="switchTab('logs')"
@@ -121,7 +121,7 @@ async function handleLogout() {
     <div v-if="activeTab === 'password'" class="grid grid-cols-1 gap-5 md:grid-cols-12">
       <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900 md:col-span-5">
         <div class="mb-3 flex items-center gap-2">
-          <UserCircle2 class="h-4 w-4 text-[#2563EB]" />
+          <UserCircle2 class="h-4 w-4 text-[#008037]" />
           <h2 class="text-sm font-bold text-slate-900 dark:text-white">Informasi Akun</h2>
         </div>
         <dl class="space-y-3 text-xs">
@@ -135,7 +135,7 @@ async function handleLogout() {
           </div>
           <div>
             <dt class="text-slate-400">Peran / Hak Akses</dt>
-            <dd class="inline-flex items-center gap-1 rounded bg-blue-50 px-2 py-0.5 font-semibold text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300">
+            <dd class="inline-flex items-center gap-1 rounded bg-[#E6F4EC] px-2 py-0.5 font-semibold text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300">
               <ShieldCheck class="h-3.5 w-3.5" />
               {{ auth.user?.role ?? 'Petugas' }}
             </dd>
@@ -166,7 +166,7 @@ async function handleLogout() {
               v-model="passwordForm.current_password"
               required
               placeholder="Masukkan password saat ini..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <div>
@@ -176,7 +176,7 @@ async function handleLogout() {
               required
               minlength="8"
               placeholder="Minimal 8 karakter..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <div>
@@ -186,14 +186,14 @@ async function handleLogout() {
               required
               minlength="8"
               placeholder="Ulangi password baru..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <div class="pt-1">
             <button
               type="submit"
               :disabled="changePasswordMutation.isPending.value"
-              class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+              class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
             >
               {{ changePasswordMutation.isPending.value ? 'Menyimpan...' : 'Simpan Password Baru' }}
             </button>
@@ -216,7 +216,7 @@ async function handleLogout() {
           v-model="logSearch"
           type="search"
           placeholder="Cari aksi atau modul..."
-          class="w-60 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+          class="w-60 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
         />
       </div>
 
@@ -243,7 +243,7 @@ async function handleLogout() {
               <td class="whitespace-nowrap px-3 py-2.5 tabular-nums text-slate-500">
                 {{ log.created_at ? new Date(log.created_at).toLocaleString('id-ID') : '-' }}
               </td>
-              <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB] dark:text-blue-400">
+              <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037] dark:text-emerald-400">
                 {{ log.action }}
               </td>
               <td class="px-3 py-2.5 text-slate-700 dark:text-slate-200">

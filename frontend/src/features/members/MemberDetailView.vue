@@ -241,7 +241,7 @@ function goBack() {
       <div class="flex min-w-0 items-center gap-3">
         <!-- Default Avatar (tanpa upload foto) -->
         <div
-          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-[#1E40AF] ring-1 ring-slate-200 dark:bg-slate-800 dark:text-blue-300 dark:ring-slate-700"
+          class="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-slate-100 text-sm font-bold text-[#005223] ring-1 ring-slate-200 dark:bg-slate-800 dark:text-emerald-300 dark:ring-slate-700"
           aria-hidden="true"
         >
           <span v-if="member">{{ initials }}</span>
@@ -332,7 +332,7 @@ function goBack() {
         <button
           type="button"
           :disabled="saveMutation.isPending.value"
-          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
           @click="handleSave"
         >
           <Loader2 v-if="saveMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
@@ -424,7 +424,7 @@ function goBack() {
       >
         <!-- Sub-container 1: Identitas Anggota -->
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-          <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">
+          <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">
             Identitas Anggota
           </h3>
           <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -434,11 +434,11 @@ function goBack() {
             </div>
             <div class="sm:col-span-2">
               <label for="m_fullname" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Nama Lengkap <span class="text-rose-500">*</span></label>
-              <input id="m_fullname" v-model="form.fullname" type="text" required placeholder="Masukkan nama lengkap anggota..." class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_fullname" v-model="form.fullname" type="text" required placeholder="Masukkan nama lengkap anggota..." class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="m_gender" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Jenis Kelamin</label>
-              <select id="m_gender" v-model="form.gender" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+              <select id="m_gender" v-model="form.gender" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                 <option value="">-- Pilih jenis kelamin --</option>
                 <option value="Laki-laki">Laki-laki</option>
                 <option value="Perempuan">Perempuan</option>
@@ -446,62 +446,62 @@ function goBack() {
             </div>
             <div>
               <label for="m_pob" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Tempat Lahir</label>
-              <input id="m_pob" v-model="form.place_of_birth" type="text" placeholder="cth: Medan" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_pob" v-model="form.place_of_birth" type="text" placeholder="cth: Medan" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="m_dob" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Tanggal Lahir</label>
-              <input id="m_dob" v-model="form.date_of_birth" type="date" :max="todayIso" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_dob" v-model="form.date_of_birth" type="date" :max="todayIso" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </div>
 
         <!-- Sub-container 2: Kontak & Alamat -->
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-          <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">
+          <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">
             Kontak &amp; Alamat
           </h3>
           <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
             <div>
               <label for="m_email" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Email</label>
-              <input id="m_email" v-model="form.email" type="email" placeholder="nama@contoh.com" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_email" v-model="form.email" type="email" placeholder="nama@contoh.com" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="m_phone" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">No. Telepon / HP</label>
-              <input id="m_phone" v-model="form.phone" type="text" placeholder="08xxxxxxxxxx" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_phone" v-model="form.phone" type="text" placeholder="08xxxxxxxxxx" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div class="sm:col-span-2">
               <label for="m_address" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Alamat Lengkap</label>
-              <textarea id="m_address" v-model="form.address" rows="2" placeholder="Masukkan alamat lengkap tempat tinggal..." class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <textarea id="m_address" v-model="form.address" rows="2" placeholder="Masukkan alamat lengkap tempat tinggal..." class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </div>
 
         <!-- Sub-container 3: Instansi & Unit Kerja -->
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-          <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">
+          <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">
             Instansi &amp; Unit Kerja
           </h3>
           <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-2">
             <div>
               <label for="m_inst" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Instansi</label>
-              <input id="m_inst" v-model="form.institution_name" type="text" placeholder="cth: Pusat Penelitian Kelapa Sawit" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_inst" v-model="form.institution_name" type="text" placeholder="cth: Pusat Penelitian Kelapa Sawit" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="m_unit" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Unit Kerja</label>
-              <input id="m_unit" v-model="form.unit_kerja" type="text" placeholder="cth: Divisi Penelitian" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_unit" v-model="form.unit_kerja" type="text" placeholder="cth: Divisi Penelitian" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </div>
 
         <!-- Sub-container 4: Pengaturan Keanggotaan -->
         <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-          <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">
+          <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">
             Pengaturan Keanggotaan
           </h3>
           <div class="grid grid-cols-1 gap-4 p-4 sm:grid-cols-3">
             <div>
               <label for="m_jenis" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Jenis Anggota</label>
-              <select id="m_jenis" v-model.number="form.jenis_anggota_id" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+              <select id="m_jenis" v-model.number="form.jenis_anggota_id" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                 <option :value="1">Umum</option>
                 <option :value="2">Mahasiswa/Pelajar</option>
                 <option :value="3">Staff/Karyawan Kantor PPKS</option>
@@ -512,7 +512,7 @@ function goBack() {
             </div>
             <div>
               <label for="m_status" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Status Keanggotaan</label>
-              <select id="m_status" v-model.number="form.status_id" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+              <select id="m_status" v-model.number="form.status_id" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                 <option :value="1">Pending</option>
                 <option :value="3">Aktif</option>
                 <option :value="5">Suspend</option>
@@ -520,11 +520,11 @@ function goBack() {
             </div>
             <div>
               <label for="m_quota" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Kuota Pinjaman (min. 5 buku)</label>
-              <input id="m_quota" v-model.number="form.max_quota" type="number" min="5" max="50" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="m_quota" v-model.number="form.max_quota" type="number" min="5" max="50" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div class="sm:col-span-3">
               <label for="m_notes" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Catatan</label>
-              <textarea id="m_notes" v-model="form.notes" rows="2" placeholder="Catatan tambahan mengenai anggota (opsional)..." class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <textarea id="m_notes" v-model="form.notes" rows="2" placeholder="Catatan tambahan mengenai anggota (opsional)..." class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </div>
@@ -541,7 +541,7 @@ function goBack() {
           <button
             type="submit"
             :disabled="saveMutation.isPending.value"
-            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
           >
             <Loader2 v-if="saveMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
             <Save v-else class="h-3.5 w-3.5" />
@@ -591,7 +591,7 @@ function goBack() {
           </thead>
           <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
             <tr v-for="(item, idx) in loanHistory" :key="idx">
-              <td class="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-[#2563EB]">{{ item.barcode ?? '-' }}</td>
+              <td class="whitespace-nowrap px-4 py-2.5 font-mono font-semibold text-[#008037]">{{ item.barcode ?? '-' }}</td>
               <td class="px-4 py-2.5">{{ item.title ?? '-' }}</td>
               <td class="whitespace-nowrap px-4 py-2.5 font-mono">{{ item.loan_date ?? '-' }}</td>
               <td class="whitespace-nowrap px-4 py-2.5 font-mono">{{ item.due_date ?? '-' }}</td>
@@ -611,7 +611,7 @@ function goBack() {
           </div>
           <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/40">
             <p class="text-slate-500">Berlaku Hingga</p>
-            <p class="mt-1 font-mono text-sm font-semibold text-[#2563EB]">{{ member.end_date ?? '-' }}</p>
+            <p class="mt-1 font-mono text-sm font-semibold text-[#008037]">{{ member.end_date ?? '-' }}</p>
           </div>
           <div class="rounded-lg border border-slate-200 bg-slate-50/70 p-3.5 dark:border-slate-700 dark:bg-slate-800/40">
             <p class="text-slate-500">Status</p>
@@ -621,7 +621,7 @@ function goBack() {
         <button
           type="button"
           :disabled="extendMutation.isPending.value"
-          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
           @click="extendMutation.mutate(12)"
         >
           {{ extendMutation.isPending.value ? 'Memperpanjang...' : 'Perpanjang 12 Bulan' }}
@@ -671,7 +671,7 @@ function goBack() {
           <button type="button" class="h-9 rounded-lg border border-slate-300 px-3.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200" @click="confirmResetOpen = false">
             Batal
           </button>
-          <button type="button" :disabled="resetPasswordMutation.isPending.value" class="h-9 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50" @click="resetPasswordMutation.mutate()">
+          <button type="button" :disabled="resetPasswordMutation.isPending.value" class="h-9 rounded-lg bg-[#008037] px-3.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50" @click="resetPasswordMutation.mutate()">
             {{ resetPasswordMutation.isPending.value ? 'Mereset...' : 'Ya, Reset Password' }}
           </button>
         </div>

@@ -86,7 +86,7 @@ function formatRupiah(amount: number): string {
           v-model="search"
           type="search"
           placeholder="Cari No. Anggota, Nama, Barcode, Judul..."
-          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           @input="page = 1"
         />
       </div>
@@ -219,12 +219,12 @@ function formatRupiah(amount: number): string {
           </div>
         </div>
         <label class="inline-flex items-center gap-2 pt-1 font-medium">
-          <input v-model="form.paid" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+          <input v-model="form.paid" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
           <span>Sudah Lunas (Paid)</span>
         </label>
         <div class="flex justify-end gap-2 border-t border-slate-200 pt-3 dark:border-slate-800">
           <button type="button" class="rounded-lg border border-slate-300 px-3.5 py-1.5" @click="createDialogRef?.close()">Batal</button>
-          <button type="submit" class="rounded-lg bg-[#2563EB] px-4 py-1.5 font-semibold text-white hover:bg-[#1D4ED8]">Simpan</button>
+          <button type="submit" class="rounded-lg bg-[#008037] px-4 py-1.5 font-semibold text-white hover:bg-[#006B2E]">Simpan</button>
         </div>
       </form>
     </dialog>

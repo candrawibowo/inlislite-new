@@ -12,14 +12,14 @@ const variantStyles: Record<ToastVariant, string> = {
   error:
     'border-rose-200 bg-rose-50 text-rose-900 dark:border-rose-800/70 dark:bg-rose-950/90 dark:text-rose-100',
   info:
-    'border-blue-200 bg-blue-50 text-blue-900 dark:border-blue-800/70 dark:bg-blue-950/90 dark:text-blue-100',
+    'border-[#B3DFC5] bg-[#E6F4EC] text-blue-900 dark:border-blue-800/70 dark:bg-blue-950/90 dark:text-blue-100',
 }
 
 const iconStyles: Record<ToastVariant, string> = {
   success: 'text-emerald-600 dark:text-emerald-400',
   warning: 'text-amber-600 dark:text-amber-400',
   error: 'text-rose-600 dark:text-rose-400',
-  info: 'text-blue-600 dark:text-blue-400',
+  info: 'text-[#008037] dark:text-emerald-400',
 }
 </script>
 

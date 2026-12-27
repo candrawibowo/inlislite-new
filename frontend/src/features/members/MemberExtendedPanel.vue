@@ -84,7 +84,7 @@ function onMemberExcelSelected(e: Event) {
         <form class="grid gap-2 sm:grid-cols-3" @submit.prevent="addGuestMutation.mutate()">
           <input v-model="guestForm.member_no" placeholder="No. Anggota (opsional)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
           <input v-model="guestForm.visitor_name" placeholder="Nama Pengunjung" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950" />
-          <button type="submit" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700">Catat Kunjungan</button>
+          <button type="submit" class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E]">Catat Kunjungan</button>
         </form>
         <ul class="space-y-1.5 text-xs">
           <li v-for="g in guestPager.paginatedItems.value" :key="g.id" class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
@@ -110,7 +110,7 @@ function onMemberExcelSelected(e: Event) {
         <form class="grid gap-2 sm:grid-cols-12" @submit.prevent="addDonationMutation.mutate()">
           <input v-model="donationForm.donor_name" required placeholder="Nama Penyumbang" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-4" />
           <input v-model="donationForm.item_title" required placeholder="Judul Koleksi" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-5" />
-          <button type="submit" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 sm:col-span-3">Simpan</button>
+          <button type="submit" class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E] sm:col-span-3">Simpan</button>
         </form>
         <ul class="space-y-1.5 text-xs">
           <li v-for="d in donationPager.paginatedItems.value" :key="d.id" class="flex items-center justify-between rounded-lg bg-slate-50 px-3 py-2 dark:bg-slate-800/50">
@@ -149,7 +149,7 @@ function onMemberExcelSelected(e: Event) {
           </button>
           <button
             type="button"
-            class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-blue-300"
+            class="rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] px-3 py-1.5 text-xs font-semibold text-[#008037] hover:bg-[#D1EAD9] dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-emerald-300"
             @click="task2Service.exportMembers()"
           >
             Export Excel Anggota
@@ -168,7 +168,7 @@ function onMemberExcelSelected(e: Event) {
         <button
           type="button"
           :disabled="!selectedMemberExcel || importMemberExcelMutation.isPending.value"
-          class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
           @click="importMemberExcelMutation.mutate()"
         >
           {{ importMemberExcelMutation.isPending.value ? 'Mengimpor...' : 'Proses Import Excel' }}

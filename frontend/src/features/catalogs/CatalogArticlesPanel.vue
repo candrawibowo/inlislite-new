@@ -211,7 +211,7 @@ const deleteMutation = useMutation({
           type="search"
           placeholder="Cari judul artikel, penulis, subjek, atau katalog induk..."
           aria-label="Cari artikel"
-          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
           @input="page = 1"
         />
       </div>
@@ -220,7 +220,7 @@ const deleteMutation = useMutation({
       <div class="relative">
         <button
           type="button"
-          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#1D4ED8]"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white transition-colors hover:bg-[#006B2E]"
           @click.stop="showAddMenu = !showAddMenu"
         >
           <Plus class="h-3.5 w-3.5" />
@@ -322,7 +322,7 @@ const deleteMutation = useMutation({
               <td class="max-w-[280px] px-3 py-2.5">
                 <button
                   type="button"
-                  class="text-left font-semibold leading-snug text-slate-900 hover:text-[#2563EB] hover:underline dark:text-white dark:hover:text-blue-400"
+                  class="text-left font-semibold leading-snug text-slate-900 hover:text-[#008037] hover:underline dark:text-white dark:hover:text-blue-400"
                   @click="openEditModal(a)"
                 >
                   {{ a.title }}
@@ -336,7 +336,7 @@ const deleteMutation = useMutation({
               <td class="max-w-[220px] px-3 py-2.5">
                 <template v-if="a.catalog_title">
                   <p class="truncate font-medium text-slate-800 dark:text-slate-200">{{ a.catalog_title }}</p>
-                  <p class="font-mono text-[10px] text-[#2563EB]">{{ a.catalog_bibid }}</p>
+                  <p class="font-mono text-[10px] text-[#008037]">{{ a.catalog_bibid }}</p>
                 </template>
                 <span v-else class="text-slate-400">-</span>
               </td>
@@ -361,7 +361,7 @@ const deleteMutation = useMutation({
                 <div v-else class="inline-flex items-center gap-1.5">
                   <button
                     type="button"
-                    class="inline-flex h-7 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-2.5 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                    class="inline-flex h-7 items-center gap-1 rounded-full border border-[#B3DFC5] bg-[#E6F4EC] px-2.5 text-[11px] font-semibold text-[#008037] hover:bg-[#D1EAD9] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-emerald-300"
                     @click="openEditModal(a)"
                   >
                     <Edit3 class="h-3 w-3" />
@@ -447,25 +447,25 @@ const deleteMutation = useMutation({
 
           <div>
             <label for="art_title" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Judul Artikel *</label>
-            <input id="art_title" v-model="form.title" type="text" required class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+            <input id="art_title" v-model="form.title" type="text" required class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
           </div>
 
           <div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
             <div>
               <label for="art_author" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Kreator / Penulis</label>
-              <input id="art_author" v-model="form.author" type="text" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="art_author" v-model="form.author" type="text" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="art_subject" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Subjek</label>
-              <input id="art_subject" v-model="form.subject" type="text" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="art_subject" v-model="form.subject" type="text" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="art_pages" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Halaman</label>
-              <input id="art_pages" v-model="form.pages" type="text" placeholder="cth: 10-22" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="art_pages" v-model="form.pages" type="text" placeholder="cth: 10-22" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label for="art_year" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Tahun Terbit</label>
-              <input id="art_year" v-model="form.publish_year" type="text" placeholder="2026" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input id="art_year" v-model="form.publish_year" type="text" placeholder="2026" class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
 
@@ -474,11 +474,11 @@ const deleteMutation = useMutation({
             <label class="block text-xs font-semibold text-slate-700 dark:text-slate-200">Judul Katalog Induk (Opsional)</label>
             <div
               v-if="selectedCatalog"
-              class="flex items-center justify-between rounded-lg border border-blue-200 bg-blue-50/70 px-3 py-2 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
+              class="flex items-center justify-between rounded-lg border border-[#B3DFC5] bg-[#E6F4EC]/70 px-3 py-2 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
             >
               <div class="min-w-0">
                 <p class="truncate font-semibold text-slate-900 dark:text-white">{{ selectedCatalog.title }}</p>
-                <p class="font-mono text-[11px] text-blue-700 dark:text-blue-300">{{ selectedCatalog.bibid ?? '-' }}</p>
+                <p class="font-mono text-[11px] text-[#006B2E] dark:text-emerald-300">{{ selectedCatalog.bibid ?? '-' }}</p>
               </div>
               <button type="button" class="ml-3 shrink-0 text-xs font-semibold text-rose-600 hover:underline" @click="selectedCatalog = null">
                 Lepas
@@ -489,7 +489,7 @@ const deleteMutation = useMutation({
                 v-model="catalogSearch"
                 type="search"
                 placeholder="Cari judul atau BIBID katalog induk..."
-                class="h-8 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="h-8 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
               <div class="max-h-32 divide-y divide-slate-100 overflow-y-auto rounded-lg border border-slate-200 dark:divide-slate-800 dark:border-slate-700">
                 <div v-if="catalogOptionsQuery.isLoading.value" class="p-2 text-center text-[11px] text-slate-500">Mencari...</div>
@@ -503,7 +503,7 @@ const deleteMutation = useMutation({
                   @click="selectedCatalog = { id: cat.id, bibid: cat.bibid, title: cat.title }"
                 >
                   <span class="min-w-0 truncate">{{ cat.title }} <span class="font-mono text-[10px] text-slate-500">({{ cat.bibid }})</span></span>
-                  <span class="shrink-0 font-semibold text-[#2563EB]">Pilih</span>
+                  <span class="shrink-0 font-semibold text-[#008037]">Pilih</span>
                 </button>
               </div>
             </div>
@@ -511,7 +511,7 @@ const deleteMutation = useMutation({
 
           <div>
             <label for="art_abstract" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-200">Abstrak / Ringkasan</label>
-            <textarea id="art_abstract" v-model="form.abstract" rows="3" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+            <textarea id="art_abstract" v-model="form.abstract" rows="3" class="w-full rounded-lg border border-slate-300 bg-white p-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
           </div>
         </div>
 
@@ -519,7 +519,7 @@ const deleteMutation = useMutation({
           <button type="button" :disabled="saveMutation.isPending.value" class="h-9 rounded-lg border border-slate-300 px-4 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200" @click="closeModal">
             Batal
           </button>
-          <button type="submit" :disabled="saveMutation.isPending.value || !form.title.trim()" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60">
+          <button type="submit" :disabled="saveMutation.isPending.value || !form.title.trim()" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60">
             <Loader2 v-if="saveMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
             {{ saveMutation.isPending.value ? 'Menyimpan...' : 'Simpan' }}
           </button>
@@ -565,7 +565,7 @@ const deleteMutation = useMutation({
             <select
               id="digital_article_select"
               v-model="selectedDigitalArticle"
-              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             >
               <option :value="null">-- Pilih artikel --</option>
               <option
@@ -585,7 +585,7 @@ const deleteMutation = useMutation({
               ref="digitalFileInputRef"
               type="file"
               accept=".pdf,.epub,.mp3,.mp4,.doc,.docx,.ppt,.pptx"
-              class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="block w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-[#E6F4EC] file:px-3 file:py-1 file:text-xs file:font-semibold file:text-[#008037] dark:border-slate-700 dark:bg-slate-800"
               @change="onDigitalFileChange"
             />
           </div>
@@ -595,7 +595,7 @@ const deleteMutation = useMutation({
           <button type="button" :disabled="isUploadingDigital" class="h-9 rounded-lg border border-slate-300 px-4 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200" @click="closeDigitalArticleModal">
             Batal
           </button>
-          <button type="submit" :disabled="isUploadingDigital" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60">
+          <button type="submit" :disabled="isUploadingDigital" class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60">
             <Loader2 v-if="isUploadingDigital" class="h-3.5 w-3.5 animate-spin" />
             <Upload v-else class="h-3.5 w-3.5" />
             {{ isUploadingDigital ? 'Mengunggah...' : 'Unggah Konten Digital' }}

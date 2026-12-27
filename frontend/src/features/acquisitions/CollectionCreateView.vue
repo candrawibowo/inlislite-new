@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, reactive, ref, watch } from 'vue'
+import { computed, onBeforeUnmount, reactive, ref, watch } from 'vue'
 import { useRouter } from 'vue-router'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/vue-query'
 import {
@@ -8,13 +8,16 @@ import {
   CheckCircle2,
   ChevronDown,
   Eye,
+  ImagePlus,
   Link2,
   Loader2,
   Plus,
   Save,
   Search,
   Sparkles,
+  Trash2,
   Unlink,
+  Upload,
   Wand2,
   X,
 } from 'lucide-vue-next'
@@ -26,9 +29,16 @@ import {
   resolveWorksheetOption,
 } from '@/constants/worksheets'
 import { acquisitionService } from '@/services/acquisitionService'
+import { adminMediaService } from '@/services/adminMediaService'
 import { catalogService } from '@/services/catalogService'
 import { parity100Service } from '@/services/parity100Service'
 import { useToast } from '@/composables/useToast'
+import {
+  autoCompressUpload,
+  formatCompressionSummary,
+  formatFileSize,
+  type CompressionResult,
+} from '@/utils/fileCompress'
 import type { CatalogListItem } from '@/types/api'
 
 const props = withDefaults(
@@ -54,6 +64,70 @@ const createdResult = ref<{
   title: string
   barcodes: string[]
 } | null>(null)
+
+const ACCEPTED_COVER_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const coverInputRef = ref<HTMLInputElement | null>(null)
+const coverPreviewUrl = ref<string | null>(null)
+const compressedCoverFile = ref<File | null>(null)
+const coverCompression = ref<CompressionResult | null>(null)
+const coverCompressing = ref(false)
+const coverError = ref<string | null>(null)
+const isUploadingCover = ref(false)
+let coverSelectionToken = 0
+
+function revokeCoverPreview() {
+  if (coverPreviewUrl.value) {
+    URL.revokeObjectURL(coverPreviewUrl.value)
+    coverPreviewUrl.value = null
+  }
+}
+
+function clearCoverSelection() {
+  coverSelectionToken += 1
+  revokeCoverPreview()
+  compressedCoverFile.value = null
+  coverCompression.value = null
+  coverCompressing.value = false
+  coverError.value = null
+  if (coverInputRef.value) {
+    coverInputRef.value.value = ''
+  }
+}
+
+async function handleCoverSelect(event: Event) {
+  const input = event.target as HTMLInputElement
+  const file = input.files?.[0]
+  if (!file) return
+
+  if (!ACCEPTED_COVER_TYPES.has(file.type)) {
+    coverError.value = 'Format file tidak didukung. Pilih gambar JPG, PNG, atau WebP.'
+    if (coverInputRef.value) coverInputRef.value.value = ''
+    return
+  }
+
+  const token = ++coverSelectionToken
+  revokeCoverPreview()
+  coverPreviewUrl.value = URL.createObjectURL(file)
+  coverError.value = null
+  compressedCoverFile.value = null
+  coverCompression.value = null
+  coverCompressing.value = true
+
+  try {
+    const result = await autoCompressUpload(file, 'cover')
+    if (token !== coverSelectionToken) return
+    compressedCoverFile.value = result.file
+    coverCompression.value = result
+  } finally {
+    if (token === coverSelectionToken) {
+      coverCompressing.value = false
+    }
+  }
+}
+
+onBeforeUnmount(() => {
+  revokeCoverPreview()
+})
 
 const openSections = reactive({
   bibliografis: true,
@@ -273,6 +347,41 @@ function clampCopiesCount(): number {
   return n
 }
 
+async function uploadPendingCover(collectionId: number, responseCatalogId?: number | null): Promise<void> {
+  const fileToUpload = compressedCoverFile.value
+  if (!fileToUpload) return
+
+  isUploadingCover.value = true
+  try {
+    let catalogId: number | null = responseCatalogId ?? selectedCatalog.value?.id ?? null
+    if (!catalogId) {
+      const detailRes = await acquisitionService.getCollection(collectionId)
+      catalogId = detailRes.data.catalog_id ?? detailRes.data.catalog?.id ?? null
+    }
+
+    if (!catalogId) {
+      toast.warning(
+        'Cover belum terunggah',
+        'Koleksi berhasil disimpan, namun ID katalog tidak ditemukan untuk mengunggah cover.',
+      )
+      return
+    }
+
+    await adminMediaService.uploadCatalogCover(catalogId, fileToUpload)
+    queryClient.invalidateQueries({ queryKey: ['catalog-detail', catalogId] })
+    queryClient.invalidateQueries({ queryKey: ['catalogs'] })
+    queryClient.invalidateQueries({ queryKey: ['collection-detail', collectionId] })
+  } catch (err) {
+    const message = err instanceof Error && err.message ? err.message : 'Terjadi kesalahan saat mengunggah cover.'
+    toast.warning(
+      'Koleksi tersimpan, cover gagal diunggah',
+      `${message} Anda dapat mengunggah ulang cover dari halaman detail koleksi/katalog.`,
+    )
+  } finally {
+    isUploadingCover.value = false
+  }
+}
+
 const createMutation = useMutation({
   mutationFn: () => {
     const copies = clampCopiesCount()
@@ -351,10 +460,13 @@ const createMutation = useMutation({
       is_opac: Boolean(form.is_opac),
     })
   },
-  onSuccess: (res) => {
+  onSuccess: async (res) => {
     feedback.value = null
     queryClient.invalidateQueries({ queryKey: ['acquisition-collections'] })
     queryClient.invalidateQueries({ queryKey: ['dashboard-summary'] })
+
+    const responseCatalogId = (res.data as { catalog_id?: number | null }).catalog_id ?? null
+    await uploadPendingCover(res.data.id, responseCatalogId)
 
     const barcodes = res.data.barcodes?.length ? res.data.barcodes : [res.data.barcode]
     if (barcodes.length > 1) {
@@ -401,8 +513,10 @@ function handleSubmit() {
   createMutation.mutate()
 }
 
+const isSaving = computed(() => createMutation.isPending.value || isUploadingCover.value)
+
 const canSubmit = computed(() => {
-  if (createMutation.isPending.value) return false
+  if (isSaving.value || coverCompressing.value) return false
   return Boolean(selectedCatalog.value) || Boolean(form.title.trim())
 })
 
@@ -446,18 +560,24 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
           class="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           @click="showCatalogPicker = true"
         >
-          <Link2 class="h-3.5 w-3.5 text-[#2563EB]" />
+          <Link2 class="h-3.5 w-3.5 text-[#008037]" />
           Pilih Judul
         </button>
 
         <button
           type="submit"
           :disabled="!canSubmit"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
         >
-          <Loader2 v-if="createMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
+          <Loader2 v-if="isSaving" class="h-3.5 w-3.5 animate-spin" />
           <Save v-else class="h-3.5 w-3.5" />
-          {{ createMutation.isPending.value ? 'Menyimpan...' : 'Simpan & Generate Barcode' }}
+          {{
+            isUploadingCover
+              ? 'Mengunggah Cover...'
+              : createMutation.isPending.value
+                ? 'Menyimpan...'
+                : 'Simpan & Generate Barcode'
+          }}
         </button>
       </div>
     </div>
@@ -475,12 +595,12 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
     <!-- Selected Existing Catalog Banner -->
     <div
       v-if="selectedCatalog"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200 bg-blue-50/80 px-4 py-3 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-3 text-xs dark:border-blue-900/50 dark:bg-blue-950/30"
     >
       <div class="min-w-0 flex-1 space-y-0.5">
         <div class="flex flex-wrap items-center gap-2">
           <StatusBadge variant="primary" label="Terhubung ke Katalog" />
-          <span class="font-mono font-semibold text-blue-700 dark:text-blue-300">BIBID: {{ selectedCatalog.bibid }}</span>
+          <span class="font-mono font-semibold text-[#006B2E] dark:text-emerald-300">BIBID: {{ selectedCatalog.bibid }}</span>
         </div>
         <p class="truncate font-bold text-slate-900 dark:text-white">{{ selectedCatalog.title }}</p>
         <p class="text-[11px] text-slate-600 dark:text-slate-300">
@@ -507,12 +627,129 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             <select
               id="worksheet_name"
               v-model="form.worksheet_name"
-              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
             >
               <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
                 {{ ws.label }}
               </option>
             </select>
+          </div>
+        </section>
+
+        <!-- Thumbnail / Cover Koleksi -->
+        <section class="rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
+          <div class="mb-3 flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2">
+              <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#008037]/10 text-[#008037]">
+                <ImagePlus class="h-4 w-4" />
+              </div>
+              <div>
+                <h2 class="text-xs font-bold text-slate-900 dark:text-white">Thumbnail / Cover Koleksi</h2>
+                <p class="text-[11px] text-slate-500">Opsional • Format JPG, PNG, atau WebP (otomatis dikompres ke WebP).</p>
+              </div>
+            </div>
+
+            <button
+              v-if="coverPreviewUrl"
+              type="button"
+              aria-label="Hapus cover koleksi"
+              class="inline-flex items-center gap-1.5 rounded-lg border border-rose-200 bg-white px-3 py-1.5 text-xs font-semibold text-rose-600 transition-colors hover:bg-rose-50 dark:border-rose-900/60 dark:bg-slate-900 dark:text-rose-300 dark:hover:bg-rose-950/30"
+              @click="clearCoverSelection"
+            >
+              <Trash2 class="h-3.5 w-3.5" />
+              Hapus
+            </button>
+          </div>
+
+          <div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+            <!-- Live Thumbnail Preview -->
+            <div
+              class="relative flex h-32 w-24 shrink-0 items-center justify-center overflow-hidden rounded-xl border-2 border-dashed transition-colors"
+              :class="
+                coverPreviewUrl
+                  ? 'border-[#008037]/40 bg-slate-100 dark:bg-slate-800'
+                  : 'border-slate-300 bg-slate-50 text-slate-400 dark:border-slate-700 dark:bg-slate-800/50'
+              "
+            >
+              <img
+                v-if="coverPreviewUrl"
+                :src="coverPreviewUrl"
+                alt="Preview cover koleksi"
+                class="h-full w-full object-cover"
+              />
+              <div v-else class="flex flex-col items-center px-2 text-center">
+                <ImagePlus class="mb-1 h-6 w-6 opacity-60" />
+                <span class="text-[10px] font-medium leading-tight">Belum ada cover</span>
+              </div>
+            </div>
+
+            <!-- Upload Control & Compression Status -->
+            <div class="min-w-0 flex-1 space-y-2.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <label
+                  for="collection_cover_input"
+                  class="inline-flex cursor-pointer items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-[#006B2E] focus-within:ring-2 focus-within:ring-[#008037]/40"
+                >
+                  <Upload class="h-3.5 w-3.5" />
+                  {{ coverPreviewUrl ? 'Ganti Cover' : 'Pilih Gambar Cover' }}
+                  <input
+                    id="collection_cover_input"
+                    ref="coverInputRef"
+                    type="file"
+                    accept="image/jpeg,image/png,image/webp"
+                    class="sr-only"
+                    @change="handleCoverSelect"
+                  />
+                </label>
+
+                <span v-if="compressedCoverFile" class="truncate text-xs font-medium text-slate-700 dark:text-slate-200">
+                  {{ compressedCoverFile.name }}
+                </span>
+              </div>
+
+              <!-- Auto-compression status indicator -->
+              <div
+                v-if="coverCompressing"
+                role="status"
+                class="inline-flex items-center gap-2 rounded-lg border border-[#008037]/25 bg-[#008037]/10 px-3 py-1.5 text-xs font-medium text-[#008037]"
+              >
+                <Loader2 class="h-3.5 w-3.5 animate-spin" />
+                Mengompresi gambar ke format WebP...
+              </div>
+
+              <div
+                v-else-if="coverCompression"
+                role="status"
+                class="flex flex-wrap items-center gap-2 rounded-lg border border-[#008037]/25 bg-[#008037]/10 px-3 py-2 text-xs text-[#006B2E] dark:border-[#008037]/40 dark:bg-[#008037]/15 dark:text-emerald-300"
+              >
+                <CheckCircle2 class="h-4 w-4 shrink-0 text-[#008037] dark:text-emerald-400" />
+                <span class="font-medium">{{ formatCompressionSummary(coverCompression) }}</span>
+                <span
+                  v-if="coverCompression.compressed"
+                  class="rounded bg-[#008037] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white"
+                >
+                  WEBP • -{{ coverCompression.savedPercent }}%
+                </span>
+                <span
+                  v-else
+                  class="rounded bg-[#008037]/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#006B2E] dark:text-emerald-300"
+                >
+                  {{ formatFileSize(coverCompression.finalSize) }}
+                </span>
+              </div>
+
+              <p
+                v-if="coverError"
+                role="alert"
+                class="rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-medium text-rose-700 dark:border-rose-900/50 dark:bg-rose-950/30 dark:text-rose-300"
+              >
+                {{ coverError }}
+              </p>
+
+              <p v-else-if="!coverPreviewUrl && !coverCompressing" class="text-[11px] text-slate-500">
+                Cover akan otomatis diunggah setelah data koleksi berhasil disimpan.
+              </p>
+            </div>
           </div>
         </section>
 
@@ -524,9 +761,9 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             :aria-expanded="openSections.bibliografis"
             @click="openSections.bibliografis = !openSections.bibliografis"
           >
-            <span class="flex items-center gap-2 text-sm font-bold text-[#2563EB] dark:text-blue-400">
+            <span class="flex items-center gap-2 text-sm font-bold text-[#008037] dark:text-emerald-400">
               Data Bibliografis
-              <span v-if="selectedCatalog" class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-blue-700 dark:bg-blue-900/40 dark:text-blue-300">
+              <span v-if="selectedCatalog" class="rounded bg-blue-100 px-2 py-0.5 text-[10px] font-semibold text-[#006B2E] dark:bg-blue-900/40 dark:text-emerald-300">
                 Menggunakan Katalog Terpilih
               </span>
             </span>
@@ -537,7 +774,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             <fieldset :disabled="Boolean(selectedCatalog)" class="space-y-6 disabled:opacity-60">
               <!-- Sub-kelompok: Judul -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Judul</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Judul</h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-12">
                   <div class="sm:col-span-8">
                     <label for="bib_title" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">
@@ -549,7 +786,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       type="text"
                       :required="!selectedCatalog"
                       placeholder="Masukkan judul koleksi..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-4">
@@ -559,7 +796,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.title_prefix"
                       type="text"
                       placeholder="The / A / An..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-6">
@@ -569,7 +806,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.sub_title"
                       type="text"
                       placeholder="Subjudul (opsional)..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-6">
@@ -579,7 +816,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.responsibility_statement"
                       type="text"
                       placeholder="Pernyataan tanggung jawab..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div v-if="isSerial" class="sm:col-span-12">
@@ -589,7 +826,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.former_title"
                       type="text"
                       placeholder="Judul sebelumnya untuk terbitan berkala..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                 </div>
@@ -597,7 +834,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Tajuk Pengarang -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Tajuk Pengarang</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Tajuk Pengarang</h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-12">
                   <div class="sm:col-span-7">
                     <label for="bib_author" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tajuk Pengarang Utama</label>
@@ -606,7 +843,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.author"
                       type="text"
                       placeholder="Masukkan pengarang utama..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-5">
@@ -614,7 +851,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                     <select
                       id="bib_author_type"
                       v-model="form.author_type"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     >
                       <option value="Nama Depan">Nama Depan</option>
                       <option value="Nama Belakang">Nama Belakang</option>
@@ -628,7 +865,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.additional_author"
                       type="text"
                       placeholder="Editor, penerjemah, atau pengarang tambahan..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-5">
@@ -636,7 +873,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                     <select
                       id="bib_add_author_type"
                       v-model="form.additional_author_type"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     >
                       <option value="Nama Depan">Nama Depan</option>
                       <option value="Nama Belakang">Nama Belakang</option>
@@ -648,7 +885,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Penerbitan -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Penerbitan</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Penerbitan</h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
                   <div>
                     <label for="bib_pub_loc" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tempat Terbit</label>
@@ -657,7 +894,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.publish_location"
                       type="text"
                       placeholder="Masukkan tempat terbit..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -667,7 +904,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.publisher"
                       type="text"
                       placeholder="Masukkan nama penerbit..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -677,7 +914,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.publish_year"
                       type="text"
                       placeholder="cth: 2025"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <template v-if="isSerial">
@@ -688,7 +925,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                         v-model="form.current_frequency"
                         type="text"
                         placeholder="cth: Bulanan / Triwulan"
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                       />
                     </div>
                     <div class="sm:col-span-2">
@@ -698,7 +935,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                         v-model="form.former_frequency"
                         type="text"
                         placeholder="Frekuensi terbit sebelumnya (opsional)..."
-                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                        class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                       />
                     </div>
                   </template>
@@ -707,7 +944,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Deskripsi Fisik -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Deskripsi Fisik</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Deskripsi Fisik</h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-4">
                   <div>
                     <label for="bib_pages" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Jumlah Halaman</label>
@@ -716,7 +953,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.physical_pages"
                       type="text"
                       placeholder="xii, 240 hlm."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -726,7 +963,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.illustration_info"
                       type="text"
                       placeholder="ilus."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -736,7 +973,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.dimensions"
                       type="text"
                       placeholder="23 cm"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -746,7 +983,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.accompanying_material"
                       type="text"
                       placeholder="1 CD-ROM"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                 </div>
@@ -754,7 +991,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Edisi, Subjek, Klasifikasi & ISBN/ISSN -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">
                   Edisi, Subjek, Klasifikasi &amp; {{ isSerial ? 'ISSN' : 'ISBN' }}
                 </h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-3">
@@ -765,7 +1002,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.edition"
                       type="text"
                       placeholder="cth: Cet. 1 / Ed. Revisi"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div class="sm:col-span-2">
@@ -775,7 +1012,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.subject"
                       type="text"
                       placeholder="Masukkan subjek koleksi..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -783,7 +1020,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                     <select
                       id="bib_subject_type"
                       v-model="form.subject_type"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     >
                       <option value="Tdk Ada Info Tambahan">Tdk Ada Info Tambahan</option>
                       <option value="Nama Orang">Nama Orang</option>
@@ -798,7 +1035,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.dewey_no"
                       type="text"
                       placeholder="cth: 025.3"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div>
@@ -806,7 +1043,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       <label for="bib_call_number" class="text-xs font-semibold text-slate-700 dark:text-slate-300">No. Panggil</label>
                       <button
                         type="button"
-                        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                        class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#008037] hover:bg-[#E6F4EC] dark:hover:bg-blue-950/40"
                         @click="generateCallNumber"
                       >
                         <Wand2 class="h-3 w-3" />
@@ -818,7 +1055,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.call_number"
                       type="text"
                       placeholder="cth: 025.3 SUD m"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div v-if="!isSerial">
@@ -828,7 +1065,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.isbn"
                       type="text"
                       placeholder="cth: 978-602-..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                   <div v-else>
@@ -838,7 +1075,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.issn"
                       type="text"
                       placeholder="cth: 2085-1234"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                 </div>
@@ -846,14 +1083,14 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Catatan -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Catatan</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Catatan</h3>
                 <div class="grid grid-cols-1 gap-3 p-4 sm:grid-cols-12">
                   <div class="sm:col-span-4">
                     <label for="bib_note_type" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Catatan</label>
                     <select
                       id="bib_note_type"
                       v-model="form.note_type"
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     >
                       <option value="Catatan Umum">Catatan Umum</option>
                       <option value="Abstrak / Anotasi">Abstrak / Anotasi</option>
@@ -869,7 +1106,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                       v-model="form.notes"
                       rows="2"
                       placeholder="Isi catatan bibliografis..."
-                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                   </div>
                 </div>
@@ -877,7 +1114,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
 
               <!-- Sub-kelompok: Lokasi Koleksi Daring -->
               <div class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50/90 dark:border-slate-700/80 dark:bg-slate-800/40">
-                <h3 class="border-b border-blue-100 bg-blue-50/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#1E40AF] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-blue-300">Lokasi Koleksi Daring</h3>
+                <h3 class="border-b border-[#B3DFC5] bg-[#E6F4EC]/80 px-4 py-2.5 text-xs font-bold uppercase tracking-wider text-[#005223] dark:border-slate-700/80 dark:bg-blue-950/40 dark:text-emerald-300">Lokasi Koleksi Daring</h3>
                 <div class="p-4">
                   <label for="bib_online_loc" class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tautan Koleksi Daring</label>
                   <input
@@ -885,7 +1122,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                     v-model="form.online_location"
                     type="url"
                     placeholder="https://..."
-                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               </div>
@@ -904,7 +1141,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             :aria-expanded="openSections.cardex"
             @click="openSections.cardex = !openSections.cardex"
           >
-            <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Cardex (Edisi Serial)</span>
+            <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Cardex (Edisi Serial)</span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="openSections.cardex ? 'rotate-180' : ''" />
           </button>
 
@@ -916,7 +1153,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 v-model="form.serial_edition"
                 type="text"
                 placeholder="Vol. 1 No. 1"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
             <div>
@@ -925,7 +1162,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 id="serial_publish_date"
                 v-model="form.serial_publish_date"
                 type="date"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
             <div>
@@ -935,7 +1172,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 v-model="form.serial_accompanying_material"
                 type="text"
                 placeholder="Suplemen / lampiran edisi..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
             <div>
@@ -945,7 +1182,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 v-model="form.serial_other_info"
                 type="text"
                 placeholder="Keterangan tambahan edisi..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
               />
             </div>
           </div>
@@ -959,18 +1196,18 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             :aria-expanded="openSections.pengadaan"
             @click="openSections.pengadaan = !openSections.pengadaan"
           >
-            <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Data Pengadaan</span>
+            <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Data Pengadaan</span>
             <ChevronDown class="h-4 w-4 text-slate-500 transition-transform" :class="openSections.pengadaan ? 'rotate-180' : ''" />
           </button>
 
           <div v-if="openSections.pengadaan" class="space-y-4 p-5">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="flex items-center gap-2 text-xs">
-                <Plus class="h-3.5 w-3.5 text-[#2563EB]" />
+                <Plus class="h-3.5 w-3.5 text-[#008037]" />
                 <span class="text-slate-500">Kosongkan No Barcode/No Induk untuk generate otomatis berurutan.</span>
               </div>
               <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">
-                <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#008037] focus:ring-[#008037]" />
                 Tampil di OPAC
               </label>
             </div>
@@ -985,14 +1222,14 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   min="1"
                   max="50"
                   required
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
               <div>
                 <div class="mb-1 flex items-center justify-between">
                   <label for="acq_no_induk" class="text-xs font-semibold text-slate-700 dark:text-slate-300">No Induk</label>
-                  <label class="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#2563EB]">
+                  <label class="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#008037]">
                     <input v-model="syncNoInduk" type="checkbox" class="h-3 w-3 rounded" />
                     Samakan Barcode
                   </label>
@@ -1003,7 +1240,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   type="text"
                   :readonly="syncNoInduk"
                   placeholder="Otomatis"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700"
                   :class="syncNoInduk ? 'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400' : 'bg-white dark:bg-slate-800'"
                 />
               </div>
@@ -1015,7 +1252,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   v-model="form.barcode"
                   type="text"
                   placeholder="Otomatis jika kosong"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1026,7 +1263,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   v-model="form.rfid"
                   type="text"
                   placeholder="Scan / masukkan kode RFID..."
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1036,7 +1273,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   id="acq_date"
                   v-model="form.tanggal_pengadaan"
                   type="date"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1045,7 +1282,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_source"
                   v-model="form.source_name"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option v-for="opt in sourceOptions" :key="opt" :value="opt">{{ opt }}</option>
                 </select>
@@ -1059,7 +1296,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   type="text"
                   list="partners-datalist"
                   placeholder="Nama rekanan / penyumbang"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
                 <datalist id="partners-datalist">
                   <option v-for="p in partnerOptions" :key="p" :value="p" />
@@ -1071,7 +1308,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_media"
                   v-model="form.media_name"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option value="Buku">Buku</option>
                   <option value="Majalah">Majalah</option>
@@ -1086,7 +1323,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_category"
                   v-model="form.category_name"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option v-for="opt in categoryOptions" :key="opt" :value="opt">{{ opt }}</option>
                 </select>
@@ -1097,7 +1334,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_rule"
                   v-model="form.rule_name"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option v-for="opt in ruleOptions" :key="opt" :value="opt">{{ opt }}</option>
                 </select>
@@ -1110,7 +1347,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   v-model="form.location_library_name"
                   type="text"
                   placeholder="cth: Pusat"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1122,7 +1359,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   type="text"
                   list="locations-datalist"
                   placeholder="cth: Ruang Layanan Utama"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
                 <datalist id="locations-datalist">
                   <option v-for="loc in locationOptions" :key="loc" :value="loc" />
@@ -1134,7 +1371,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_status"
                   v-model.number="form.status_id"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option :value="1">Tersedia</option>
                   <option :value="3">Rusak / Karantina</option>
@@ -1146,7 +1383,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                 <select
                   id="acq_currency"
                   v-model="form.currency"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 >
                   <option v-for="cur in currencyOptions" :key="cur.code" :value="cur.code">{{ cur.label }}</option>
                 </select>
@@ -1161,7 +1398,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   min="0"
                   step="100"
                   placeholder="0"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1173,7 +1410,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   type="number"
                   min="1"
                   max="365"
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -1182,7 +1419,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   <label for="acq_call_override" class="text-xs font-semibold text-slate-700 dark:text-slate-300">Nomor Panggil</label>
                   <button
                     type="button"
-                    class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#2563EB] hover:bg-blue-50 dark:hover:bg-blue-950/40"
+                    class="inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold text-[#008037] hover:bg-[#E6F4EC] dark:hover:bg-blue-950/40"
                     @click="generateCallNumber"
                   >
                     <Wand2 class="h-3 w-3" />
@@ -1194,7 +1431,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
                   v-model="form.call_number"
                   type="text"
                   placeholder="Masukkan nomor panggil..."
-                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
             </div>
@@ -1207,7 +1444,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
         <div class="sticky top-20 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <div class="flex items-center gap-2">
-              <Eye class="h-4 w-4 text-[#2563EB]" />
+              <Eye class="h-4 w-4 text-[#008037]" />
               <h2 class="text-sm font-bold text-slate-900 dark:text-white">Preview Tampilan OPAC</h2>
             </div>
             <StatusBadge
@@ -1216,14 +1453,22 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             />
           </div>
 
-          <div class="rounded-xl border border-blue-100 bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
+          <div class="rounded-xl border border-[#B3DFC5] bg-slate-50/70 p-4 dark:border-slate-700 dark:bg-slate-800/50">
             <div class="flex gap-3.5">
-              <div class="flex h-24 w-18 shrink-0 flex-col items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-[#2563EB] dark:border-blue-900/50 dark:bg-blue-950/40">
-                <BookOpen class="h-5 w-5" />
-                <span class="mt-1 text-[10px] font-bold uppercase">{{ form.media_name }}</span>
+              <div class="flex h-24 w-18 shrink-0 flex-col items-center justify-center overflow-hidden rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] text-[#008037] dark:border-blue-900/50 dark:bg-blue-950/40">
+                <img
+                  v-if="coverPreviewUrl"
+                  :src="coverPreviewUrl"
+                  alt="Preview sampul OPAC"
+                  class="h-full w-full object-cover"
+                />
+                <template v-else>
+                  <BookOpen class="h-5 w-5" />
+                  <span class="mt-1 text-[10px] font-bold uppercase">{{ form.media_name }}</span>
+                </template>
               </div>
               <div class="min-w-0 flex-1 space-y-1">
-                <span class="inline-block rounded bg-[#2563EB]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#2563EB]">
+                <span class="inline-block rounded bg-[#008037]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#008037]">
                   {{ previewCallNumber }}
                 </span>
                 <h3 class="text-sm font-bold leading-snug text-slate-900 dark:text-white">
@@ -1262,7 +1507,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
             </div>
           </div>
 
-          <div class="flex items-start gap-2 rounded-lg bg-blue-50/80 p-3 text-[11px] text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
+          <div class="flex items-start gap-2 rounded-lg bg-[#E6F4EC]/80 p-3 text-[11px] text-blue-800 dark:bg-blue-950/30 dark:text-emerald-200">
             <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span v-if="Number(form.copies_count) > 1">
               Setelah disimpan, sistem membuat {{ form.copies_count }} barcode &amp; menampilkan daftar seluruh barcode yang dibuat.
@@ -1308,7 +1553,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
               type="search"
               placeholder="Cari judul, pengarang, ISBN, atau BIBID..."
               aria-label="Cari katalog"
-              class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
         </div>
@@ -1342,7 +1587,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
               <div class="min-w-0 flex-1">
                 <p class="truncate text-xs font-bold text-slate-900 dark:text-white">{{ cat.title }}</p>
                 <p class="mt-0.5 text-[11px] text-slate-500">
-                  <span class="font-mono font-semibold text-[#2563EB]">{{ cat.bibid }}</span>
+                  <span class="font-mono font-semibold text-[#008037]">{{ cat.bibid }}</span>
                   • {{ cat.author ?? '-' }}
                   • {{ cat.publisher ?? '-' }} ({{ cat.publish_year ?? '-' }})
                   <span v-if="cat.isbn"> • ISBN: {{ cat.isbn }}</span>
@@ -1350,7 +1595,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
               </div>
               <button
                 type="button"
-                class="shrink-0 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                class="shrink-0 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
                 @click="selectCatalog(cat)"
               >
                 Pilih
@@ -1405,7 +1650,7 @@ const statusVariantPreview = computed(() => (Number(form.status_id) === 1 ? 'suc
           </button>
           <button
             type="button"
-            class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+            class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]"
             @click="router.push({ name: 'collection-detail', params: { id: createdResult.id } })"
           >
             Lihat Detail Eksemplar Pertama

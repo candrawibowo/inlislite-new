@@ -290,6 +290,14 @@ class MemberController extends Controller
             return ApiResponse::error('MEMBER_NOT_FOUND', 'Data anggota tidak ditemukan.', 404);
         }
 
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $member->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap data PPKS Medan.',
+                403
+            );
+        }
+
         $data = $request->validate([
             'fullname' => ['sometimes', 'string', 'max:255'],
             'email' => ['sometimes', 'nullable', 'email', 'max:255'],
@@ -473,12 +481,20 @@ class MemberController extends Controller
         return ApiResponse::success(['affected' => $affected], "Aksi massal berhasil diterapkan ke {$affected} anggota.");
     }
 
-    public function destroy(int $id): JsonResponse
+    public function destroy(Request $request, int $id): JsonResponse
     {
         $member = Member::withCount('activeLoans')->find($id);
 
         if (! $member) {
             return ApiResponse::error('MEMBER_NOT_FOUND', 'Data anggota tidak ditemukan.', 404);
+        }
+
+        if (! \App\Support\BranchAccess::canWrite($request->user(), $member->branch_code ?? null)) {
+            return ApiResponse::error(
+                'BRANCH_READ_ONLY',
+                'Akun Puslit Marihat hanya memiliki akses baca terhadap data PPKS Medan.',
+                403
+            );
         }
 
         if ($member->active_loans_count > 0) {

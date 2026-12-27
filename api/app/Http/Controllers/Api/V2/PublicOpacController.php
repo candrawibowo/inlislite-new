@@ -369,6 +369,7 @@ class PublicOpacController extends Controller
                 'MarcTags',
                 'WorkflowStatus',
                 'IsOPAC',
+                'branch_code',
             ])
             ->with([
                 'collections' => fn ($q) => $q->select([
@@ -383,6 +384,7 @@ class PublicOpacController extends Controller
                     'LocationLibraryName',
                     'LocationName',
                     'Status_id',
+                    'branch_code',
                 ])->whereNull('QuarantinedAt')->orderBy('ID'),
                 'digitalFiles' => fn ($q) => $q->select([
                     'ID',
@@ -494,6 +496,13 @@ class PublicOpacController extends Controller
             'online_location' => $catalog->OnlineLocation,
             'cover_url' => $catalog->CoverURL,
             'loans_count' => $loansCount,
+            'branch_code' => $catalog->branch_code ?? 'medan',
+            'branch_label' => \App\Support\BranchAccess::label($catalog->branch_code ?? 'medan'),
+            'available_branches' => $catalog->collections
+                ->map(fn (Collection $col) => \App\Support\BranchAccess::label($col->branch_code ?? $catalog->branch_code ?? 'medan'))
+                ->unique()
+                ->values()
+                ->all() ?: [\App\Support\BranchAccess::label($catalog->branch_code ?? 'medan')],
             'marc_tags' => $marcTags,
             'digital_files' => $catalog->digitalFiles->map(fn ($f) => [
                 'id' => $f->ID,
@@ -512,6 +521,8 @@ class PublicOpacController extends Controller
                 'rule_name' => $col->RuleName,
                 'location_library_name' => $col->LocationLibraryName,
                 'location_name' => $col->LocationName,
+                'branch_code' => $col->branch_code ?? $catalog->branch_code ?? 'medan',
+                'branch_label' => \App\Support\BranchAccess::label($col->branch_code ?? $catalog->branch_code ?? 'medan'),
                 'status_id' => $col->Status_id,
                 'status_label' => $col->status_label,
             ]),

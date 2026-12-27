@@ -710,7 +710,7 @@ const displayedCatalogs = computed(() => {
           class="inline-flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-xs font-medium"
           :class="
             mainTab === 'export-tag'
-              ? 'bg-[#2563EB] text-white hover:bg-[#1D4ED8]'
+              ? 'bg-[#008037] text-white hover:bg-[#006B2E]'
               : 'border border-slate-200 bg-white hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900'
           "
           @click="handleExportMarc"
@@ -734,7 +734,7 @@ const displayedCatalogs = computed(() => {
           <button
             type="button"
             :disabled="importMarcMutation.isPending.value"
-            class="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+            class="rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
             @click="importMarcMutation.mutate()"
           >
             {{ importMarcMutation.isPending.value ? 'Mengimpor...' : 'Proses Import MARC' }}
@@ -762,7 +762,7 @@ const displayedCatalogs = computed(() => {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div
         v-if="mainTab === 'basket'"
-        class="inline-flex items-center gap-2 rounded-lg border border-blue-200 bg-blue-50/80 px-3 py-1.5 text-xs font-medium text-[#1E40AF] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+        class="inline-flex items-center gap-2 rounded-lg border border-[#B3DFC5] bg-[#E6F4EC]/80 px-3 py-1.5 text-xs font-medium text-[#005223] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-emerald-300"
       >
         <ShoppingBasket class="h-3.5 w-3.5 shrink-0" />
         <span>Mode Keranjang • <strong>{{ basketItems.length }}</strong> katalog siap ditindaklanjuti</span>
@@ -782,7 +782,7 @@ const displayedCatalogs = computed(() => {
           class="rounded-lg px-3 py-1.5 text-xs font-medium transition"
           :class="
             statusFilter === tab.value
-              ? 'bg-blue-600 text-white'
+              ? 'bg-[#008037] text-white'
               : 'border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-300'
           "
           @click="statusFilter = tab.value; page = 1"
@@ -799,7 +799,7 @@ const displayedCatalogs = computed(() => {
             type="search"
             placeholder="Cari judul, BIBID, ISBN, call number..."
             aria-label="Cari katalog"
-            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
             @input="page = 1"
           />
         </div>
@@ -812,11 +812,11 @@ const displayedCatalogs = computed(() => {
             class="inline-flex h-9 items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 text-xs font-semibold text-slate-700 transition-colors hover:bg-slate-50 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800"
             @click.stop="actionMenuOpen = !actionMenuOpen"
           >
-            <Loader2 v-if="isActionBusy || batchMutation.isPending.value" class="h-3.5 w-3.5 animate-spin text-[#2563EB]" />
+            <Loader2 v-if="isActionBusy || batchMutation.isPending.value" class="h-3.5 w-3.5 animate-spin text-[#008037]" />
             <span>Aksi</span>
             <span
               v-if="selectedIds.length > 0"
-              class="rounded-full bg-[#2563EB] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
+              class="rounded-full bg-[#008037] px-1.5 py-0.5 text-[10px] font-bold leading-none text-white"
             >
               {{ selectedIds.length }}
             </span>
@@ -842,7 +842,7 @@ const displayedCatalogs = computed(() => {
                   type="search"
                   placeholder="Cari aksi..."
                   aria-label="Cari aksi katalog"
-                  class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2.5 text-xs outline-none focus:border-[#2563EB] focus:bg-white dark:border-slate-700 dark:bg-slate-800"
+                  class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2.5 text-xs outline-none focus:border-[#008037] focus:bg-white dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
             </div>
@@ -1017,7 +1017,7 @@ const displayedCatalogs = computed(() => {
             class="text-[11px] uppercase tracking-wider"
             :class="
               mainTab === 'basket'
-                ? 'bg-blue-50/75 text-[#1E40AF] dark:bg-blue-950/35 dark:text-blue-300'
+                ? 'bg-[#E6F4EC]/75 text-[#005223] dark:bg-blue-950/35 dark:text-emerald-300'
                 : 'bg-slate-50 text-slate-500 dark:bg-slate-800/80 dark:text-slate-400'
             "
           >
@@ -1027,7 +1027,7 @@ const displayedCatalogs = computed(() => {
                   type="checkbox"
                   :checked="allVisibleSelected"
                   aria-label="Pilih semua katalog yang tampil"
-                  class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  class="h-4 w-4 rounded border-slate-300 text-[#008037]"
                   @change="toggleSelectAll"
                 />
               </th>
@@ -1074,20 +1074,20 @@ const displayedCatalogs = computed(() => {
                   type="checkbox"
                   :checked="selectedIds.includes(c.id)"
                   :aria-label="`Pilih katalog ${c.title}`"
-                  class="h-4 w-4 rounded border-slate-300 text-blue-600"
+                  class="h-4 w-4 rounded border-slate-300 text-[#008037]"
                   @change="toggleSelect(c.id)"
                 />
               </td>
               <td class="px-2 py-2.5 tabular-nums text-slate-500">
                 {{ mainTab === 'basket' ? idx + 1 : ((page - 1) * perPage) + idx + 1 }}
               </td>
-              <td class="whitespace-nowrap px-2.5 py-2.5 font-mono text-[11px] font-semibold text-[#2563EB] dark:text-blue-400">
+              <td class="whitespace-nowrap px-2.5 py-2.5 font-mono text-[11px] font-semibold text-[#008037] dark:text-emerald-400">
                 {{ c.bibid }}
               </td>
               <td class="max-w-[260px] px-2.5 py-2.5">
                 <button
                   type="button"
-                  class="text-left font-semibold leading-snug text-slate-900 hover:text-[#2563EB] hover:underline dark:text-white dark:hover:text-blue-400"
+                  class="text-left font-semibold leading-snug text-slate-900 hover:text-[#008037] hover:underline dark:text-white dark:hover:text-blue-400"
                   @click="openDetailPage(c.id)"
                 >
                   {{ c.title }}
@@ -1138,7 +1138,7 @@ const displayedCatalogs = computed(() => {
                 <button
                   v-else
                   type="button"
-                  class="inline-flex h-7 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-[#2563EB] transition-colors hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300 dark:hover:bg-blue-950/60"
+                  class="inline-flex h-7 items-center gap-1 rounded-full border border-[#B3DFC5] bg-[#E6F4EC] px-3 text-xs font-semibold text-[#008037] transition-colors hover:bg-[#D1EAD9] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-emerald-300 dark:hover:bg-blue-950/60"
                   @click="openDetailPage(c.id)"
                 >
                   <Eye class="h-3.5 w-3.5" />
@@ -1199,7 +1199,7 @@ const displayedCatalogs = computed(() => {
           <button
             type="button"
             class="border-b-2 pb-2.5 text-xs font-medium"
-            :class="editorTab === 'structured' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'"
+            :class="editorTab === 'structured' ? 'border-blue-600 text-[#008037]' : 'border-transparent text-slate-500'"
             @click="editorTab = 'structured'"
           >
             Form Terstruktur
@@ -1207,7 +1207,7 @@ const displayedCatalogs = computed(() => {
           <button
             type="button"
             class="border-b-2 pb-2.5 text-xs font-medium"
-            :class="editorTab === 'marc' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'"
+            :class="editorTab === 'marc' ? 'border-blue-600 text-[#008037]' : 'border-transparent text-slate-500'"
             @click="editorTab = 'marc'"
           >
             Raw MARC Tags ({{ editingDetail.marc_tags.length }})
@@ -1215,7 +1215,7 @@ const displayedCatalogs = computed(() => {
           <button
             type="button"
             class="border-b-2 pb-2.5 text-xs font-medium"
-            :class="editorTab === 'assets' ? 'border-blue-600 text-blue-600' : 'border-transparent text-slate-500'"
+            :class="editorTab === 'assets' ? 'border-blue-600 text-[#008037]' : 'border-transparent text-slate-500'"
             @click="editorTab = 'assets'"
           >
             Eksemplar &amp; Konten Digital ({{ editingDetail.collections.length + editingDetail.digital_files.length }})
@@ -1268,7 +1268,7 @@ const displayedCatalogs = computed(() => {
                 <span class="text-xs font-semibold">Tajuk Subjek &amp; Klasifikasi UDC</span>
                 <button
                   type="button"
-                  class="inline-flex items-center gap-1 rounded-md bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:bg-blue-500/15 dark:text-blue-300"
+                  class="inline-flex items-center gap-1 rounded-md bg-[#E6F4EC] px-2.5 py-1 text-xs font-medium text-[#006B2E] hover:bg-[#D1EAD9] dark:bg-emerald-500/15 dark:text-emerald-300"
                   @click="loadAuthoritySuggestions"
                 >
                   <Sparkles class="h-3.5 w-3.5" />
@@ -1285,7 +1285,7 @@ const displayedCatalogs = computed(() => {
                   v-for="s in suggestions"
                   :key="s.dewey"
                   type="button"
-                  class="rounded-full border border-blue-200 bg-white px-2.5 py-1 text-xs text-blue-700 hover:bg-blue-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-300"
+                  class="rounded-full border border-[#B3DFC5] bg-white px-2.5 py-1 text-xs text-[#006B2E] hover:bg-[#E6F4EC] dark:border-blue-800 dark:bg-slate-900 dark:text-emerald-300"
                   @click="applySuggestion(s)"
                 >
                   {{ s.dewey }} — {{ s.subject }}
@@ -1305,7 +1305,7 @@ const displayedCatalogs = computed(() => {
                 <Trash2 class="h-4 w-4" />
               </button>
             </div>
-            <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-blue-600 hover:underline" @click="addMarcTag">
+            <button type="button" class="inline-flex items-center gap-1 text-xs font-medium text-[#008037] hover:underline" @click="addMarcTag">
               <Plus class="h-3.5 w-3.5" />
               Tambah Ruas Tag MARC
             </button>
@@ -1337,7 +1337,7 @@ const displayedCatalogs = computed(() => {
                     Upload Cover
                     <input type="file" accept="image/*" class="hidden" @change="handleCoverUpload" />
                   </label>
-                  <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-xs font-medium text-white hover:bg-blue-700" :class="isCompressingUpload ? 'pointer-events-none opacity-60' : ''">
+                  <label class="inline-flex cursor-pointer items-center gap-1 rounded-lg bg-[#008037] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#006B2E]" :class="isCompressingUpload ? 'pointer-events-none opacity-60' : ''">
                     <Loader2 v-if="isCompressingUpload" class="h-3.5 w-3.5 animate-spin" />
                     <Upload v-else class="h-3.5 w-3.5" />
                     {{ isCompressingUpload ? 'Mengompresi & Mengunggah...' : 'Upload File Fisik (PDF/EPUB)' }}
@@ -1358,7 +1358,7 @@ const displayedCatalogs = computed(() => {
                   class="flex items-center justify-between rounded-lg border border-slate-200 px-3 py-2 text-xs dark:border-slate-800"
                 >
                   <span class="inline-flex items-center gap-1.5">
-                    <FileText class="h-3.5 w-3.5 text-blue-600" />
+                    <FileText class="h-3.5 w-3.5 text-[#008037]" />
                     {{ f.file_name }} ({{ f.file_type }})
                   </span>
                   <span class="font-mono text-[11px] text-slate-500">{{ f.file_url }}</span>
@@ -1390,7 +1390,7 @@ const displayedCatalogs = computed(() => {
             <button
               type="button"
               :disabled="saveCatalogMutation.isPending.value"
-              class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+              class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]"
               @click="saveCatalogMutation.mutate()"
             >
               <Loader2 v-if="saveCatalogMutation.isPending.value" class="h-4 w-4 animate-spin" />

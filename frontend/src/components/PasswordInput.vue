@@ -48,7 +48,7 @@ const inputAttrs = computed(() => {
       type="button"
       :aria-label="visible ? 'Sembunyikan password' : 'Lihat password'"
       :title="visible ? 'Sembunyikan password' : 'Lihat password'"
-      class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600 focus:outline-none focus-visible:text-[#2563EB] dark:text-slate-500 dark:hover:text-slate-300"
+      class="absolute inset-y-0 right-0 flex items-center px-3 text-slate-400 transition hover:text-slate-600 focus:outline-none focus-visible:text-[#008037] dark:text-slate-500 dark:hover:text-slate-300"
       @click="visible = !visible"
     >
       <EyeOff v-if="visible" class="h-4 w-4" aria-hidden="true" />

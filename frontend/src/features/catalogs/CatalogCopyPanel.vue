@@ -120,7 +120,7 @@ function onRecordFileChange(e: Event) {
         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Jenis Bahan</label>
         <select
           v-model="worksheetName"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
           <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
             {{ ws.label }}
@@ -132,7 +132,7 @@ function onRecordFileChange(e: Event) {
         <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Sumber</label>
         <select
           v-model="sourceType"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
         >
           <option value="external">Katalog Eksternal (ISBN / SRU MARCXML)</option>
           <option value="file">File Record (MARC21 / XML)</option>
@@ -147,7 +147,7 @@ function onRecordFileChange(e: Event) {
             <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Server Sumber</label>
             <select
               v-model="externalSource"
-              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
             >
               <option value="openlibrary">OpenLibrary (ISBN &amp; Judul)</option>
               <option value="google_books">Google Books (ISBN &amp; Judul)</option>
@@ -164,13 +164,13 @@ function onRecordFileChange(e: Event) {
                   v-model="externalQueryText"
                   type="search"
                   placeholder="Masukkan ISBN (cth: 9786020332956) atau judul buku..."
-                  class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full rounded-lg border border-slate-300 bg-white py-2 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 />
               </div>
               <button
                 type="submit"
                 :disabled="!externalQueryText.trim() || externalSearchQuery.isFetching.value"
-                class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
               >
                 <Loader2 v-if="externalSearchQuery.isFetching.value" class="h-3.5 w-3.5 animate-spin" />
                 <Search v-else class="h-3.5 w-3.5" />
@@ -218,7 +218,7 @@ function onRecordFileChange(e: Event) {
                     <button
                       type="button"
                       :disabled="copyExternalMutation.isPending.value"
-                      class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                      class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
                       @click="copyExternalMutation.mutate(item)"
                     >
                       <Copy class="h-3.5 w-3.5" />
@@ -238,7 +238,7 @@ function onRecordFileChange(e: Event) {
           <label class="text-xs font-semibold text-slate-700 dark:text-slate-300 sm:col-span-3">Format File</label>
           <select
             v-model="fileFormat"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-5"
           >
             <option value="MARC21MRC">MARC 21 (MRC / Text)</option>
             <option value="MARC21XML">MARC 21 (XML)</option>
@@ -260,12 +260,12 @@ function onRecordFileChange(e: Event) {
               v-model="marcText"
               rows="6"
               placeholder="Atau tempel langsung isi tag MARC21 di sini (cth: 245 10 $a Judul Buku)..."
-              class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white p-3 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
             <button
               type="button"
               :disabled="!marcText.trim() || importMarcMutation.isPending.value"
-              class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+              class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
               @click="importMarcMutation.mutate()"
             >
               <Loader2 v-if="importMarcMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
@@ -289,7 +289,7 @@ function onRecordFileChange(e: Event) {
                 v-model="search"
                 type="search"
                 placeholder="Cari judul, pengarang, ISBN..."
-                class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 @input="page = 1"
               />
             </div>
@@ -316,7 +316,7 @@ function onRecordFileChange(e: Event) {
                   <td class="px-3 py-2.5 text-right">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+                      class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
                       @click="copyCatalogMutation.mutate(c.id)"
                     >
                       <Copy class="h-3.5 w-3.5" />

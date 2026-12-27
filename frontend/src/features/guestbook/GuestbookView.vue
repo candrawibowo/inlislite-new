@@ -269,7 +269,7 @@ function triggerDownload(blob: Blob, filename: string) {
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h1 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <ClipboardCheck class="h-5 w-5 text-[#2563EB]" />
+          <ClipboardCheck class="h-5 w-5 text-[#008037]" />
           {{ tabTitle }}
         </h1>
         <p class="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
@@ -278,7 +278,7 @@ function triggerDownload(blob: Blob, filename: string) {
       </div>
       <button
         type="button"
-        class="rounded-lg bg-[#2563EB] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+        class="rounded-lg bg-[#008037] px-3.5 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]"
         @click="showQuickForm = !showQuickForm"
       >
         {{ showQuickForm ? 'Tutup Form Catat' : '+ Catat Kunjungan' }}
@@ -306,7 +306,7 @@ function triggerDownload(blob: Blob, filename: string) {
             type="text"
             required
             placeholder="Nomor Anggota *"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             @input="formError = ''"
           />
         </template>
@@ -317,11 +317,11 @@ function triggerDownload(blob: Blob, filename: string) {
             type="text"
             required
             placeholder="Nama Pengunjung *"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
           <select
             v-model="form.jenis_kelamin"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           >
             <option value="Laki-laki">Laki-laki</option>
             <option value="Perempuan">Perempuan</option>
@@ -330,7 +330,7 @@ function triggerDownload(blob: Blob, filename: string) {
             v-model="form.alamat"
             type="text"
             placeholder="Alamat"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
         </template>
 
@@ -340,14 +340,14 @@ function triggerDownload(blob: Blob, filename: string) {
             type="text"
             required
             placeholder="Ketua Rombongan *"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
           <input
             v-model="form.asal_instansi"
             type="text"
             required
             placeholder="Asal Instansi *"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
           <input
             v-model.number="form.count_personel"
@@ -355,7 +355,7 @@ function triggerDownload(blob: Blob, filename: string) {
             min="1"
             required
             placeholder="Jumlah Personil *"
-            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           />
         </template>
 
@@ -363,13 +363,13 @@ function triggerDownload(blob: Blob, filename: string) {
           v-model="form.purpose"
           type="text"
           placeholder="Tujuan Kunjungan"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
         <input
           v-model="form.location"
           type="text"
           placeholder="Lokasi Ruang"
-          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
           <div class="flex items-center">
             <button
@@ -391,7 +391,7 @@ function triggerDownload(blob: Blob, filename: string) {
           <label class="font-medium text-slate-600 dark:text-slate-300">Tampilkan :</label>
           <select
             v-model.number="perPage"
-            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             @change="page = 1"
           >
             <option :value="10">10</option>
@@ -421,7 +421,7 @@ function triggerDownload(blob: Blob, filename: string) {
                 Excel (.xls)
               </button>
               <button type="button" class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800" @click="exportData('csv')">
-                <Download class="h-3.5 w-3.5 text-blue-600" />
+                <Download class="h-3.5 w-3.5 text-[#008037]" />
                 CSV (.csv)
               </button>
             </div>

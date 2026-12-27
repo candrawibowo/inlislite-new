@@ -142,7 +142,7 @@ const smsPager = useClientPagination(smsItems, 10)
         <input v-model="transferForm.barcode" required placeholder="Scan Barcode (cth: B0001)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-3" />
         <input v-model="transferForm.from_location" required placeholder="Dari Lokasi" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-3" />
         <input v-model="transferForm.to_location" required placeholder="Tujuan Lokasi" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-4" />
-        <button type="submit" class="rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 sm:col-span-2">Kirim Koleksi</button>
+        <button type="submit" class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E] sm:col-span-2">Kirim Koleksi</button>
       </form>
 
       <div tabindex="0" role="region" aria-label="Daftar Mutasi Koleksi" class="table-region">
@@ -197,7 +197,7 @@ const smsPager = useClientPagination(smsItems, 10)
           :key="ch"
           type="button"
           class="rounded-lg px-3 py-1 text-xs font-medium"
-          :class="channelFilter === ch ? 'bg-blue-600 text-white' : 'border border-slate-200 dark:border-slate-700'"
+          :class="channelFilter === ch ? 'bg-[#008037] text-white' : 'border border-slate-200 dark:border-slate-700'"
           @click="channelFilter = ch"
         >
           {{ ch || 'Semua Channel' }}
@@ -250,7 +250,7 @@ const smsPager = useClientPagination(smsItems, 10)
       <form class="grid gap-2 sm:grid-cols-12" @submit.prevent="sendSmsMutation.mutate()">
         <input v-model="smsForm.recipient_phone" required placeholder="No. HP (cth: 08123456789)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-3" />
         <input v-model="smsForm.message" required placeholder="Isi pesan SMS..." class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-7" />
-        <button type="submit" class="inline-flex items-center justify-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 sm:col-span-2">
+        <button type="submit" class="inline-flex items-center justify-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E] sm:col-span-2">
           <Send class="h-3.5 w-3.5" />
           Kirim
         </button>

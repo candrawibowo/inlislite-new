@@ -55,7 +55,7 @@ async function printCard(id: number): Promise<void> {
         <button
           type="button"
           :disabled="basketList.length === 0 || batchMutation.isPending.value"
-          class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
           @click="batchMutation.mutate('extend')"
         >
           <CalendarPlus class="h-3.5 w-3.5" aria-hidden="true" />

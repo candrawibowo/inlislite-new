@@ -9,7 +9,11 @@ use App\Support\ApiResponse;
 use App\Support\AuditLogger;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Schema;
 
 class AuthController extends Controller
 {
@@ -81,6 +85,93 @@ class AuthController extends Controller
         return ApiResponse::success(null, 'Password berhasil diperbarui.');
     }
 
+    public function forgotPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+        ]);
+
+        $email = strtolower(trim($data['email']));
+        $user = User::where('email', $email)->first();
+
+        if ($user && $user->is_active !== false && Schema::hasTable('password_reset_tokens')) {
+            $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+
+            DB::table('password_reset_tokens')->updateOrInsert(
+                ['email' => $email],
+                [
+                    'token' => Hash::make($otp),
+                    'created_at' => now(),
+                ]
+            );
+
+            try {
+                Mail::raw(
+                    "Halo {$user->name},\n\n"
+                    ."Kode verifikasi reset password Back Office Iopri Library (PPKS) Anda adalah:\n\n"
+                    ."{$otp}\n\n"
+                    ."Kode berlaku selama 30 menit. Jika Anda tidak meminta reset password, abaikan email ini.\n\n"
+                    ."Salam,\nPerpustakaan Pusat Penelitian Kelapa Sawit",
+                    function ($message) use ($email) {
+                        $message->to($email)->subject('Kode Reset Password — Iopri Library Back Office');
+                    }
+                );
+            } catch (\Throwable $e) {
+                Log::warning('Gagal mengirim email reset password backoffice', [
+                    'email' => $email,
+                    'error' => $e->getMessage(),
+                ]);
+            }
+
+            AuditLogger::record($request, 'FORGOT_PASSWORD_REQUEST', 'auth', $user->id, ['email' => $email]);
+        }
+
+        return ApiResponse::success(
+            ['expires_in_minutes' => 30],
+            'Jika email terdaftar dan aktif, kode verifikasi reset password telah dikirim ke email Anda.'
+        );
+    }
+
+    public function resetPassword(Request $request): JsonResponse
+    {
+        $data = $request->validate([
+            'email' => ['required', 'email'],
+            'token' => ['required', 'string', 'size:6'],
+            'password' => ['required', 'string', 'min:8', 'confirmed'],
+        ]);
+
+        if (! Schema::hasTable('password_reset_tokens')) {
+            return ApiResponse::error('SERVICE_UNAVAILABLE', 'Fitur reset password belum siap.', 503);
+        }
+
+        $email = strtolower(trim($data['email']));
+        $record = DB::table('password_reset_tokens')->where('email', $email)->first();
+
+        if (! $record || ! Hash::check($data['token'], $record->token)) {
+            return ApiResponse::error('INVALID_RESET_TOKEN', 'Kode verifikasi tidak valid.', 422);
+        }
+
+        if ($record->created_at && now()->diffInMinutes($record->created_at) > 30) {
+            DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+            return ApiResponse::error('EXPIRED_RESET_TOKEN', 'Kode verifikasi sudah kedaluwarsa. Silakan minta kode baru.', 422);
+        }
+
+        $user = User::where('email', $email)->first();
+        if (! $user) {
+            return ApiResponse::error('USER_NOT_FOUND', 'Akun tidak ditemukan.', 404);
+        }
+
+        $user->update(['password' => Hash::make($data['password'])]);
+        $user->tokens()->delete();
+        DB::table('password_reset_tokens')->where('email', $email)->delete();
+
+        $request->setUserResolver(fn () => $user);
+        AuditLogger::record($request, 'RESET_PASSWORD', 'auth', $user->id, ['email' => $email]);
+
+        return ApiResponse::success(null, 'Password berhasil direset. Silakan masuk dengan password baru Anda.');
+    }
+
     public function myLogs(Request $request): JsonResponse
     {
         $perPage = min(max((int) $request->integer('per_page', 10), 5), 100);
@@ -111,12 +202,17 @@ class AuthController extends Controller
 
     private function formatUser(User $user): array
     {
+        $branchCode = \App\Support\BranchAccess::userBranch($user);
+
         return [
             'id' => $user->id,
             'name' => $user->name,
             'email' => $user->email,
             'role' => $user->role?->name ?? 'Pustakawan Admin',
             'role_slug' => $user->role?->slug ?? 'super-admin',
+            'branch_code' => $branchCode,
+            'branch_label' => \App\Support\BranchAccess::label($branchCode),
+            'can_write_all_branches' => ! \App\Support\BranchAccess::isMarihat($user),
             'permissions' => $user->role?->permissions ?? ['dashboard.view', 'circulation.*', 'members.*'],
         ];
     }

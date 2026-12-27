@@ -71,6 +71,9 @@ export interface PublicOpacDetail {
   online_location: string | null
   cover_url?: string | null
   loans_count: number
+  branch_code?: string
+  branch_label?: string
+  available_branches?: string[]
   marc_tags: MarcTag[]
   digital_files: Array<{
     id: number
@@ -89,6 +92,8 @@ export interface PublicOpacDetail {
     rule_name: string | null
     location_library_name: string | null
     location_name: string | null
+    branch_code?: string
+    branch_label?: string
     status_id: number
     status_label: string
   }>

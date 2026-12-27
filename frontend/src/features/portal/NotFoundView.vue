@@ -16,7 +16,7 @@ import { FileQuestion, ArrowLeft } from 'lucide-vue-next'
       <div class="mt-6 flex flex-wrap justify-center gap-2">
         <RouterLink
           to="/"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#1D4ED8]"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-[13px] font-medium text-white hover:bg-[#006B2E]"
         >
           <ArrowLeft class="h-4 w-4" aria-hidden="true" />
           Kembali ke Portal

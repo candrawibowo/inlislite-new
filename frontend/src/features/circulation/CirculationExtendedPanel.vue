@@ -133,12 +133,12 @@ function openReceiptWindow(title: string, subtitle: string, rows: Array<{ label:
     body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; padding: 24px; color: #0f172a; background: #f1f5f9; }
     .toolbar { max-width: 460px; margin: 0 auto 16px; display: flex; justify-content: flex-end; gap: 8px; }
     .btn { border: 1px solid #cbd5e1; background: #fff; color: #334155; font-size: 12px; font-weight: 600; padding: 8px 14px; border-radius: 8px; cursor: pointer; }
-    .btn-primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+    .btn-primary { background: #008037; border-color: #008037; color: #fff; }
     .slip { max-width: 460px; margin: 0 auto; background: #fff; border: 1px solid #cbd5e1; border-radius: 12px; padding: 24px; box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06); }
-    .head { text-align: center; border-bottom: 2px solid #0f2b5b; padding-bottom: 12px; margin-bottom: 16px; }
-    .org { font-size: 14px; font-weight: 800; color: #0f2b5b; text-transform: uppercase; letter-spacing: 0.6px; }
+    .head { text-align: center; border-bottom: 2px solid #005223; padding-bottom: 12px; margin-bottom: 16px; }
+    .org { font-size: 14px; font-weight: 800; color: #005223; text-transform: uppercase; letter-spacing: 0.6px; }
     .sub-org { font-size: 11px; color: #475569; margin-top: 2px; }
-    .title { font-size: 12px; font-weight: 700; margin-top: 10px; padding: 4px 12px; background: #eff6ff; color: #1e40af; border-radius: 999px; display: inline-block; }
+    .title { font-size: 12px; font-weight: 700; margin-top: 10px; padding: 4px 12px; background: #eff6ff; color: #005223; border-radius: 999px; display: inline-block; }
     .row { display: flex; justify-content: space-between; gap: 16px; font-size: 12px; padding: 7px 0; border-bottom: 1px dashed #e2e8f0; }
     .lbl { color: #64748b; flex-shrink: 0; }
     .val { font-weight: 600; text-align: right; color: #0f172a; word-break: break-word; }
@@ -290,7 +290,7 @@ const deleteOpnameMutation = useMutation({
       :class="section === 'extend' ? 'lg:col-span-12' : 'lg:col-span-5'"
     >
       <h2 class="flex items-center gap-2 text-base font-semibold">
-        <RefreshCw class="h-4 w-4 text-[#2563EB]" />
+        <RefreshCw class="h-4 w-4 text-[#008037]" />
         Entri Perpanjangan
       </h2>
       <form class="grid gap-3 sm:grid-cols-12" @submit.prevent="renewMutation.mutate()">
@@ -323,7 +323,7 @@ const deleteOpnameMutation = useMutation({
           />
         </div>
         <div class="flex items-end sm:col-span-2">
-          <button type="submit" class="w-full rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]">
+          <button type="submit" class="w-full rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]">
             Simpan
           </button>
         </div>
@@ -401,7 +401,7 @@ const deleteOpnameMutation = useMutation({
                   <button
                     v-if="b.status === 'PENDING'"
                     type="button"
-                    class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                    class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#006B2E]"
                     @click="fulfillBookingMutation.mutate(b.id)"
                   >
                     <CheckCircle class="h-3.5 w-3.5" />
@@ -493,7 +493,7 @@ const deleteOpnameMutation = useMutation({
                   <div class="inline-flex items-center gap-1.5">
                     <button
                       type="button"
-                      class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#1D4ED8]"
+                      class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-2.5 py-1 text-xs font-medium text-white hover:bg-[#006B2E]"
                       @click="selectedOpnameId = s.id"
                     >
                       <Eye class="h-3.5 w-3.5" />
@@ -541,7 +541,7 @@ const deleteOpnameMutation = useMutation({
             placeholder="Enter No.Barcode (cth: B0001)"
             class="flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono dark:border-slate-700 dark:bg-slate-950"
           />
-          <button type="submit" class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8]">
+          <button type="submit" class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E]">
             Ok
           </button>
         </form>

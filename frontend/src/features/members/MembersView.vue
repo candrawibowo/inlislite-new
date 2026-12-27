@@ -221,21 +221,21 @@ function openBatchPrintWindow(title: string, bodyHtml: string): void {
     body { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; margin: 0; padding: 0; color: #0f172a; background: #fff; }
     .grid { display: grid; grid-template-columns: repeat(2, 85.6mm); gap: 6mm 6mm; justify-content: center; }
     .card { width: 85.6mm; height: 54mm; border: 1px solid #cbd5e1; border-radius: 8px; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; page-break-inside: avoid; break-inside: avoid; background: #fff; }
-    .card-head { background: #0f2b5b; color: #fff; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
+    .card-head { background: #005223; color: #fff; padding: 6px 10px; display: flex; justify-content: space-between; align-items: center; }
     .card-eyebrow { font-size: 5.5px; letter-spacing: 0.9px; text-transform: uppercase; color: #bfdbfe; font-weight: 600; }
     .card-title { font-size: 8px; font-weight: 700; color: #fff; line-height: 1.2; }
     .badge { font-size: 6px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; padding: 2px 6px; border-radius: 999px; background: rgba(52, 211, 153, 0.22); color: #d1fae5; border: 1px solid rgba(167, 243, 208, 0.35); }
     .accent { height: 2.5px; background: #10b981; width: 100%; }
     .body { flex: 1; display: flex; align-items: center; gap: 8px; padding: 7px 10px; }
-    .avatar { width: 14mm; height: 17mm; border-radius: 6px; background: #eff6ff; border: 1px solid #dbeafe; color: #0f2b5b; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
+    .avatar { width: 14mm; height: 17mm; border-radius: 6px; background: #eff6ff; border: 1px solid #dbeafe; color: #005223; display: flex; flex-direction: column; align-items: center; justify-content: center; flex-shrink: 0; }
     .avatar-init { font-size: 12px; font-weight: 800; line-height: 1; }
-    .avatar-sub { font-size: 4.5px; letter-spacing: 0.8px; text-transform: uppercase; color: #2563eb; margin-top: 2px; font-weight: 700; }
+    .avatar-sub { font-size: 4.5px; letter-spacing: 0.8px; text-transform: uppercase; color: #008037; margin-top: 2px; font-weight: 700; }
     .info { min-width: 0; flex: 1; }
     .fullname { font-size: 9.5px; font-weight: 700; color: #0f172a; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     .type-pill { display: inline-block; margin-top: 2px; background: #f1f5f9; color: #334155; font-size: 6.2px; font-weight: 600; padding: 1.5px 5px; border-radius: 4px; }
     .meta { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-top: 5px; }
     .meta-lbl { font-size: 5px; text-transform: uppercase; letter-spacing: 0.5px; color: #94a3b8; display: block; }
-    .meta-val { font-family: ui-monospace, monospace; font-size: 6.8px; font-weight: 700; color: #0f2b5b; }
+    .meta-val { font-family: ui-monospace, monospace; font-size: 6.8px; font-weight: 700; color: #005223; }
     .rules { margin: 0; padding: 7px 10px 4px 20px; font-size: 6.4px; line-height: 1.45; color: #334155; flex: 1; }
     .rules li { margin-bottom: 2.5px; }
     .foot { background: #f8fafc; border-top: 1px solid #e2e8f0; padding: 4px 10px; display: flex; justify-content: space-between; align-items: center; }
@@ -417,7 +417,7 @@ function statusVariant(statusId: number) {
       <RouterLink
         v-if="activeTab === 'list'"
         to="/backoffice/members?tab=entry"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#006B2E]"
       >
         <UserPlus class="h-3.5 w-3.5" aria-hidden="true" />
         <span>Entri Anggota Baru</span>
@@ -454,7 +454,7 @@ function statusVariant(statusId: number) {
             type="search"
             placeholder="Cari nomor anggota, nama, NIK, atau email..."
             aria-label="Cari Anggota"
-            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 text-sm outline-none focus:border-blue-500 focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-10 pr-3.5 text-sm outline-none focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-900"
             @input="page = 1"
           />
         </div>
@@ -463,7 +463,7 @@ function statusVariant(statusId: number) {
           <select
             v-model="statusFilter"
             aria-label="Filter Status Anggota"
-            class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium outline-none focus:border-blue-500 dark:border-slate-700 dark:bg-slate-900"
+            class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
             @change="page = 1"
           >
             <option value="">Semua Status</option>
@@ -497,7 +497,7 @@ function statusVariant(statusId: number) {
                   type="text"
                   placeholder="Cari aksi..."
                   aria-label="Cari aksi anggota"
-                  class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2.5 text-xs outline-none focus:border-[#2563EB] focus:bg-white dark:border-slate-700 dark:bg-slate-800"
+                  class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 pl-8 pr-2.5 text-xs outline-none focus:border-[#008037] focus:bg-white dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
 
@@ -506,7 +506,7 @@ function statusVariant(statusId: number) {
                 :key="item.value"
                 type="button"
                 role="menuitem"
-                class="flex w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-[#2563EB] hover:text-white dark:text-slate-200 dark:hover:bg-[#2563EB]"
+                class="flex w-full rounded-lg px-3 py-2 text-left text-xs font-medium text-slate-700 transition hover:bg-[#008037] hover:text-white dark:text-slate-200 dark:hover:bg-[#008037]"
                 @click="handleBulkAction(item.value)"
               >
                 {{ item.label }}
@@ -519,7 +519,7 @@ function statusVariant(statusId: number) {
 
           <span
             v-if="selectedIds.length > 0"
-            class="inline-flex h-9 items-center rounded-lg bg-blue-50 px-3 text-xs font-semibold text-[#1E40AF] dark:bg-blue-950/40 dark:text-blue-300"
+            class="inline-flex h-9 items-center rounded-lg bg-[#E6F4EC] px-3 text-xs font-semibold text-[#005223] dark:bg-blue-950/40 dark:text-emerald-300"
           >
             {{ selectedIds.length }} dipilih
             <button type="button" class="ml-2 underline hover:text-blue-900 dark:hover:text-white" @click="selectedIds = []">
@@ -552,7 +552,7 @@ function statusVariant(statusId: number) {
                       type="checkbox"
                       :checked="allCurrentSelected"
                       aria-label="Pilih semua anggota di halaman ini"
-                      class="h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                      class="h-4 w-4 rounded border-slate-300 text-[#008037] focus:ring-[#008037]"
                       @change="toggleSelectAll"
                     />
                   </th>
@@ -570,14 +570,14 @@ function statusVariant(statusId: number) {
                   v-for="m in data.data"
                   :key="m.id"
                   class="align-middle hover:bg-slate-50/70 dark:hover:bg-slate-800/40"
-                  :class="selectedIds.includes(m.id) ? 'bg-blue-50/40 dark:bg-blue-950/20' : ''"
+                  :class="selectedIds.includes(m.id) ? 'bg-[#E6F4EC]/40 dark:bg-blue-950/20' : ''"
                 >
                   <td class="px-4 py-3 text-center">
                     <input
                       type="checkbox"
                       :checked="selectedIds.includes(m.id)"
                       :aria-label="`Pilih anggota ${m.fullname}`"
-                      class="h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]"
+                      class="h-4 w-4 rounded border-slate-300 text-[#008037] focus:ring-[#008037]"
                       @change="toggleSelectRow(m.id)"
                     />
                   </td>
@@ -585,7 +585,7 @@ function statusVariant(statusId: number) {
                   <td class="px-5 py-3">
                     <button
                       type="button"
-                      class="text-left font-medium text-slate-900 hover:text-[#2563EB] hover:underline dark:text-white dark:hover:text-blue-400"
+                      class="text-left font-medium text-slate-900 hover:text-[#008037] hover:underline dark:text-white dark:hover:text-blue-400"
                       @click="openMemberDetail(m.id)"
                     >
                       {{ m.fullname }}
@@ -604,7 +604,7 @@ function statusVariant(statusId: number) {
                     <div class="inline-flex items-center gap-1.5">
                       <button
                         type="button"
-                        class="inline-flex h-7 items-center gap-1 rounded-full border border-blue-200 bg-blue-50 px-3 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-blue-300"
+                        class="inline-flex h-7 items-center gap-1 rounded-full border border-[#B3DFC5] bg-[#E6F4EC] px-3 text-xs font-semibold text-[#008037] hover:bg-[#D1EAD9] dark:border-blue-900/60 dark:bg-blue-950/40 dark:text-emerald-300"
                         @click="openMemberDetail(m.id)"
                       >
                         <Eye class="h-3.5 w-3.5" />
@@ -621,7 +621,7 @@ function statusVariant(statusId: number) {
                       </button>
                       <button
                         type="button"
-                        class="inline-flex items-center gap-1 rounded-lg border border-blue-200 bg-blue-50 px-2.5 py-1 text-xs font-medium text-blue-700 hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300"
+                        class="inline-flex items-center gap-1 rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] px-2.5 py-1 text-xs font-medium text-[#006B2E] hover:bg-[#D1EAD9] dark:border-blue-900 dark:bg-blue-950/40 dark:text-emerald-300"
                         @click="openMemberCardPrint(m.id)"
                       >
                         <Printer class="h-3.5 w-3.5" />
@@ -682,7 +682,7 @@ function statusVariant(statusId: number) {
           <select
             id="bulk_extend_months"
             v-model.number="extendMonths"
-            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+            class="h-9 w-full rounded-lg border border-slate-300 bg-white px-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
           >
             <option :value="6">6 Bulan</option>
             <option :value="12">12 Bulan (1 Tahun)</option>
@@ -700,7 +700,7 @@ function statusVariant(statusId: number) {
           <button
             type="button"
             :disabled="batchMutation.isPending.value"
-            class="h-9 rounded-lg bg-[#2563EB] px-3.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+            class="h-9 rounded-lg bg-[#008037] px-3.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
             @click="batchMutation.mutate({ action: 'extend', member_ids: [...selectedIds], extend_months: extendMonths })"
           >
             {{ batchMutation.isPending.value ? 'Memproses...' : 'Perpanjang Sekarang' }}

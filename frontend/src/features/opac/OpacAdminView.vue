@@ -217,7 +217,7 @@ function triggerDownload(blob: Blob, filename: string) {
     <!-- Endpoint OAI-PMH 2.0 (tampil pada tab Koleksi Tayang OPAC) -->
     <div
       v-if="activeTab === 'published'"
-      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-blue-200/80 bg-blue-50/70 px-4 py-3 text-[13px] dark:border-blue-900/60 dark:bg-blue-950/30"
+      class="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#B3DFC5]/80 bg-[#E6F4EC]/70 px-4 py-3 text-[13px] dark:border-blue-900/60 dark:bg-blue-950/30"
     >
       <div class="min-w-0">
         <p class="font-medium text-slate-900 dark:text-white">
@@ -230,7 +230,7 @@ function triggerDownload(blob: Blob, filename: string) {
       <div class="flex items-center gap-2">
         <button
           type="button"
-          class="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-xs font-medium text-[#2563EB] transition hover:bg-blue-50 dark:border-blue-800 dark:bg-slate-900 dark:text-blue-400"
+          class="rounded-lg border border-[#B3DFC5] bg-white px-3 py-1.5 text-xs font-medium text-[#008037] transition hover:bg-[#E6F4EC] dark:border-blue-800 dark:bg-slate-900 dark:text-emerald-400"
           @click="copyOaiUrl"
         >
           {{ copiedOai ? 'Tersalin' : 'Salin URL OAI' }}
@@ -239,7 +239,7 @@ function triggerDownload(blob: Blob, filename: string) {
           :href="`${oaiEndpointUrl}?verb=Identify`"
           target="_blank"
           rel="noopener noreferrer"
-          class="rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#1D4ED8]"
+          class="rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white transition hover:bg-[#006B2E]"
         >
           Uji Identify
         </a>
@@ -300,7 +300,7 @@ function triggerDownload(blob: Blob, filename: string) {
           <label class="font-medium text-slate-600 dark:text-slate-300">Tampilkan :</label>
           <select
             v-model.number="historyPerPage"
-            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+            class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             @change="historyPage = 1"
           >
             <option :value="10">10</option>
@@ -338,7 +338,7 @@ function triggerDownload(blob: Blob, filename: string) {
                 class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800"
                 @click="exportHistory('csv')"
               >
-                <Download class="h-3.5 w-3.5 text-blue-600" />
+                <Download class="h-3.5 w-3.5 text-[#008037]" />
                 CSV (.csv)
               </button>
             </div>
@@ -378,7 +378,7 @@ function triggerDownload(blob: Blob, filename: string) {
                 <input
                   v-model="filters.waktu"
                   type="date"
-                  class="w-full min-w-[130px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full min-w-[130px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   @change="onFilterChange"
                 />
               </th>
@@ -387,7 +387,7 @@ function triggerDownload(blob: Blob, filename: string) {
                   v-model="filters.user_id"
                   type="text"
                   placeholder="Filter user..."
-                  class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   @input="onFilterChange"
                 />
               </th>
@@ -396,7 +396,7 @@ function triggerDownload(blob: Blob, filename: string) {
                   v-model="filters.ip"
                   type="text"
                   placeholder="Filter IP..."
-                  class="w-full min-w-[100px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full min-w-[100px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   @input="onFilterChange"
                 />
               </th>
@@ -405,7 +405,7 @@ function triggerDownload(blob: Blob, filename: string) {
                   v-model="filters.keyword"
                   type="text"
                   placeholder="Filter keyword..."
-                  class="w-full min-w-[140px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full min-w-[140px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   @input="onFilterChange"
                 />
               </th>
@@ -415,7 +415,7 @@ function triggerDownload(blob: Blob, filename: string) {
                     v-model="filters.bahasa"
                     type="text"
                     placeholder="Bahasa..."
-                    class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                     @input="onFilterChange"
                   />
                 </th>
@@ -424,7 +424,7 @@ function triggerDownload(blob: Blob, filename: string) {
                     v-model="filters.bentuk_karya"
                     type="text"
                     placeholder="Bentuk karya..."
-                    class="w-full min-w-[100px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-full min-w-[100px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                     @input="onFilterChange"
                   />
                 </th>
@@ -433,7 +433,7 @@ function triggerDownload(blob: Blob, filename: string) {
                     v-model="filters.target_pembaca"
                     type="text"
                     placeholder="Target..."
-                    class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-full min-w-[90px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                     @input="onFilterChange"
                   />
                 </th>
@@ -443,7 +443,7 @@ function triggerDownload(blob: Blob, filename: string) {
                   v-model="filters.jenis_bahan"
                   type="text"
                   placeholder="Jenis bahan..."
-                  class="w-full min-w-[110px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="w-full min-w-[110px] rounded border border-slate-300 bg-white px-2 py-1 text-[11px] font-normal normal-case outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   @input="onFilterChange"
                 />
               </th>
@@ -470,7 +470,7 @@ function triggerDownload(blob: Blob, filename: string) {
               <td class="px-3 py-2.5 font-medium">
                 <RouterLink
                   :to="h.search_url || `/opac?q=${encodeURIComponent(h.query_text)}`"
-                  class="text-[#2563EB] hover:underline"
+                  class="text-[#008037] hover:underline"
                 >
                   {{ h.query_text }}
                 </RouterLink>

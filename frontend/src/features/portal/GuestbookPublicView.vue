@@ -405,7 +405,7 @@ onMounted(async () => {
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between gap-4 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -425,7 +425,7 @@ onMounted(async () => {
             class="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-3 py-1.5 text-xs font-medium text-slate-700 transition hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
             @click="openChangeLocation"
           >
-            <MapPin class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+            <MapPin class="h-3.5 w-3.5 text-[#008037]" aria-hidden="true" />
             <span class="hidden sm:inline">{{ savedLocation.location }}</span>
             <span class="text-slate-400">|</span>
             <span>Ganti Lokasi</span>
@@ -447,7 +447,7 @@ onMounted(async () => {
         v-if="loadingOptions"
         class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
       >
-        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#2563EB]" aria-hidden="true" />
+        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#008037]" aria-hidden="true" />
         <p class="mt-3 text-sm text-slate-500">Memuat konfigurasi Buku Tamu...</p>
       </div>
 
@@ -457,7 +457,7 @@ onMounted(async () => {
         class="mx-auto max-w-xl rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="flex items-center gap-3">
-          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+          <div class="flex h-11 w-11 items-center justify-center rounded-xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
             <Building2 class="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -477,7 +477,7 @@ onMounted(async () => {
               id="gb-library"
               v-model="selectedLibrary"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option v-for="lib in options.libraries" :key="lib.name" :value="lib.name">
                 {{ lib.name }}
@@ -493,7 +493,7 @@ onMounted(async () => {
               id="gb-location"
               v-model="selectedLocation"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
             >
               <option v-for="loc in availableLocations" :key="loc" :value="loc">
                 {{ loc }}
@@ -512,7 +512,7 @@ onMounted(async () => {
             </button>
             <button
               type="submit"
-              class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8]"
+              class="rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B2E]"
             >
               Simpan
             </button>
@@ -526,7 +526,7 @@ onMounted(async () => {
         <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Total Hari Ini</p>
-            <p class="mt-1 text-2xl font-bold text-[#2563EB]">{{ stats.total_today }}</p>
+            <p class="mt-1 text-2xl font-bold text-[#008037]">{{ stats.total_today }}</p>
           </div>
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <p class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Anggota</p>
@@ -588,7 +588,7 @@ onMounted(async () => {
               :aria-selected="activeTab === 'anggota'"
               class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition"
               :class="activeTab === 'anggota'
-                ? 'border-[#2563EB] text-[#2563EB]'
+                ? 'border-[#008037] text-[#008037]'
                 : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
               @click="switchTab('anggota')"
             >
@@ -602,7 +602,7 @@ onMounted(async () => {
               :aria-selected="activeTab === 'non_anggota'"
               class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition"
               :class="activeTab === 'non_anggota'
-                ? 'border-[#2563EB] text-[#2563EB]'
+                ? 'border-[#008037] text-[#008037]'
                 : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
               @click="switchTab('non_anggota')"
             >
@@ -616,7 +616,7 @@ onMounted(async () => {
               :aria-selected="activeTab === 'rombongan'"
               class="inline-flex items-center gap-2 border-b-2 px-4 py-2.5 text-xs font-semibold transition"
               :class="activeTab === 'rombongan'
-                ? 'border-[#2563EB] text-[#2563EB]'
+                ? 'border-[#008037] text-[#008037]'
                 : 'border-transparent text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'"
               @click="switchTab('rombongan')"
             >
@@ -649,12 +649,12 @@ onMounted(async () => {
                       type="text"
                       autocomplete="off"
                       placeholder="Pindai atau ketik Nomor Anggota..."
-                      class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                      class="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
                     />
                     <button
                       type="submit"
                       :disabled="checkingMember"
-                      class="inline-flex items-center gap-1.5 rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                      class="inline-flex items-center gap-1.5 rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
                     >
                       <Search class="h-4 w-4" aria-hidden="true" />
                       {{ checkingMember ? 'Cek...' : 'Cek' }}
@@ -688,7 +688,7 @@ onMounted(async () => {
                     <UserRound v-else class="h-7 w-7" aria-hidden="true" />
                   </div>
                   <div>
-                    <p class="text-xs font-semibold text-[#2563EB]">{{ verifiedMember.member_no }}</p>
+                    <p class="text-xs font-semibold text-[#008037]">{{ verifiedMember.member_no }}</p>
                     <h2 class="text-base font-semibold text-slate-900 dark:text-slate-100">{{ verifiedMember.fullname }}</h2>
                   </div>
                 </div>
@@ -701,7 +701,7 @@ onMounted(async () => {
                       :key="tujuan"
                       class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs transition hover:border-blue-300 dark:border-slate-700 dark:bg-slate-900"
                     >
-                      <input v-model="memberPurpose" type="radio" :value="tujuan" class="accent-[#2563EB]" />
+                      <input v-model="memberPurpose" type="radio" :value="tujuan" class="accent-[#008037]" />
                       <span>{{ tujuan }}</span>
                     </label>
                   </div>
@@ -716,7 +716,7 @@ onMounted(async () => {
                     v-model="memberInfo"
                     rows="2"
                     placeholder="Opsional: tuliskan judul/subjek atau layanan yang dicari..."
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-900"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
 
@@ -724,7 +724,7 @@ onMounted(async () => {
                   <button
                     type="submit"
                     :disabled="submitting"
-                    class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                    class="rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
                   >
                     {{ submitting ? 'Menyimpan...' : 'Simpan' }}
                   </button>
@@ -753,7 +753,7 @@ onMounted(async () => {
                     type="text"
                     required
                     placeholder="Nama lengkap pengunjung"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -764,7 +764,7 @@ onMounted(async () => {
                   <select
                     id="nm-tujuan"
                     v-model="nonMemberForm.tujuan_kunjungan"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
                   >
                     <option value="">Pilih Tujuan Kunjungan</option>
                     <option v-for="tujuan in options.tujuan_individu" :key="tujuan" :value="tujuan">
@@ -782,7 +782,7 @@ onMounted(async () => {
                     :key="jk"
                     class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3.5 py-2 text-xs dark:border-slate-700"
                   >
-                    <input v-model="nonMemberForm.jenis_kelamin" type="radio" :value="jk" class="accent-[#2563EB]" />
+                    <input v-model="nonMemberForm.jenis_kelamin" type="radio" :value="jk" class="accent-[#008037]" />
                     <span>{{ jk }}</span>
                   </label>
                 </div>
@@ -796,7 +796,7 @@ onMounted(async () => {
                     :key="p"
                     class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"
                   >
-                    <input v-model="nonMemberForm.profesi" type="radio" :value="p" class="accent-[#2563EB]" />
+                    <input v-model="nonMemberForm.profesi" type="radio" :value="p" class="accent-[#008037]" />
                     <span>{{ p }}</span>
                   </label>
                 </div>
@@ -810,7 +810,7 @@ onMounted(async () => {
                     :key="edu"
                     class="flex cursor-pointer items-center gap-2 rounded-xl border border-slate-200 px-3 py-2 text-xs dark:border-slate-700"
                   >
-                    <input v-model="nonMemberForm.pendidikan_terakhir" type="radio" :value="edu" class="accent-[#2563EB]" />
+                    <input v-model="nonMemberForm.pendidikan_terakhir" type="radio" :value="edu" class="accent-[#008037]" />
                     <span>{{ edu }}</span>
                   </label>
                 </div>
@@ -826,7 +826,7 @@ onMounted(async () => {
                     v-model="nonMemberForm.alamat"
                     rows="2"
                     placeholder="Alamat domisili / instansi..."
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -839,7 +839,7 @@ onMounted(async () => {
                     v-model="nonMemberForm.information"
                     rows="2"
                     placeholder="Koleksi / topik yang dicari..."
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               </div>
@@ -848,7 +848,7 @@ onMounted(async () => {
                 <button
                   type="submit"
                   :disabled="submitting"
-                  class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                  class="rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
                 >
                   {{ submitting ? 'Menyimpan...' : 'Simpan' }}
                 </button>
@@ -875,7 +875,7 @@ onMounted(async () => {
                     v-model="groupForm.nama_ketua"
                     type="text"
                     required
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -888,7 +888,7 @@ onMounted(async () => {
                     v-model="groupForm.telepon_ketua"
                     type="text"
                     inputmode="numeric"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -901,7 +901,7 @@ onMounted(async () => {
                     v-model="groupForm.asal_instansi"
                     type="text"
                     required
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -914,7 +914,7 @@ onMounted(async () => {
                     v-model="groupForm.telepon_instansi"
                     type="text"
                     inputmode="numeric"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -926,7 +926,7 @@ onMounted(async () => {
                     id="grp-email"
                     v-model="groupForm.email_instansi"
                     type="email"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
 
@@ -938,7 +938,7 @@ onMounted(async () => {
                     id="grp-alamat"
                     v-model="groupForm.alamat_instansi"
                     type="text"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               </div>
@@ -955,7 +955,7 @@ onMounted(async () => {
                     type="number"
                     min="1"
                     required
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
                 <div>
@@ -967,7 +967,7 @@ onMounted(async () => {
                     v-model.number="groupForm.count_laki"
                     type="number"
                     min="0"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
                 <div>
@@ -979,7 +979,7 @@ onMounted(async () => {
                     v-model.number="groupForm.count_perempuan"
                     type="number"
                     min="0"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
                   />
                 </div>
               </div>
@@ -998,7 +998,7 @@ onMounted(async () => {
                       v-model.number="groupForm.profesi[item.key]"
                       type="number"
                       min="0"
-                      class="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                     <label :for="`grp-prof-${item.key}`" class="text-xs text-slate-700 dark:text-slate-300">
                       {{ item.label }}
@@ -1021,7 +1021,7 @@ onMounted(async () => {
                       v-model.number="groupForm.pendidikan[item.key]"
                       type="number"
                       min="0"
-                      class="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                      class="w-14 rounded-lg border border-slate-300 bg-white px-2 py-1 text-center text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                     />
                     <label :for="`grp-edu-${item.key}`" class="text-xs text-slate-700 dark:text-slate-300">
                       {{ item.label }}
@@ -1038,7 +1038,7 @@ onMounted(async () => {
                   <select
                     id="grp-tujuan"
                     v-model="groupForm.tujuan_kunjungan"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   >
                     <option value="">Pilih Tujuan Kunjungan</option>
                     <option v-for="tujuan in options.tujuan_rombongan" :key="tujuan" :value="tujuan">
@@ -1055,7 +1055,7 @@ onMounted(async () => {
                     id="grp-info"
                     v-model="groupForm.information"
                     rows="2"
-                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               </div>
@@ -1064,7 +1064,7 @@ onMounted(async () => {
                 <button
                   type="submit"
                   :disabled="submitting"
-                  class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                  class="rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
                 >
                   {{ submitting ? 'Menyimpan...' : 'Simpan' }}
                 </button>

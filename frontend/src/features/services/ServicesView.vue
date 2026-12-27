@@ -193,7 +193,7 @@ async function openPrintDeposit(id: number) {
         <button
           type="submit"
           :disabled="scanReadMutation.isPending.value"
-          class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 sm:col-span-2"
+          class="inline-flex items-center justify-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E] sm:col-span-2"
         >
           <Loader2 v-if="scanReadMutation.isPending.value" class="h-4 w-4 animate-spin" />
           Proses
@@ -270,7 +270,7 @@ async function openPrintDeposit(id: number) {
           <div v-if="locker.status === 'AVAILABLE'" class="mt-4 flex gap-1.5">
             <button
               type="button"
-              class="flex-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700"
+              class="flex-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E]"
               @click="lockerMutation.mutate({ locker_id: locker.id, action: 'checkin' })"
             >
               Pinjam Kunci
@@ -332,7 +332,7 @@ async function openPrintDeposit(id: number) {
           <button
             type="submit"
             :disabled="createDepositMutation.isPending.value"
-            class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+            class="w-full rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]"
           >
             Simpan &amp; Terbitkan Surat Terima Kasih
           </button>

@@ -43,7 +43,7 @@ function selectTab(tag: OpacBrowseTag): void {
   <section class="rounded-2xl border border-slate-200/90 bg-white p-5 shadow-xs dark:border-slate-800 dark:bg-slate-900">
     <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200/80 pb-3.5 dark:border-slate-800">
       <div class="flex items-center gap-2">
-        <BookOpen class="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+        <BookOpen class="h-4 w-4 text-[#008037]" aria-hidden="true" />
         <h2 class="text-sm font-semibold text-slate-900 dark:text-white">
           Browse Katalog (Telusur Berdasarkan)
         </h2>
@@ -53,7 +53,7 @@ function selectTab(tag: OpacBrowseTag): void {
         type="search"
         placeholder="Saring daftar browse..."
         aria-label="Saring daftar browse"
-        class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-800 outline-none focus:border-[#2563EB] focus:bg-white sm:w-56 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
+        class="h-8 w-full rounded-lg border border-slate-200 bg-slate-50 px-3 text-xs text-slate-800 outline-none focus:border-[#008037] focus:bg-white sm:w-56 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-100"
       />
     </div>
 
@@ -66,7 +66,7 @@ function selectTab(tag: OpacBrowseTag): void {
         class="inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-xs font-medium transition"
         :class="
           activeTag === tab.tag
-            ? 'border-[#2563EB] bg-[#2563EB] text-white'
+            ? 'border-[#008037] bg-[#008037] text-white'
             : 'border-slate-200 bg-slate-50 text-slate-700 hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700'
         "
         @click="selectTab(tab.tag)"
@@ -108,10 +108,10 @@ function selectTab(tag: OpacBrowseTag): void {
         v-for="item in filteredItems"
         :key="item.label"
         type="button"
-        class="group flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-3 py-2 text-left text-xs transition hover:border-[#2563EB]/50 hover:bg-blue-50/70 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-blue-500/40 dark:hover:bg-blue-950/30"
+        class="group flex items-center justify-between gap-2 rounded-lg border border-slate-200/90 bg-slate-50/60 px-3 py-2 text-left text-xs transition hover:border-[#008037]/50 hover:bg-[#E6F4EC]/70 dark:border-slate-800 dark:bg-slate-800/50 dark:hover:border-[#008037]/40 dark:hover:bg-blue-950/30"
         @click="emit('select', { tag: activeTag, label: item.label })"
       >
-        <span class="truncate font-medium text-slate-800 group-hover:text-[#2563EB] dark:text-slate-200 dark:group-hover:text-blue-400">
+        <span class="truncate font-medium text-slate-800 group-hover:text-[#008037] dark:text-slate-200 dark:group-hover:text-blue-400">
           {{ item.label }}
         </span>
         <span class="shrink-0 rounded-full bg-white px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 ring-1 ring-slate-200 dark:bg-slate-900 dark:text-slate-300 dark:ring-slate-700">

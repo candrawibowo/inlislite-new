@@ -152,7 +152,7 @@ const auditQuery = useQuery({
           <select v-model.number="newUser.role_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950">
             <option v-for="r in rolesQuery.data.value?.data ?? []" :key="r.id" :value="r.id">{{ r.name }}</option>
           </select>
-          <button type="submit" :disabled="createUserMutation.isPending.value" class="flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <button type="submit" :disabled="createUserMutation.isPending.value" class="flex w-full items-center justify-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]">
             <Loader2 v-if="createUserMutation.isPending.value" class="h-4 w-4 animate-spin" />
             Simpan Petugas
           </button>
@@ -205,11 +205,11 @@ const auditQuery = useQuery({
           <input v-model="newRole.name" required placeholder="Nama Peran (cth: Kepala Layanan)" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950" />
           <div class="grid grid-cols-2 gap-2">
             <label v-for="p in allPermissions" :key="p" class="flex items-center gap-2 text-xs">
-              <input type="checkbox" :checked="newRole.permissions.includes(p)" class="h-4 w-4 rounded border-slate-300 text-blue-600" @change="toggleRolePerm(p)" />
+              <input type="checkbox" :checked="newRole.permissions.includes(p)" class="h-4 w-4 rounded border-slate-300 text-[#008037]" @change="toggleRolePerm(p)" />
               <code>{{ p }}</code>
             </label>
           </div>
-          <button type="submit" class="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700">
+          <button type="submit" class="w-full rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]">
             Buat Peran
           </button>
         </form>
@@ -262,7 +262,7 @@ const auditQuery = useQuery({
             <tr v-for="log in auditQuery.data.value?.data ?? []" :key="log.id">
               <td class="whitespace-nowrap px-3 py-2 font-mono">{{ log.created_at }}</td>
               <td class="px-3 py-2 font-medium">{{ log.user_name }}</td>
-              <td class="px-3 py-2 font-mono text-blue-600 dark:text-blue-400">{{ log.action }}</td>
+              <td class="px-3 py-2 font-mono text-[#008037] dark:text-emerald-400">{{ log.action }}</td>
               <td class="px-3 py-2">{{ log.resource }} #{{ log.resource_id ?? '-' }}</td>
               <td class="px-3 py-2 font-mono text-slate-500">{{ log.ip_address }}</td>
             </tr>

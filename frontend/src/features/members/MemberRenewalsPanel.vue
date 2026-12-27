@@ -43,7 +43,7 @@ function formatRupiah(amount: number): string {
           v-model="search"
           type="search"
           placeholder="Cari Member Number atau Nama..."
-          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="w-full rounded-lg border border-slate-300 bg-white py-1.5 pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
           @input="page = 1"
         />
       </div>
@@ -52,7 +52,7 @@ function formatRupiah(amount: number): string {
         <span class="font-medium text-slate-600 dark:text-slate-300">Durasi Perpanjangan:</span>
         <select
           v-model.number="extendMonths"
-          class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         >
           <option :value="6">6 Bulan</option>
           <option :value="12">12 Bulan</option>
@@ -93,7 +93,7 @@ function formatRupiah(amount: number): string {
                 <button
                   type="button"
                   :disabled="extendMutation.isPending.value"
-                  class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+                  class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
                   @click="extendMutation.mutate(m.id)"
                 >
                   <CalendarPlus class="h-3.5 w-3.5" aria-hidden="true" />

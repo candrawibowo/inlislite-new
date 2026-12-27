@@ -3,7 +3,6 @@ import { computed, ref, watch, onMounted } from 'vue'
 import { useRoute, useRouter, RouterLink, RouterView } from 'vue-router'
 import {
   Activity,
-  BookOpenCheck,
   LayoutDashboard,
   Users,
   ArrowLeftRight,
@@ -25,6 +24,8 @@ import {
   X,
 } from 'lucide-vue-next'
 import { useAuthStore } from '@/features/auth/authStore'
+import LoanDueNotificationBell from '@/components/LoanDueNotificationBell.vue'
+import IopriLogo from '@/components/IopriLogo.vue'
 
 const route = useRoute()
 const router = useRouter()
@@ -280,7 +281,7 @@ onMounted(() => {
     <!-- Skip link for keyboard accessibility -->
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#2563EB] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
+      class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-[#008037] focus:px-4 focus:py-2 focus:text-sm focus:font-medium focus:text-white"
     >
       Lewati ke konten utama
     </a>
@@ -291,9 +292,7 @@ onMounted(() => {
         class="hidden w-64 shrink-0 flex-col border-r border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900 lg:sticky lg:top-0 lg:flex lg:h-screen"
       >
         <div class="flex h-14 items-center gap-3 border-b border-slate-200 px-6 dark:border-slate-800">
-          <div class="flex h-8 w-8 items-center justify-center rounded-lg bg-[#2563EB] text-white">
-            <BookOpenCheck class="h-4 w-4" aria-hidden="true" />
-          </div>
+          <IopriLogo size="sm" />
           <div>
             <p class="text-sm font-semibold leading-tight text-slate-900 dark:text-slate-100">Iopri Library</p>
             <p class="text-[11px] text-slate-500 dark:text-slate-400">Back Office</p>
@@ -309,7 +308,7 @@ onMounted(() => {
               class="flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
               :class="
                 route.name === item.name
-                  ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                  ? 'bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300'
                   : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
               "
               :aria-current="route.name === item.name ? 'page' : undefined"
@@ -325,7 +324,7 @@ onMounted(() => {
                 class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-[13px] font-medium transition-colors"
                 :class="
                   route.name === item.name
-                    ? 'bg-blue-50/70 text-[#2563EB] dark:bg-blue-500/10 dark:text-blue-300'
+                    ? 'bg-[#E6F4EC]/70 text-[#008037] dark:bg-emerald-500/10 dark:text-emerald-300'
                     : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                 "
                 :aria-expanded="Boolean(openGroups[item.name])"
@@ -356,7 +355,7 @@ onMounted(() => {
                           class="flex w-full items-center justify-between rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
                           :class="
                             isChildActive(item, child)
-                              ? 'bg-blue-50/70 text-[#2563EB] dark:bg-blue-500/10 dark:text-blue-300'
+                              ? 'bg-[#E6F4EC]/70 text-[#008037] dark:bg-emerald-500/10 dark:text-emerald-300'
                               : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                           "
                           @click="toggleSubGroup(`${item.name}:${child.tab}`)"
@@ -379,7 +378,7 @@ onMounted(() => {
                               class="block rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
                               :class="
                                 isChildActive(item, sub)
-                                  ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                                  ? 'bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300'
                                   : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                               "
                             >
@@ -395,7 +394,7 @@ onMounted(() => {
                         class="block rounded-md px-2.5 py-1.5 text-xs font-medium transition-colors"
                         :class="
                           isChildActive(item, child)
-                            ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                            ? 'bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300'
                             : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 dark:text-slate-400 dark:hover:bg-slate-800 dark:hover:text-slate-100'
                         "
                       >
@@ -414,7 +413,7 @@ onMounted(() => {
             to="/"
             class="flex items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-medium text-slate-700 transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
           >
-            <Globe class="h-3.5 w-3.5 text-[#2563EB]" aria-hidden="true" />
+            <Globe class="h-3.5 w-3.5 text-[#008037]" aria-hidden="true" />
             <span>Portal Layanan Utama</span>
           </RouterLink>
           <RouterLink
@@ -456,7 +455,7 @@ onMounted(() => {
                 class="flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium"
                 :class="
                   route.name === item.name
-                    ? 'bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-300'
+                    ? 'bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-300'
                     : 'text-slate-600 hover:bg-slate-100 dark:text-slate-400 dark:hover:bg-slate-800'
                 "
                 @click="mobileNavOpen = false"
@@ -488,7 +487,7 @@ onMounted(() => {
                           <button
                             type="button"
                             class="flex w-full items-center justify-between rounded-md px-2 py-1.5 text-xs"
-                            :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                            :class="isChildActive(item, child) ? 'font-semibold text-[#008037]' : 'text-slate-500'"
                             @click="toggleSubGroup(`${item.name}:${child.tab}`)"
                           >
                             <span>{{ child.label }}</span>
@@ -499,7 +498,7 @@ onMounted(() => {
                               <RouterLink
                                 :to="{ path: sub.path, query: { tab: sub.tab, report: sub.report } }"
                                 class="block rounded-md px-2 py-1 text-[11px]"
-                                :class="isChildActive(item, sub) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                                :class="isChildActive(item, sub) ? 'font-semibold text-[#008037]' : 'text-slate-500'"
                                 @click="mobileNavOpen = false"
                               >
                                 {{ sub.label }}
@@ -512,7 +511,7 @@ onMounted(() => {
                           :to="{ path: child.path, query: { tab: child.tab } }"
                           :tabindex="openGroups[item.name] ? 0 : -1"
                           class="block rounded-md px-2 py-1.5 text-xs"
-                          :class="isChildActive(item, child) ? 'font-semibold text-[#2563EB]' : 'text-slate-500'"
+                          :class="isChildActive(item, child) ? 'font-semibold text-[#008037]' : 'text-slate-500'"
                           @click="mobileNavOpen = false"
                         >
                           {{ child.label }}
@@ -544,6 +543,22 @@ onMounted(() => {
           </div>
 
           <div class="flex items-center gap-2.5">
+            <!-- Branch Indicator Badge (PPKS Medan / Puslit Marihat) -->
+            <span
+              class="hidden items-center gap-1.5 rounded-full border border-[#B3DFC5] bg-[#E6F4EC] px-2.5 py-1 text-[11px] font-semibold text-[#005223] dark:border-emerald-800/60 dark:bg-emerald-500/15 dark:text-emerald-300 sm:inline-flex"
+              :title="
+                auth.user?.branch_code === 'marihat'
+                  ? 'Akses penuh Marihat • Baca saja data Medan'
+                  : 'Akses penuh PPKS Medan & Puslit Marihat'
+              "
+            >
+              <span class="h-1.5 w-1.5 rounded-full bg-[#008037] dark:bg-emerald-400" aria-hidden="true" />
+              {{ auth.user?.branch_label || (auth.user?.branch_code === 'marihat' ? 'Puslit Marihat' : 'PPKS Medan') }}
+            </span>
+
+            <!-- Admin Due / Overdue Loan Notification Bell -->
+            <LoanDueNotificationBell />
+
             <!-- Theme Toggle -->
             <button
               type="button"
@@ -563,7 +578,7 @@ onMounted(() => {
                 class="inline-flex items-center gap-2 rounded-lg border border-slate-200 bg-slate-50/70 px-2.5 py-1.5 text-left transition-colors hover:bg-slate-100 dark:border-slate-700 dark:bg-slate-800/70 dark:hover:bg-slate-800"
                 @click="profileMenuOpen = !profileMenuOpen"
               >
-                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#2563EB] text-[11px] font-bold text-white">
+                <span class="flex h-6 w-6 items-center justify-center rounded-full bg-[#008037] text-[11px] font-bold text-white">
                   {{ userInitials }}
                 </span>
                 <span class="hidden sm:block">
@@ -637,7 +652,7 @@ onMounted(() => {
             href="http://inlislite.perpusnas.go.id"
             target="_blank"
             rel="noopener noreferrer"
-            class="font-medium text-[#2563EB] hover:underline dark:text-blue-400"
+            class="font-medium text-[#008037] hover:underline dark:text-emerald-400"
           >
             Perpustakaan Nasional Republik Indonesia
           </a>

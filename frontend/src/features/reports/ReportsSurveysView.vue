@@ -297,7 +297,7 @@ function printReport() {
     <div class="flex flex-wrap items-center justify-between gap-3 print:hidden">
       <div>
         <h1 class="flex items-center gap-2 text-xl font-semibold tracking-tight">
-          <BarChart3 class="h-5 w-5 text-[#2563EB]" />
+          <BarChart3 class="h-5 w-5 text-[#008037]" />
           Laporan — {{ activeGroup.label }}
         </h1>
         <p class="mt-0.5 text-[13px] text-slate-500 dark:text-slate-400">
@@ -322,7 +322,7 @@ function printReport() {
               class="rounded-lg border px-3 py-1.5 text-xs font-medium transition"
               :class="
                 activeReportKey === rep.key
-                  ? 'border-[#2563EB] bg-blue-50 text-[#2563EB] dark:bg-blue-950/40 dark:text-blue-300'
+                  ? 'border-[#008037] bg-[#E6F4EC] text-[#008037] dark:bg-blue-950/40 dark:text-emerald-300'
                   : 'border-slate-200 text-slate-600 hover:bg-slate-50 dark:border-slate-700 dark:text-slate-300 dark:hover:bg-slate-800'
               "
               @click="selectReport(rep.key)"
@@ -341,7 +341,7 @@ function printReport() {
             <div v-if="effectivePeriodMode === 'all'" class="md:col-span-3">
               <select
                 v-model="periode"
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               >
                 <option value="harian">Harian</option>
                 <option value="bulanan">Bulanan</option>
@@ -354,7 +354,7 @@ function printReport() {
               <input
                 v-model="fromDate"
                 type="date"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
 
@@ -370,13 +370,13 @@ function printReport() {
               <input
                 v-model="fromDate"
                 type="date"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
               <span class="text-xs text-slate-500">s/d</span>
               <input
                 v-model="toDate"
                 type="date"
-                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
 
@@ -422,7 +422,7 @@ function printReport() {
               inputmode="numeric"
               maxlength="3"
               placeholder="10"
-              class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               @input="sanitizeRank"
             />
           </div>
@@ -441,7 +441,7 @@ function printReport() {
             <select
               v-if="df.type === 'select'"
               v-model="directFieldValues[df.key]"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">--- Semua ---</option>
               <option v-for="opt in filterOptions[df.optionSource ?? ''] ?? []" :key="opt.value" :value="opt.value">
@@ -453,7 +453,7 @@ function printReport() {
               v-model="directFieldValues[df.key]"
               type="text"
               :placeholder="df.placeholder ?? `Masukkan ${df.label.toLowerCase()}...`"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
         </div>
@@ -466,7 +466,7 @@ function printReport() {
           <div class="md:col-span-4">
             <select
               v-model="selectedKataloger"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">--- Semua ---</option>
               <option v-for="u in filterOptions.users ?? []" :key="u.value" :value="u.value">
@@ -484,7 +484,7 @@ function printReport() {
           <div class="md:col-span-4">
             <select
               v-model="userAction"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">--- Semua ---</option>
               <option value="0">{{ activeReport.userActionLabels?.create ?? 'Cantuman Dibuat' }}</option>
@@ -525,7 +525,7 @@ function printReport() {
 
               <select
                 v-model="row.key"
-                class="min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="min-w-[200px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 @change="row.value = ''; row.value_to = ''"
               >
                 <option value="">-- Semua Kriteria --</option>
@@ -539,7 +539,7 @@ function printReport() {
                 <select
                   v-if="getCriteriaDef(row.key)!.type === 'select'"
                   v-model="row.value"
-                  class="min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 >
                   <option value="">-- Pilih {{ getCriteriaDef(row.key)!.label }} --</option>
                   <option
@@ -556,14 +556,14 @@ function printReport() {
                     v-model="row.value"
                     type="text"
                     placeholder="Dari..."
-                    class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   />
                   <span class="text-xs text-slate-500">s/d</span>
                   <input
                     v-model="row.value_to"
                     type="text"
                     placeholder="Sampai..."
-                    class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="w-32 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   />
                 </template>
 
@@ -581,7 +581,7 @@ function printReport() {
                     v-model="row.value"
                     type="text"
                     placeholder="Masukkan nomor panggil..."
-                    class="min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                    class="min-w-[180px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                   />
                 </template>
 
@@ -590,7 +590,7 @@ function printReport() {
                   v-model="row.value"
                   type="text"
                   :placeholder="`Masukkan ${getCriteriaDef(row.key)!.label.toLowerCase()}...`"
-                  class="min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                  class="min-w-[220px] rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 />
               </template>
             </div>
@@ -604,7 +604,7 @@ function printReport() {
           </label>
           <div class="flex flex-wrap gap-4 md:col-span-10">
             <label v-for="fl in activeReport.flags" :key="fl.key" class="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-              <input v-model="flagValues[fl.key]" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="flagValues[fl.key]" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
               {{ fl.label }}
             </label>
           </div>
@@ -617,7 +617,7 @@ function printReport() {
           </label>
           <div class="md:col-span-10">
             <label class="inline-flex items-center gap-2 text-xs text-slate-700 dark:text-slate-300">
-              <input v-model="showKop" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="showKop" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
               Ya / Tampilkan Kop Resmi Perpustakaan
             </label>
           </div>
@@ -629,7 +629,7 @@ function printReport() {
             <button
               v-if="activeReport.modes.includes('frequency')"
               type="button"
-              class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
+              class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#006B2E]"
               @click="runWithMode('frequency')"
             >
               Tampilkan Frekuensi
@@ -637,7 +637,7 @@ function printReport() {
             <button
               v-if="showDetailButton"
               type="button"
-              class="rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
+              class="rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#006B2E]"
               @click="runWithMode('detail')"
             >
               Tampilkan Detail Data
@@ -671,7 +671,7 @@ function printReport() {
                   class="flex w-full items-center gap-2 px-3 py-2 text-left text-xs hover:bg-slate-50 dark:hover:bg-slate-800"
                   @click="exportData('csv')"
                 >
-                  <Download class="h-3.5 w-3.5 text-blue-600" />
+                  <Download class="h-3.5 w-3.5 text-[#008037]" />
                   Export CSV (.csv)
                 </button>
                 <button

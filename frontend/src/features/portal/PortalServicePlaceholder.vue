@@ -19,7 +19,7 @@ const serviceDesc = computed(() =>
     <header class="border-b border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
       <div class="mx-auto flex h-16 max-w-5xl items-center justify-between px-4 sm:px-6">
         <div class="flex items-center gap-3">
-          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#2563EB] text-white">
+          <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-[#008037] text-white">
             <BookOpen class="h-5 w-5" aria-hidden="true" />
           </div>
           <div>
@@ -40,7 +40,7 @@ const serviceDesc = computed(() =>
 
     <main class="mx-auto max-w-3xl px-4 py-12 sm:px-6">
       <div class="rounded-xl border border-slate-200 bg-white p-8 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900">
-        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+        <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
           <Construction class="h-6 w-6" aria-hidden="true" />
         </div>
         <h1 class="mt-4 text-xl font-semibold tracking-tight">{{ serviceTitle }}</h1>
@@ -50,7 +50,7 @@ const serviceDesc = computed(() =>
         <div class="mt-6">
           <RouterLink
             to="/"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8]"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white transition hover:bg-[#006B2E]"
           >
             <ArrowLeft class="h-3.5 w-3.5" aria-hidden="true" />
             Kembali ke Daftar Layanan

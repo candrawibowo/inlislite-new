@@ -327,7 +327,7 @@ async function printCreatedCard(): Promise<void> {
           class="border-b-2 px-4 py-2.5 text-xs font-semibold transition"
           :class="
             activeCategoryTab === 'personal'
-              ? 'border-[#2563EB] text-[#2563EB]'
+              ? 'border-[#008037] text-[#008037]'
               : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'
           "
           @click="activeCategoryTab = 'personal'"
@@ -339,7 +339,7 @@ async function printCreatedCard(): Promise<void> {
           class="border-b-2 px-4 py-2.5 text-xs font-semibold transition"
           :class="
             activeCategoryTab === 'institution'
-              ? 'border-[#2563EB] text-[#2563EB]'
+              ? 'border-[#008037] text-[#008037]'
               : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'
           "
           @click="activeCategoryTab = 'institution'"
@@ -351,7 +351,7 @@ async function printCreatedCard(): Promise<void> {
           class="border-b-2 px-4 py-2.5 text-xs font-semibold transition"
           :class="
             activeCategoryTab === 'membership'
-              ? 'border-[#2563EB] text-[#2563EB]'
+              ? 'border-[#008037] text-[#008037]'
               : 'border-transparent text-slate-600 hover:text-slate-900 dark:text-slate-400'
           "
           @click="activeCategoryTab = 'membership'"
@@ -383,7 +383,7 @@ async function printCreatedCard(): Promise<void> {
               type="text"
               required
               placeholder="Masukkan nama lengkap..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -394,7 +394,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model="form.identity_type"
               required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="KTP">KTP / NIK</option>
               <option value="SIM">SIM</option>
@@ -415,7 +415,7 @@ async function printCreatedCard(): Promise<void> {
               :maxlength="form.identity_type === 'KTP' ? 16 : undefined"
               required
               :placeholder="form.identity_type === 'KTP' ? 'Masukkan 16 digit NIK (angka saja)...' : 'Masukkan nomor identitas...'"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs font-mono outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               @keydown="blockNonDigitKey($event, isNumericIdentityType)"
               @input="sanitizeDigits($event, (val) => { form.identity_no = val }, isNumericIdentityType)"
             />
@@ -427,7 +427,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.place_of_birth"
               type="text"
               placeholder="Kota / Kabupaten kelahiran..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -439,7 +439,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.date_of_birth"
               type="date"
               required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -449,7 +449,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.address"
               type="text"
               placeholder="Alamat sesuai kartu identitas..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -457,7 +457,7 @@ async function printCreatedCard(): Promise<void> {
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Provinsi</label>
             <select
               v-model="form.province"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               @change="onProvinceChange"
             >
               <option value="">{{ provincesQuery.isLoading.value ? 'Memuat provinsi...' : '-- Pilih Provinsi --' }}</option>
@@ -472,7 +472,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model="form.city"
               :disabled="!selectedProvinceCode || regenciesQuery.isLoading.value"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
             >
               <option value="">
                 {{ !selectedProvinceCode ? '-- Pilih Provinsi Dahulu --' : regenciesQuery.isLoading.value ? 'Memuat kabupaten/kota...' : '-- Pilih Kabupaten/Kota --' }}
@@ -485,7 +485,7 @@ async function printCreatedCard(): Promise<void> {
 
           <div class="md:col-span-2">
             <label class="inline-flex cursor-pointer items-center gap-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <input v-model="form.same_address" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="form.same_address" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
               <span>Alamat tinggal sama dengan alamat Identitas</span>
             </label>
           </div>
@@ -497,7 +497,7 @@ async function printCreatedCard(): Promise<void> {
               type="text"
               :disabled="form.same_address"
               placeholder="Alamat domisili saat ini..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
             />
           </div>
 
@@ -506,7 +506,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model="form.province_now"
               :disabled="form.same_address"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
               @change="onProvinceNowChange"
             >
               <option value="">{{ provincesQuery.isLoading.value ? 'Memuat provinsi...' : '-- Pilih Provinsi --' }}</option>
@@ -521,7 +521,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model="form.city_now"
               :disabled="form.same_address || !selectedProvinceNowCode || regenciesNowQuery.isLoading.value"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] disabled:bg-slate-100 dark:border-slate-700 dark:bg-slate-950 dark:disabled:bg-slate-800"
             >
               <option value="">
                 {{ !selectedProvinceNowCode ? '-- Pilih Provinsi Dahulu --' : regenciesNowQuery.isLoading.value ? 'Memuat kabupaten/kota...' : '-- Pilih Kabupaten/Kota --' }}
@@ -539,7 +539,7 @@ async function printCreatedCard(): Promise<void> {
               type="text"
               inputmode="numeric"
               placeholder="08xxxxxxxxxx"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               @keydown="blockNonDigitKey($event)"
               @input="sanitizeDigits($event, (val) => { form.phone = val })"
             />
@@ -552,7 +552,7 @@ async function printCreatedCard(): Promise<void> {
               type="text"
               inputmode="numeric"
               placeholder="061xxxxxx"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               @keydown="blockNonDigitKey($event)"
               @input="sanitizeDigits($event, (val) => { form.home_phone = val })"
             />
@@ -565,7 +565,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model="form.gender"
               required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="Laki-laki">Laki-laki</option>
               <option value="Perempuan">Perempuan</option>
@@ -576,7 +576,7 @@ async function printCreatedCard(): Promise<void> {
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Pendidikan</label>
             <select
               v-model="form.education_level"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">-- Pilih Pendidikan --</option>
               <option value="SD">SD</option>
@@ -595,7 +595,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.job_name"
               type="text"
               placeholder="Peneliti, Dosen, Mahasiswa, dll..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -605,7 +605,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.email"
               type="email"
               placeholder="nama@domain.com"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -615,7 +615,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.mother_name"
               type="text"
               placeholder="Nama ibu kandung..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
         </div>
@@ -634,7 +634,7 @@ async function printCreatedCard(): Promise<void> {
                 v-model="form.institution_name"
                 type="text"
                 placeholder="Nama kantor / universitas / sekolah..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
             <div>
@@ -644,7 +644,7 @@ async function printCreatedCard(): Promise<void> {
                 type="text"
                 inputmode="numeric"
                 placeholder="Nomor telepon institusi (angka saja)..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 @keydown="blockNonDigitKey($event)"
                 @input="sanitizeDigits($event, (val) => { form.institution_phone = val })"
               />
@@ -655,7 +655,7 @@ async function printCreatedCard(): Promise<void> {
                 v-model="form.institution_address"
                 type="text"
                 placeholder="Alamat institusi..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
           </div>
@@ -672,7 +672,7 @@ async function printCreatedCard(): Promise<void> {
                 v-model="form.emergency_name"
                 type="text"
                 placeholder="Nama kontak darurat..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
             <div>
@@ -681,7 +681,7 @@ async function printCreatedCard(): Promise<void> {
                 v-model="form.emergency_relation"
                 type="text"
                 placeholder="Orang Tua / Suami / Istri / Rekan..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
             <div>
@@ -691,7 +691,7 @@ async function printCreatedCard(): Promise<void> {
                 type="text"
                 inputmode="numeric"
                 placeholder="No. telepon darurat (angka saja)..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
                 @keydown="blockNonDigitKey($event)"
                 @input="sanitizeDigits($event, (val) => { form.emergency_phone = val })"
               />
@@ -702,7 +702,7 @@ async function printCreatedCard(): Promise<void> {
                 v-model="form.emergency_address"
                 type="text"
                 placeholder="Alamat kontak darurat..."
-                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+                class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
               />
             </div>
           </div>
@@ -719,7 +719,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model.number="form.jenis_anggota_id"
               required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option :value="1">Umum</option>
               <option :value="2">Mahasiswa/Pelajar</option>
@@ -737,7 +737,7 @@ async function printCreatedCard(): Promise<void> {
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Status Perkawinan</label>
             <select
               v-model="form.marital_status"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">-- Pilih Status --</option>
               <option value="Belum Kawin">Belum Kawin</option>
@@ -750,7 +750,7 @@ async function printCreatedCard(): Promise<void> {
             <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Agama</label>
             <select
               v-model="form.religion"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option value="">-- Pilih Agama --</option>
               <option value="Islam">Islam</option>
@@ -768,7 +768,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.unit_kerja"
               type="text"
               placeholder="Divisi / Bagian / Fakultas..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -777,7 +777,7 @@ async function printCreatedCard(): Promise<void> {
             <input
               v-model="form.register_date"
               type="date"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -788,7 +788,7 @@ async function printCreatedCard(): Promise<void> {
             <input
               v-model="form.end_date"
               type="date"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
@@ -799,7 +799,7 @@ async function printCreatedCard(): Promise<void> {
             <select
               v-model.number="form.status_id"
               required
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             >
               <option :value="3">Aktif</option>
               <option :value="1">Baru / Pending</option>
@@ -813,13 +813,13 @@ async function printCreatedCard(): Promise<void> {
               v-model.number="form.registration_fee"
               type="number"
               min="0"
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
 
           <div class="md:col-span-2">
             <label class="inline-flex cursor-pointer items-center gap-2 py-1 text-xs font-medium text-slate-700 dark:text-slate-300">
-              <input v-model="form.is_paid" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <input v-model="form.is_paid" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
               <span>Apakah sudah membayar biaya pendaftaran ?</span>
             </label>
           </div>
@@ -830,7 +830,7 @@ async function printCreatedCard(): Promise<void> {
               v-model="form.notes"
               rows="2"
               placeholder="Catatan tambahan..."
-              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
         </div>
@@ -839,8 +839,8 @@ async function printCreatedCard(): Promise<void> {
           <div class="rounded-lg border border-slate-200 p-3.5 dark:border-slate-800">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
               <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Lokasi Pinjam</span>
-              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#2563EB]">
-                <input v-model="allLocationsSelected" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#008037]">
+                <input v-model="allLocationsSelected" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
                 <span>Select All</span>
               </label>
             </div>
@@ -850,7 +850,7 @@ async function printCreatedCard(): Promise<void> {
                 :key="loc"
                 class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300"
               >
-                <input v-model="form.loan_locations" type="checkbox" :value="loc" class="rounded border-slate-300 text-[#2563EB]" />
+                <input v-model="form.loan_locations" type="checkbox" :value="loc" class="rounded border-slate-300 text-[#008037]" />
                 <span>{{ loc }}</span>
               </label>
             </div>
@@ -859,8 +859,8 @@ async function printCreatedCard(): Promise<void> {
           <div class="rounded-lg border border-slate-200 p-3.5 dark:border-slate-800">
             <div class="flex items-center justify-between border-b border-slate-100 pb-2 dark:border-slate-800">
               <span class="text-xs font-semibold text-slate-800 dark:text-slate-200">Koleksi yang dapat dipinjam</span>
-              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#2563EB]">
-                <input v-model="allCollectionsSelected" type="checkbox" class="rounded border-slate-300 text-[#2563EB]" />
+              <label class="inline-flex cursor-pointer items-center gap-1.5 text-xs font-medium text-[#008037]">
+                <input v-model="allCollectionsSelected" type="checkbox" class="rounded border-slate-300 text-[#008037]" />
                 <span>Select All</span>
               </label>
             </div>
@@ -870,7 +870,7 @@ async function printCreatedCard(): Promise<void> {
                 :key="col"
                 class="flex cursor-pointer items-center gap-2 text-xs text-slate-700 dark:text-slate-300"
               >
-                <input v-model="form.loan_collection_types" type="checkbox" :value="col" class="rounded border-slate-300 text-[#2563EB]" />
+                <input v-model="form.loan_collection_types" type="checkbox" :value="col" class="rounded border-slate-300 text-[#008037]" />
                 <span>{{ col }}</span>
               </label>
             </div>
@@ -892,7 +892,7 @@ async function printCreatedCard(): Promise<void> {
           <button
             v-if="activeCategoryTab !== 'membership'"
             type="button"
-            class="rounded-lg border border-blue-200 bg-blue-50 px-3 py-1.5 text-xs font-semibold text-[#2563EB] hover:bg-blue-100 dark:border-blue-900 dark:bg-blue-950/40 dark:text-blue-300"
+            class="rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] px-3 py-1.5 text-xs font-semibold text-[#008037] hover:bg-[#D1EAD9] dark:border-blue-900 dark:bg-blue-950/40 dark:text-emerald-300"
             @click="activeCategoryTab = activeCategoryTab === 'personal' ? 'institution' : 'membership'"
           >
             Lanjut ke Tab Berikutnya
@@ -911,7 +911,7 @@ async function printCreatedCard(): Promise<void> {
           <button
             type="submit"
             :disabled="createMutation.isPending.value"
-            class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+            class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
           >
             <Loader2 v-if="createMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
             <UserPlus v-else class="h-3.5 w-3.5" />

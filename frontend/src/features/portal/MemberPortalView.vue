@@ -380,7 +380,7 @@ onMounted(async () => {
       <div class="mx-auto flex h-16 max-w-6xl items-center justify-between gap-4 px-4 sm:px-6">
         <RouterLink
           to="/"
-          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#2563EB]"
+          class="group flex items-center gap-3 rounded-lg transition hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#008037]"
           aria-label="Kembali ke halaman awal Iopri Library"
         >
           <IopriLogo size="md" class="transition-transform group-hover:scale-105" />
@@ -420,7 +420,7 @@ onMounted(async () => {
         v-if="loadingDashboard && !dashboard"
         class="rounded-2xl border border-slate-200 bg-white p-10 text-center shadow-xs dark:border-slate-800 dark:bg-slate-900"
       >
-        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#2563EB]" aria-hidden="true" />
+        <RefreshCw class="mx-auto h-7 w-7 animate-spin text-[#008037]" aria-hidden="true" />
         <p class="mt-3 text-sm text-slate-500">Memuat data keanggotaan...</p>
       </div>
 
@@ -430,7 +430,7 @@ onMounted(async () => {
         class="mx-auto max-w-md rounded-2xl border border-slate-200 bg-white p-6 shadow-sm sm:p-8 dark:border-slate-800 dark:bg-slate-900"
       >
         <div class="text-center">
-          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15 dark:text-blue-400">
+          <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15 dark:text-emerald-400">
             <UserRound class="h-6 w-6" aria-hidden="true" />
           </div>
           <h1 class="mt-3 text-xl font-semibold tracking-tight">
@@ -483,7 +483,7 @@ onMounted(async () => {
               type="text"
               required
               placeholder="Contoh: MBR20260001"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
@@ -496,14 +496,14 @@ onMounted(async () => {
               v-model="loginForm.password"
               required
               placeholder="Masukkan password"
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#2563EB] focus:ring-2 focus:ring-blue-500/20 dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none transition focus:border-[#008037] focus:ring-2 focus:ring-[#008037]/20 dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
 
           <button
             type="submit"
             :disabled="authLoading"
-            class="w-full rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="w-full rounded-xl bg-[#008037] px-4 py-2.5 text-xs font-semibold text-white shadow-xs transition hover:bg-[#006B2E] disabled:opacity-60"
           >
             {{ authLoading ? 'Memproses...' : 'Masuk' }}
           </button>
@@ -520,7 +520,7 @@ onMounted(async () => {
               v-model="activateForm.member_no"
               type="text"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <div>
@@ -532,7 +532,7 @@ onMounted(async () => {
               v-model="activateForm.identity_or_email"
               type="text"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <div>
@@ -544,13 +544,13 @@ onMounted(async () => {
               v-model="activateForm.new_password"
               minlength="6"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <button
             type="submit"
             :disabled="authLoading"
-            class="w-full rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="w-full rounded-xl bg-[#008037] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
           >
             {{ authLoading ? 'Mengaktifkan...' : 'Aktifkan & Masuk' }}
           </button>
@@ -567,13 +567,13 @@ onMounted(async () => {
               v-model="forgotForm.identity_or_email"
               type="text"
               required
-              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+              class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
             />
           </div>
           <button
             type="submit"
             :disabled="authLoading"
-            class="w-full rounded-xl bg-[#2563EB] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+            class="w-full rounded-xl bg-[#008037] px-4 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
           >
             {{ authLoading ? 'Memeriksa...' : 'Cari Petunjuk Akun' }}
           </button>
@@ -585,7 +585,7 @@ onMounted(async () => {
             <button
               v-if="authMode !== 'forgot'"
               type="button"
-              class="font-medium text-[#2563EB] hover:underline"
+              class="font-medium text-[#008037] hover:underline"
               @click="authMode = 'forgot'; authError = ''; authSuccess = ''"
             >
               Lupa password / No. Anggota ?
@@ -593,7 +593,7 @@ onMounted(async () => {
             <button
               v-if="authMode !== 'activate'"
               type="button"
-              class="font-medium text-[#2563EB] hover:underline"
+              class="font-medium text-[#008037] hover:underline"
               @click="authMode = 'activate'; authError = ''; authSuccess = ''"
             >
               Belum memiliki password
@@ -607,7 +607,7 @@ onMounted(async () => {
               Kembali ke Login
             </button>
           </div>
-          <RouterLink to="/pendaftaran-anggota" class="font-semibold text-slate-600 hover:text-[#2563EB] dark:text-slate-300">
+          <RouterLink to="/pendaftaran-anggota" class="font-semibold text-slate-600 hover:text-[#008037] dark:text-slate-300">
             Pendaftaran Anggota Baru
           </RouterLink>
         </div>
@@ -619,7 +619,7 @@ onMounted(async () => {
         <aside class="space-y-4">
           <div class="rounded-2xl border border-slate-200 bg-white p-4 shadow-xs dark:border-slate-800 dark:bg-slate-900">
             <div class="flex items-center gap-3">
-              <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-blue-50 text-[#2563EB] dark:bg-blue-500/15">
+              <div class="flex h-11 w-11 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#E6F4EC] text-[#008037] dark:bg-emerald-500/15">
                 <img
                   v-if="dashboard.member.photo_url"
                   :src="dashboard.member.photo_url"
@@ -645,7 +645,7 @@ onMounted(async () => {
               type="button"
               class="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-left text-xs font-medium transition"
               :class="activeSection === item.key
-                ? 'bg-[#2563EB] text-white'
+                ? 'bg-[#008037] text-white'
                 : 'text-slate-700 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'"
               @click="selectSection(item.key)"
             >
@@ -682,7 +682,7 @@ onMounted(async () => {
                 @click="selectSection('loans_active')"
               >
                 <p class="text-xs font-semibold uppercase tracking-wider text-slate-400">Peminjaman Aktif</p>
-                <p class="mt-2 text-3xl font-bold text-[#2563EB]">{{ dashboard.counts.active_loans }}</p>
+                <p class="mt-2 text-3xl font-bold text-[#008037]">{{ dashboard.counts.active_loans }}</p>
                 <p class="mt-1 text-xs text-slate-500">Lihat koleksi sedang dipinjam →</p>
               </button>
 
@@ -717,7 +717,7 @@ onMounted(async () => {
                 <h2 class="text-sm font-semibold">Statistik Aktivitas 6 Bulan Terakhir</h2>
                 <div class="flex items-center gap-4 text-xs">
                   <span class="inline-flex items-center gap-1.5">
-                    <span class="h-2.5 w-2.5 rounded-full bg-[#2563EB]" /> Peminjaman
+                    <span class="h-2.5 w-2.5 rounded-full bg-[#008037]" /> Peminjaman
                   </span>
                   <span class="inline-flex items-center gap-1.5">
                     <span class="h-2.5 w-2.5 rounded-full bg-emerald-500" /> Kunjungan
@@ -733,7 +733,7 @@ onMounted(async () => {
                 >
                   <div class="flex w-full flex-1 items-end justify-center gap-1.5">
                     <div
-                      class="w-3.5 rounded-t bg-[#2563EB] transition-[height]"
+                      class="w-3.5 rounded-t bg-[#008037] transition-[height]"
                       :style="{ height: `${Math.max((m.loans / maxMonthlyValue) * 100, 6)}%` }"
                       :title="`Peminjaman: ${m.loans}`"
                     />
@@ -764,7 +764,7 @@ onMounted(async () => {
                   id="cp-curr"
                   v-model="passwordForm.current_password"
                   required
-                  class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
               <div>
@@ -776,13 +776,13 @@ onMounted(async () => {
                   v-model="passwordForm.new_password"
                   minlength="6"
                   required
-                  class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                  class="mt-1.5 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2 text-sm outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                 />
               </div>
               <button
                 type="submit"
                 :disabled="savingPassword"
-                class="rounded-xl bg-[#2563EB] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                class="rounded-xl bg-[#008037] px-5 py-2.5 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
               >
                 {{ savingPassword ? 'Menyimpan...' : 'Simpan Password' }}
               </button>
@@ -856,7 +856,7 @@ onMounted(async () => {
                   <select
                     id="prop-ws"
                     v-model="proposalForm.worksheet_name"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   >
                     <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
                       {{ ws.label }}
@@ -872,7 +872,7 @@ onMounted(async () => {
                     v-model="proposalForm.title"
                     type="text"
                     required
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
                 <div>
@@ -881,7 +881,7 @@ onMounted(async () => {
                     id="prop-author"
                     v-model="proposalForm.author"
                     type="text"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
                 <div>
@@ -890,7 +890,7 @@ onMounted(async () => {
                     id="prop-pub"
                     v-model="proposalForm.publisher"
                     type="text"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
                 <div>
@@ -899,7 +899,7 @@ onMounted(async () => {
                     id="prop-loc"
                     v-model="proposalForm.publish_location"
                     type="text"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
                 <div>
@@ -908,7 +908,7 @@ onMounted(async () => {
                     id="prop-year"
                     v-model="proposalForm.publish_year"
                     type="text"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
                 <div class="sm:col-span-2">
@@ -917,14 +917,14 @@ onMounted(async () => {
                     id="prop-notes"
                     v-model="proposalForm.comments"
                     rows="2"
-                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+                    class="mt-1 w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
                   />
                 </div>
               </div>
               <button
                 type="submit"
                 :disabled="savingProposal"
-                class="mt-4 rounded-xl bg-[#2563EB] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#1D4ED8] disabled:opacity-60"
+                class="mt-4 rounded-xl bg-[#008037] px-5 py-2 text-xs font-semibold text-white transition hover:bg-[#006B2E] disabled:opacity-60"
               >
                 {{ savingProposal ? 'Mengirim...' : 'Kirim Usulan' }}
               </button>
@@ -987,7 +987,7 @@ onMounted(async () => {
                   <button
                     type="button"
                     class="rounded-lg px-2.5 py-1 text-[11px] font-semibold"
-                    :class="renewalTab === 'circulation' ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'"
+                    :class="renewalTab === 'circulation' ? 'bg-[#008037] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'"
                     @click="renewalTab = 'circulation'; selectSection('renewals', 1)"
                   >
                     Perpanjangan Sirkulasi
@@ -995,7 +995,7 @@ onMounted(async () => {
                   <button
                     type="button"
                     class="rounded-lg px-2.5 py-1 text-[11px] font-semibold"
-                    :class="renewalTab === 'membership' ? 'bg-[#2563EB] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'"
+                    :class="renewalTab === 'membership' ? 'bg-[#008037] text-white' : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'"
                     @click="renewalTab = 'membership'; selectSection('renewals', 1)"
                   >
                     Perpanjangan Keanggotaan
@@ -1046,7 +1046,7 @@ onMounted(async () => {
                       <button
                         type="button"
                         :disabled="renewingId === row.id"
-                        class="inline-flex items-center gap-1 rounded-lg bg-blue-50 px-2.5 py-1 text-[11px] font-semibold text-[#2563EB] transition hover:bg-blue-100 disabled:opacity-60 dark:bg-blue-500/15 dark:text-blue-300"
+                        class="inline-flex items-center gap-1 rounded-lg bg-[#E6F4EC] px-2.5 py-1 text-[11px] font-semibold text-[#008037] transition hover:bg-[#D1EAD9] disabled:opacity-60 dark:bg-emerald-500/15 dark:text-emerald-300"
                         @click="handleRenew(row.id)"
                       >
                         <CalendarClock class="h-3.5 w-3.5" aria-hidden="true" />
@@ -1158,7 +1158,7 @@ onMounted(async () => {
                     <template v-else-if="activeSection === 'favorites'">
                       <td class="px-4 py-3 font-mono">{{ row.bibid || '-' }}</td>
                       <td class="px-4 py-3 font-medium">
-                        <RouterLink :to="`/opac/${row.catalog_id}`" class="text-[#2563EB] hover:underline">
+                        <RouterLink :to="`/opac/${row.catalog_id}`" class="text-[#008037] hover:underline">
                           {{ row.title || '-' }}
                         </RouterLink>
                       </td>

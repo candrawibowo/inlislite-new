@@ -338,7 +338,7 @@ const statusLabelPreview = computed(() => {
             Edit Koleksi &amp; Data Bibliografis
           </h1>
           <p class="text-xs text-slate-500">
-            No Barcode <span class="font-mono font-semibold text-[#2563EB]">{{ form.barcode || '-' }}</span>
+            No Barcode <span class="font-mono font-semibold text-[#008037]">{{ form.barcode || '-' }}</span>
             <span v-if="detailQuery.data.value?.data.catalog?.bibid">
               • BIBID <span class="font-mono">{{ detailQuery.data.value?.data.catalog?.bibid }}</span>
             </span>
@@ -367,7 +367,7 @@ const statusLabelPreview = computed(() => {
         <button
           type="button"
           :disabled="saveMutation.isPending.value || !form.title.trim() || !form.barcode.trim()"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
           @click="handleSave"
         >
           <Save class="h-3.5 w-3.5" />
@@ -429,7 +429,7 @@ const statusLabelPreview = computed(() => {
             <select
               id="detail_worksheet_name"
               v-model="form.worksheet_name"
-              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
+              class="rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800 sm:col-span-9"
             >
               <option v-for="ws in WORKSHEET_OPTIONS" :key="ws.id" :value="ws.label">
                 {{ ws.label }}
@@ -445,7 +445,7 @@ const statusLabelPreview = computed(() => {
             class="flex w-full items-center justify-between bg-slate-50 px-5 py-3.5 text-left dark:bg-slate-800/60"
             @click="openSections.bibliografis = !openSections.bibliografis"
           >
-            <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Data Bibliografis</span>
+            <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Data Bibliografis</span>
             <ChevronDown
               class="h-4 w-4 text-slate-500 transition-transform"
               :class="openSections.bibliografis ? 'rotate-180' : ''"
@@ -459,23 +459,23 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div class="sm:col-span-8">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Utama *</label>
-                  <input v-model="form.title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-4">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Diawali kata sandang</label>
-                  <input v-model="form.title_prefix" type="text" placeholder="The / A / An..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.title_prefix" type="text" placeholder="The / A / An..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-6">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Anak Judul</label>
-                  <input v-model="form.sub_title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.sub_title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-6">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Penanggung Jawab</label>
-                  <input v-model="form.responsibility_statement" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.responsibility_statement" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-12">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Judul Sebelumnya</label>
-                  <input v-model="form.former_title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.former_title" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
               </div>
             </div>
@@ -486,11 +486,11 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div class="sm:col-span-7">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tajuk Pengarang Utama</label>
-                  <input v-model="form.author" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.author" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-5">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Format Nama Utama</label>
-                  <select v-model="form.author_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                  <select v-model="form.author_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                     <option value="Nama Depan">Nama Depan</option>
                     <option value="Nama Belakang">Nama Belakang</option>
                     <option value="Nama Keluarga">Nama Keluarga</option>
@@ -498,11 +498,11 @@ const statusLabelPreview = computed(() => {
                 </div>
                 <div class="sm:col-span-7">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tajuk Pengarang Tambahan</label>
-                  <input v-model="form.additional_author" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.additional_author" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-5">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Format Nama Tambahan</label>
-                  <select v-model="form.additional_author_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                  <select v-model="form.additional_author_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                     <option value="Nama Depan">Nama Depan</option>
                     <option value="Nama Belakang">Nama Belakang</option>
                     <option value="Nama Keluarga">Nama Keluarga</option>
@@ -517,23 +517,23 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tempat Terbit</label>
-                  <input v-model="form.publish_location" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.publish_location" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Penerbit</label>
-                  <input v-model="form.publisher" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.publisher" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tahun Terbit</label>
-                  <input v-model="form.publish_year" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.publish_year" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Frekuensi Saat Ini</label>
-                  <input v-model="form.current_frequency" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.current_frequency" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Frekuensi Publikasi Sebelumnya</label>
-                  <input v-model="form.former_frequency" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.former_frequency" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
               </div>
             </div>
@@ -544,19 +544,19 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-4">
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Jumlah Halaman</label>
-                  <input v-model="form.physical_pages" type="text" placeholder="xii, 240 hlm." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.physical_pages" type="text" placeholder="xii, 240 hlm." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Ket. Ilustrasi</label>
-                  <input v-model="form.illustration_info" type="text" placeholder="ilus." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.illustration_info" type="text" placeholder="ilus." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Dimensi</label>
-                  <input v-model="form.dimensions" type="text" placeholder="23 cm" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.dimensions" type="text" placeholder="23 cm" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Bahan Sertaan</label>
-                  <input v-model="form.accompanying_material" type="text" placeholder="1 CD-ROM" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.accompanying_material" type="text" placeholder="1 CD-ROM" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
               </div>
             </div>
@@ -567,11 +567,11 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div class="sm:col-span-2">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Subjek</label>
-                  <input v-model="form.subject" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.subject" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Info Tambahan Subjek</label>
-                  <select v-model="form.subject_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                  <select v-model="form.subject_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                     <option value="Tdk Ada Info Tambahan">Tdk Ada Info Tambahan</option>
                     <option value="Nama Orang">Nama Orang</option>
                     <option value="Nama Badan">Nama Badan</option>
@@ -580,23 +580,23 @@ const statusLabelPreview = computed(() => {
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Klas UDC</label>
-                  <input v-model="form.dewey_no" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.dewey_no" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No. Panggil</label>
-                  <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">ISSN</label>
-                  <input v-model="form.issn" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.issn" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div>
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">ISBN</label>
-                  <input v-model="form.isbn" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.isbn" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
                 <div class="sm:col-span-2">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Koleksi Daring</label>
-                  <input v-model="form.online_location" type="text" placeholder="https://..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <input v-model="form.online_location" type="text" placeholder="https://..." class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
               </div>
             </div>
@@ -607,7 +607,7 @@ const statusLabelPreview = computed(() => {
               <div class="grid grid-cols-1 gap-3 sm:grid-cols-12">
                 <div class="sm:col-span-4">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Catatan</label>
-                  <select v-model="form.note_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                  <select v-model="form.note_type" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                     <option value="Abstrak / Anotasi">Abstrak / Anotasi</option>
                     <option value="Catatan Disertasi">Catatan Disertasi</option>
                     <option value="Catatan Bibliografi">Catatan Bibliografi</option>
@@ -617,7 +617,7 @@ const statusLabelPreview = computed(() => {
                 </div>
                 <div class="sm:col-span-8">
                   <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Catatan</label>
-                  <textarea v-model="form.notes" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                  <textarea v-model="form.notes" rows="2" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
                 </div>
               </div>
             </div>
@@ -631,7 +631,7 @@ const statusLabelPreview = computed(() => {
             class="flex w-full items-center justify-between bg-slate-50 px-5 py-3.5 text-left dark:bg-slate-800/60"
             @click="openSections.cardex = !openSections.cardex"
           >
-            <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Cardex (Edisi Serial)</span>
+            <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Cardex (Edisi Serial)</span>
             <ChevronDown
               class="h-4 w-4 text-slate-500 transition-transform"
               :class="openSections.cardex ? 'rotate-180' : ''"
@@ -641,19 +641,19 @@ const statusLabelPreview = computed(() => {
           <div v-if="openSections.cardex" class="grid grid-cols-1 gap-4 p-5 sm:grid-cols-2">
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Edisi Serial</label>
-              <input v-model="form.serial_edition" type="text" placeholder="Vol. 1 No. 1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.serial_edition" type="text" placeholder="Vol. 1 No. 1" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tanggal terbit edisi serial</label>
-              <input v-model="form.serial_publish_date" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.serial_publish_date" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Bahan Sertaan</label>
-              <input v-model="form.serial_accompanying_material" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.serial_accompanying_material" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
             <div>
               <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Keterangan Lain</label>
-              <input v-model="form.serial_other_info" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+              <input v-model="form.serial_other_info" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
             </div>
           </div>
         </section>
@@ -665,7 +665,7 @@ const statusLabelPreview = computed(() => {
             class="flex w-full items-center justify-between bg-slate-50 px-5 py-3.5 text-left dark:bg-slate-800/60"
             @click="openSections.pengadaan = !openSections.pengadaan"
           >
-            <span class="text-sm font-bold text-[#2563EB] dark:text-blue-400">Data Pengadaan</span>
+            <span class="text-sm font-bold text-[#008037] dark:text-emerald-400">Data Pengadaan</span>
             <ChevronDown
               class="h-4 w-4 text-slate-500 transition-transform"
               :class="openSections.pengadaan ? 'rotate-180' : ''"
@@ -675,7 +675,7 @@ const statusLabelPreview = computed(() => {
           <div v-if="openSections.pengadaan" class="space-y-4 p-5">
             <div class="flex items-center justify-end">
               <label class="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 px-3 py-1.5 text-xs font-semibold text-slate-700 dark:border-slate-700 dark:text-slate-200">
-                <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#2563EB] focus:ring-[#2563EB]" />
+                <input v-model="form.is_opac" type="checkbox" class="h-4 w-4 rounded border-slate-300 text-[#008037] focus:ring-[#008037]" />
                 Tampil di OPAC
               </label>
             </div>
@@ -684,7 +684,7 @@ const statusLabelPreview = computed(() => {
               <div>
                 <div class="mb-1 flex items-center justify-between">
                   <label class="text-xs font-semibold text-slate-700 dark:text-slate-300">No. Induk *</label>
-                  <label class="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#2563EB]">
+                  <label class="inline-flex cursor-pointer items-center gap-1 text-[11px] text-[#008037]">
                     <input v-model="syncNoInduk" type="checkbox" class="h-3 w-3 rounded" />
                     Samakan Barcode
                   </label>
@@ -693,29 +693,29 @@ const statusLabelPreview = computed(() => {
                   v-model="form.no_induk"
                   type="text"
                   :readonly="syncNoInduk"
-                  class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700"
+                  class="w-full rounded-lg border border-slate-300 px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700"
                   :class="syncNoInduk ? 'bg-slate-100 text-slate-600 dark:bg-slate-800/60 dark:text-slate-400' : 'bg-white dark:bg-slate-800'"
                 />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">No Barcode *</label>
-                <input v-model="form.barcode" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.barcode" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">RFID</label>
-                <input v-model="form.rfid" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.rfid" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Tanggal Pengadaan</label>
-                <input v-model="form.tanggal_pengadaan" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.tanggal_pengadaan" type="date" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Jenis Sumber</label>
-                <select v-model="form.source_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.source_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="Pembelian">Pembelian</option>
                   <option value="Hadiah / Hibah">Hadiah / Hibah</option>
                   <option value="Deposit">Deposit</option>
@@ -725,12 +725,12 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nama Sumber</label>
-                <input v-model="form.source_detail" type="text" placeholder="Nama rekanan / penyumbang" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.source_detail" type="text" placeholder="Nama rekanan / penyumbang" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Bentuk Fisik</label>
-                <select v-model="form.media_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.media_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="Buku">Buku</option>
                   <option value="Majalah">Majalah</option>
                   <option value="Referensi">Referensi</option>
@@ -741,7 +741,7 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Kategori</label>
-                <select v-model="form.category_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.category_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="Koleksi Umum">Koleksi Umum</option>
                   <option value="Koleksi Referensi">Koleksi Referensi</option>
                   <option value="Koleksi Cadangan">Koleksi Cadangan</option>
@@ -751,7 +751,7 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Akses</label>
-                <select v-model="form.rule_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.rule_name" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="Dapat dipinjam">Dapat dipinjam</option>
                   <option value="Baca di tempat">Baca di tempat</option>
                   <option value="Referensi terbatas">Referensi terbatas</option>
@@ -760,17 +760,17 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Perpustakaan</label>
-                <input v-model="form.location_library_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.location_library_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Lokasi Ruang</label>
-                <input v-model="form.location_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.location_name" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Ketersediaan</label>
-                <select v-model.number="form.status_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model.number="form.status_id" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option :value="1">Tersedia</option>
                   <option :value="5">Dipinjam</option>
                   <option :value="3">Rusak / Karantina</option>
@@ -779,7 +779,7 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Mata Uang</label>
-                <select v-model="form.currency" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.currency" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="IDR">IDR (Rupiah)</option>
                   <option value="USD">USD</option>
                   <option value="EUR">EUR</option>
@@ -788,22 +788,22 @@ const statusLabelPreview = computed(() => {
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Harga</label>
-                <input v-model="form.price" type="number" min="0" step="100" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.price" type="number" min="0" step="100" placeholder="0" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Nomor Panggil</label>
-                <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model="form.call_number" type="text" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Durasi Pinjam (Hari) *</label>
-                <input v-model.number="form.loan_duration_days" type="number" min="1" max="365" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800" />
+                <input v-model.number="form.loan_duration_days" type="number" min="1" max="365" required class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800" />
               </div>
 
               <div>
                 <label class="mb-1 block text-xs font-semibold text-slate-700 dark:text-slate-300">Status Alur Kerja</label>
-                <select v-model="form.workflow_status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800">
+                <select v-model="form.workflow_status" class="w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800">
                   <option value="AKUISISI_DRAFT">Draft Akuisisi</option>
                   <option value="KATALOGISASI">Katalogisasi</option>
                   <option value="SIAP_LAYAN">Siap Layan</option>
@@ -842,7 +842,7 @@ const statusLabelPreview = computed(() => {
         <div class="sticky top-20 space-y-4 rounded-xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-800 dark:bg-slate-900">
           <div class="flex items-center justify-between border-b border-slate-100 pb-3 dark:border-slate-800">
             <div class="flex items-center gap-2">
-              <Eye class="h-4 w-4 text-[#2563EB]" />
+              <Eye class="h-4 w-4 text-[#008037]" />
               <h2 class="text-sm font-bold text-slate-900 dark:text-white">Preview Tampilan OPAC</h2>
             </div>
             <StatusBadge
@@ -855,17 +855,17 @@ const statusLabelPreview = computed(() => {
             class="rounded-xl border p-4 transition-opacity"
             :class="
               form.is_opac
-                ? 'border-blue-100 bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/50'
+                ? 'border-[#B3DFC5] bg-slate-50/70 dark:border-slate-700 dark:bg-slate-800/50'
                 : 'border-dashed border-slate-300 bg-slate-50/40 opacity-70 dark:border-slate-700 dark:bg-slate-800/30'
             "
           >
             <div class="flex gap-3.5">
-              <div class="flex h-28 w-20 shrink-0 flex-col items-center justify-center rounded-lg border border-blue-200 bg-blue-50 text-[#2563EB] dark:border-blue-900/50 dark:bg-blue-950/40">
+              <div class="flex h-28 w-20 shrink-0 flex-col items-center justify-center rounded-lg border border-[#B3DFC5] bg-[#E6F4EC] text-[#008037] dark:border-blue-900/50 dark:bg-blue-950/40">
                 <BookOpen class="h-6 w-6" />
                 <span class="mt-1 text-[10px] font-bold uppercase">{{ form.media_name || 'Buku' }}</span>
               </div>
               <div class="min-w-0 flex-1 space-y-1">
-                <span class="inline-block rounded bg-[#2563EB]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#2563EB]">
+                <span class="inline-block rounded bg-[#008037]/10 px-2 py-0.5 font-mono text-[11px] font-bold text-[#008037]">
                   {{ form.call_number || 'NO-CALL' }}
                 </span>
                 <h3 class="text-sm font-bold leading-snug text-slate-900 dark:text-white">
@@ -932,7 +932,7 @@ const statusLabelPreview = computed(() => {
             </div>
           </div>
 
-          <div class="flex items-start gap-2 rounded-lg bg-blue-50/80 p-3 text-[11px] text-blue-800 dark:bg-blue-950/30 dark:text-blue-200">
+          <div class="flex items-start gap-2 rounded-lg bg-[#E6F4EC]/80 p-3 text-[11px] text-blue-800 dark:bg-blue-950/30 dark:text-emerald-200">
             <Sparkles class="mt-0.5 h-3.5 w-3.5 shrink-0" />
             <span>Preview diperbarui secara langsung saat Anda mengubah form di sebelah kiri. Klik <b>Simpan Perubahan</b> untuk menerapkan ke database &amp; OPAC.</span>
           </div>
@@ -956,7 +956,7 @@ const statusLabelPreview = computed(() => {
           v-model="catalogSearch"
           type="search"
           placeholder="Cari judul, pengarang, atau BIBID katalog..."
-          class="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-800"
+          class="mb-3 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-800"
         />
         <div
           v-if="changeTitleError"
@@ -986,7 +986,7 @@ const statusLabelPreview = computed(() => {
               <p class="text-xs font-semibold text-slate-900 dark:text-white">{{ cat.title }}</p>
               <p class="text-[11px] text-slate-500">{{ cat.author ?? '-' }} • {{ cat.bibid }}</p>
             </div>
-            <span class="rounded bg-blue-50 px-2 py-0.5 text-[11px] font-semibold text-[#2563EB]">Pilih</span>
+            <span class="rounded bg-[#E6F4EC] px-2 py-0.5 text-[11px] font-semibold text-[#008037]">Pilih</span>
           </button>
         </div>
       </div>

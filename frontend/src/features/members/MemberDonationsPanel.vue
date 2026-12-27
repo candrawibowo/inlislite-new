@@ -50,32 +50,32 @@ const addMutation = useMutation({
     >
       <div class="flex flex-wrap items-center gap-2.5">
         <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-700 dark:text-slate-200">
-          <Gift class="h-4 w-4 text-[#2563EB]" aria-hidden="true" />
+          <Gift class="h-4 w-4 text-[#008037]" aria-hidden="true" />
           <span>Entri Sumbangan:</span>
         </div>
         <input
           v-model="form.donor_name"
           required
           placeholder="Nama Penyumbang / Anggota..."
-          class="min-w-[180px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="min-w-[180px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
         <input
           v-model="form.item_title"
           required
           placeholder="Judul Koleksi Sumbangan..."
-          class="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="min-w-[220px] flex-1 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
         <input
           v-model.number="form.quantity"
           type="number"
           min="1"
           max="500"
-          class="w-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="w-20 rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
         />
         <button
           type="submit"
           :disabled="addMutation.isPending.value"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 py-2 text-xs font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-50"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-4 py-2 text-xs font-semibold text-white hover:bg-[#006B2E] disabled:opacity-50"
         >
           <Loader2 v-if="addMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
           <Plus v-else class="h-3.5 w-3.5" />

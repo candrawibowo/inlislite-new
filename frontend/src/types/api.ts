@@ -30,6 +30,10 @@ export interface AuthUser {
   name: string
   email: string
   role: string
+  role_slug?: string
+  branch_code?: string
+  branch_label?: string
+  can_write_all_branches?: boolean
   permissions: string[]
 }
 

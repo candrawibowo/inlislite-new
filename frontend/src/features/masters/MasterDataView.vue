@@ -97,7 +97,7 @@ const reindexMutation = useMutation({
         </button>
         <button
           type="button"
-          class="inline-flex items-center gap-1.5 rounded-lg bg-blue-600 px-3.5 py-2 text-xs font-medium text-white hover:bg-blue-700"
+          class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3.5 py-2 text-xs font-medium text-white hover:bg-[#006B2E]"
           @click="backupMutation.mutate()"
         >
           <HardDriveDownload class="h-3.5 w-3.5" />
@@ -133,7 +133,7 @@ const reindexMutation = useMutation({
           class="flex w-full items-center justify-between rounded-lg px-3 py-2 text-left text-xs font-medium transition"
           :class="
             activeCategory === key
-              ? 'bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300'
+              ? 'bg-[#E6F4EC] text-[#006B2E] dark:bg-emerald-500/15 dark:text-emerald-300'
               : 'text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-800'
           "
           @click="activeCategory = key"
@@ -150,7 +150,7 @@ const reindexMutation = useMutation({
           <input v-model="form.code" required placeholder="Kode (cth: LOC-03)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-3" />
           <input v-model="form.name" required placeholder="Nama / Deskripsi *" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-4" />
           <input v-model="form.note" placeholder="Keterangan / Meta (opsional)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-3" />
-          <button type="submit" class="inline-flex items-center justify-center gap-1 rounded-lg bg-blue-600 px-3 py-1.5 text-xs font-medium text-white hover:bg-blue-700 sm:col-span-2">
+          <button type="submit" class="inline-flex items-center justify-center gap-1 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-medium text-white hover:bg-[#006B2E] sm:col-span-2">
             <Plus class="h-3.5 w-3.5" />
             Tambah
           </button>

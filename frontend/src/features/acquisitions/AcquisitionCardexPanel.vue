@@ -58,7 +58,7 @@ function formatPrice(currency: string, price: number | null): string {
           type="search"
           placeholder="Cari BIBID, judul, pengarang, penerbit, ISSN, barcode, atau edisi serial..."
           aria-label="Cari kardeks terbitan berkala"
-          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900"
+          class="h-9 w-full rounded-lg border border-slate-300 bg-white pl-9 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900"
           @input="page = 1"
         />
       </div>
@@ -69,7 +69,7 @@ function formatPrice(currency: string, price: number | null): string {
       <div class="flex items-center justify-between border-b border-slate-100 px-5 py-3 dark:border-slate-800">
         <div>
           <h2 class="flex items-center gap-2 text-sm font-bold text-slate-900 dark:text-white">
-            <Newspaper class="h-4 w-4 text-[#2563EB]" />
+            <Newspaper class="h-4 w-4 text-[#008037]" />
             Kardeks Terbitan Berkala
           </h2>
           <p class="text-[11px] text-slate-500">
@@ -107,7 +107,7 @@ function formatPrice(currency: string, price: number | null): string {
                     type="button"
                     :aria-expanded="Boolean(expandedCatalogs[cat.id])"
                     :aria-label="`Tampilkan edisi serial ${cat.title}`"
-                    class="rounded p-1 text-slate-500 hover:bg-slate-200/70 hover:text-[#2563EB] dark:hover:bg-slate-700"
+                    class="rounded p-1 text-slate-500 hover:bg-slate-200/70 hover:text-[#008037] dark:hover:bg-slate-700"
                     @click="toggleCatalog(cat.id)"
                   >
                     <ChevronDown v-if="expandedCatalogs[cat.id]" class="h-4 w-4" />
@@ -117,7 +117,7 @@ function formatPrice(currency: string, price: number | null): string {
                 <td class="px-3 py-2.5 tabular-nums text-slate-500">
                   {{ (meta.page - 1) * meta.per_page + catIdx + 1 }}
                 </td>
-                <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#2563EB]">
+                <td class="whitespace-nowrap px-3 py-2.5 font-mono font-semibold text-[#008037]">
                   {{ cat.bibid }}
                 </td>
                 <td class="min-w-52 px-3 py-2.5 font-semibold text-slate-900 dark:text-slate-100">
@@ -143,7 +143,7 @@ function formatPrice(currency: string, price: number | null): string {
                   </div>
                   <div v-else class="overflow-hidden rounded-lg border border-slate-200 bg-white dark:border-slate-800 dark:bg-slate-900">
                     <table class="w-full text-left text-xs">
-                      <thead class="bg-blue-50/60 text-[11px] uppercase text-slate-600 dark:bg-blue-950/30 dark:text-slate-300">
+                      <thead class="bg-[#E6F4EC]/60 text-[11px] uppercase text-slate-600 dark:bg-blue-950/30 dark:text-slate-300">
                         <tr>
                           <th class="w-10 px-3 py-2"></th>
                           <th class="px-3 py-2 font-semibold">#</th>
@@ -159,7 +159,7 @@ function formatPrice(currency: string, price: number | null): string {
                               <button
                                 type="button"
                                 :aria-expanded="Boolean(expandedEditions[editionKey(cat.id, ed.serial_edition)])"
-                                class="rounded p-0.5 text-slate-500 hover:bg-slate-200/70 hover:text-[#2563EB] dark:hover:bg-slate-700"
+                                class="rounded p-0.5 text-slate-500 hover:bg-slate-200/70 hover:text-[#008037] dark:hover:bg-slate-700"
                                 @click="toggleEdition(cat.id, ed.serial_edition)"
                               >
                                 <ChevronDown v-if="expandedEditions[editionKey(cat.id, ed.serial_edition)]" class="h-3.5 w-3.5" />
@@ -192,7 +192,7 @@ function formatPrice(currency: string, price: number | null): string {
                                   <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
                                     <tr v-for="(copy, copyIdx) in ed.copies" :key="copy.id">
                                       <td class="px-2.5 py-1.5 tabular-nums text-slate-500">{{ copyIdx + 1 }}</td>
-                                      <td class="whitespace-nowrap px-2.5 py-1.5 font-mono font-semibold text-[#2563EB]">
+                                      <td class="whitespace-nowrap px-2.5 py-1.5 font-mono font-semibold text-[#008037]">
                                         <RouterLink :to="{ name: 'collection-detail', params: { id: copy.id } }" class="hover:underline">
                                           {{ copy.barcode }}
                                         </RouterLink>
@@ -233,7 +233,7 @@ function formatPrice(currency: string, price: number | null): string {
           <select
             id="cardex-per-page"
             v-model.number="perPage"
-            class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
+            class="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200"
             @change="page = 1"
           >
             <option :value="10">10 / hal</option>

@@ -64,14 +64,14 @@ const receiveMutation = useMutation({
     <div class="flex flex-wrap items-center justify-between gap-3">
       <div>
         <h2 class="flex items-center gap-2 text-base font-bold">
-          <Send class="h-4 w-4 text-[#2563EB]" />
+          <Send class="h-4 w-4 text-[#008037]" />
           Pengiriman Koleksi
         </h2>
         <p class="text-xs text-slate-500">Catat pengiriman dan serah-terima koleksi antar lokasi atau cabang perpustakaan.</p>
       </div>
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-lg bg-[#2563EB] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+        class="inline-flex items-center gap-1.5 rounded-lg bg-[#008037] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
         @click="showForm = !showForm"
       >
         <Plus class="h-3.5 w-3.5" />
@@ -126,7 +126,7 @@ const receiveMutation = useMutation({
         <button
           type="submit"
           :disabled="createMutation.isPending.value"
-          class="rounded-lg bg-[#2563EB] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#1D4ED8]"
+          class="rounded-lg bg-[#008037] px-4 py-1.5 text-xs font-semibold text-white hover:bg-[#006B2E]"
         >
           {{ createMutation.isPending.value ? 'Mengirim...' : 'Kirim Koleksi' }}
         </button>
@@ -146,7 +146,7 @@ const receiveMutation = useMutation({
         </thead>
         <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
           <tr v-for="tr in pager.paginatedItems.value" :key="tr.id">
-            <td class="px-3 py-2.5 font-mono font-semibold text-[#2563EB]">{{ tr.transfer_code }}</td>
+            <td class="px-3 py-2.5 font-mono font-semibold text-[#008037]">{{ tr.transfer_code }}</td>
             <td class="px-3 py-2.5">
               <p class="font-mono text-[11px] text-slate-500">{{ tr.barcode ?? '-' }}</p>
               <p class="font-medium">{{ tr.title ?? '-' }}</p>

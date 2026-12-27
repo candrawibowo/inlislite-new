@@ -67,7 +67,7 @@ const saveMutation = useMutation({
         :key="group"
         type="button"
         class="rounded-lg px-4 py-2 text-xs font-medium uppercase tracking-wide"
-        :class="activeGroup === group ? 'bg-blue-600 text-white' : 'border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'"
+        :class="activeGroup === group ? 'bg-[#008037] text-white' : 'border border-slate-200 bg-white dark:border-slate-700 dark:bg-slate-900'"
         @click="activeGroup = group; feedback = ''"
       >
         {{ group }}
@@ -89,7 +89,7 @@ const saveMutation = useMutation({
         <button
           type="submit"
           :disabled="saveMutation.isPending.value"
-          class="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700"
+          class="inline-flex items-center gap-2 rounded-lg bg-[#008037] px-4 py-2 text-sm font-medium text-white hover:bg-[#006B2E]"
         >
           <Loader2 v-if="saveMutation.isPending.value" class="h-4 w-4 animate-spin" />
           <Save v-else class="h-4 w-4" />
@@ -102,7 +102,7 @@ const saveMutation = useMutation({
     <section class="max-w-2xl space-y-3 rounded-xl border border-slate-200 bg-white p-5 dark:border-slate-800 dark:bg-slate-900">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2">
-          <Database class="h-4 w-4 text-blue-600" />
+          <Database class="h-4 w-4 text-[#008037]" />
           <h2 class="text-sm font-semibold">Adapter Database MySQL Legacy (inlislite3)</h2>
         </div>
         <button

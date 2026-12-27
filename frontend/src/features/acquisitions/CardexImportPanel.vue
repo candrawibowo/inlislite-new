@@ -180,7 +180,7 @@ async function downloadTemplate() {
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="flex items-center gap-2 text-base font-semibold">
-            <FileSpreadsheet class="h-4 w-4 text-[#2563EB]" />
+            <FileSpreadsheet class="h-4 w-4 text-[#008037]" />
             Import Koleksi dari Excel (.xlsx / .xls)
           </h2>
           <p class="mt-0.5 text-xs text-slate-500">
@@ -202,13 +202,13 @@ async function downloadTemplate() {
           ref="excelInputRef"
           type="file"
           accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
-          class="block flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-blue-50 file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+          class="block flex-1 rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs file:mr-3 file:rounded-md file:border-0 file:bg-[#E6F4EC] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#008037] dark:border-slate-700 dark:bg-slate-950"
           @change="onExcelFileSelected"
         />
         <button
           type="button"
           :disabled="!selectedExcelFile || importExcelMutation.isPending.value"
-          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#2563EB] px-4 text-xs font-medium text-white hover:bg-[#1D4ED8] disabled:cursor-not-allowed disabled:opacity-50"
+          class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#008037] px-4 text-xs font-medium text-white hover:bg-[#006B2E] disabled:cursor-not-allowed disabled:opacity-50"
           @click="importExcelMutation.mutate()"
         >
           <Loader2 v-if="importExcelMutation.isPending.value" class="h-3.5 w-3.5 animate-spin" />
@@ -240,13 +240,13 @@ async function downloadTemplate() {
               type="search"
               placeholder="Cari ID Jilid, judul, ISSN..."
               aria-label="Cari jilid koleksi"
-              class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950"
+              class="h-9 rounded-lg border border-slate-300 bg-white pl-8 pr-3 text-xs outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950"
             />
           </div>
           <select
             v-model="boundFilter"
             aria-label="Filter status jilid"
-            class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#2563EB] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
+            class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs font-medium text-slate-700 outline-none focus:border-[#008037] dark:border-slate-700 dark:bg-slate-950 dark:text-slate-200"
           >
             <option value="">Semua Status</option>
             <option value="1">Sudah Jilid</option>
@@ -311,7 +311,7 @@ async function downloadTemplate() {
                     v-if="!c.is_bound"
                     type="button"
                     :disabled="bindMutation.isPending.value"
-                    class="inline-flex items-center gap-1 rounded-lg bg-[#2563EB] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#1D4ED8] disabled:opacity-60"
+                    class="inline-flex items-center gap-1 rounded-lg bg-[#008037] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#006B2E] disabled:opacity-60"
                     @click="bindMutation.mutate(c.id)"
                   >
                     <BookOpenCheck class="h-3 w-3" />
@@ -366,7 +366,7 @@ async function downloadTemplate() {
         <input v-model="cardexForm.volume" placeholder="Volume" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-2" />
         <input v-model="cardexForm.issue_number" placeholder="No. Edisi" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-1" />
         <input v-model="cardexForm.publish_date" type="date" aria-label="Tanggal Terbit Edisi" class="h-9 rounded-lg border border-slate-300 bg-white px-3 text-xs dark:border-slate-700 dark:bg-slate-950 sm:col-span-2" />
-        <button type="submit" :disabled="createCardexMutation.isPending.value" class="h-9 rounded-lg bg-[#2563EB] px-3 text-xs font-medium text-white hover:bg-[#1D4ED8] disabled:opacity-60 sm:col-span-2">
+        <button type="submit" :disabled="createCardexMutation.isPending.value" class="h-9 rounded-lg bg-[#008037] px-3 text-xs font-medium text-white hover:bg-[#006B2E] disabled:opacity-60 sm:col-span-2">
           {{ createCardexMutation.isPending.value ? 'Menyimpan...' : 'Catat' }}
         </button>
       </form>

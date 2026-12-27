@@ -3,6 +3,7 @@
 use App\Http\Controllers\ApiDocsController;
 use App\Http\Controllers\Api\V2\AcquisitionController;
 use App\Http\Controllers\Api\V2\BindingController;
+use App\Http\Controllers\Api\V2\BranchContextController;
 use App\Http\Controllers\Api\V2\AdminRbacController;
 use App\Http\Controllers\Api\V2\AuthController;
 use App\Http\Controllers\Api\V2\CatalogController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\Api\V2\ExternalCatalogController;
 use App\Http\Controllers\Api\V2\CirculationController;
 use App\Http\Controllers\Api\V2\CirculationExtendedController;
 use App\Http\Controllers\Api\V2\DashboardController;
+use App\Http\Controllers\Api\V2\LoanReminderController;
 use App\Http\Controllers\Api\V2\MediaPrintController;
 use App\Http\Controllers\Api\V2\MemberController;
 use App\Http\Controllers\Api\V2\OaiPmhController;
@@ -34,6 +36,8 @@ Route::get('/docs', [ApiDocsController::class, 'ui']);
 
 Route::prefix('v2')->group(function () {
     Route::post('/auth/login', [AuthController::class, 'login'])->middleware('throttle:5,1');
+    Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword'])->middleware('throttle:5,1');
+    Route::post('/auth/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1');
 
     // Public Portal Endpoints (OPAC & OAI-PMH)
     Route::prefix('public/opac')->middleware('throttle:60,1')->group(function () {
@@ -108,6 +112,7 @@ Route::prefix('v2')->group(function () {
         Route::get('/auth/my-logs', [AuthController::class, 'myLogs']);
 
         Route::get('/dashboard/summary', [DashboardController::class, 'summary']);
+        Route::get('/branches', [BranchContextController::class, 'index']);
 
         // Phase 1: Members & Core Circulation + Deepening (Renewals, Bookings, Stock Opname)
         Route::prefix('members')->middleware('permission:members.*')->group(function () {
@@ -157,6 +162,8 @@ Route::prefix('v2')->group(function () {
             Route::post('/stock-opname/sessions', [CirculationExtendedController::class, 'createStockOpname']);
             Route::post('/stock-opname/sessions/{id}/scan', [CirculationExtendedController::class, 'scanStockOpname']);
             Route::post('/stock-opname/sessions/{id}/close', [CirculationExtendedController::class, 'closeStockOpname']);
+            Route::get('/reminders/due-summary', [LoanReminderController::class, 'dueSummary']);
+            Route::post('/reminders/send', [LoanReminderController::class, 'sendReminders']);
         });
 
         // Phase 2: Acquisitions & Cataloging (MARC)
