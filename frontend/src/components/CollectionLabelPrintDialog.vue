@@ -15,7 +15,7 @@ import type { CollectionLabelPrintItem } from '@/services/adminMediaService'
 import { encodeCode128B } from '@/utils/code128'
 
 type CallNumberSource = 'catalog' | 'collection'
-type PaperPresetKey = 'tj103' | 'a4' | 'roll50x30'
+type PaperPresetKey = 'tj103' | 'tj107' | 'tj121' | 'a4' | 'roll50x30'
 type LabelModel = 'barcode_title' | 'barcode_only' | 'call_number_only'
 type LayoutDirection = 'vertical' | 'horizontal'
 type TextAlign = 'left' | 'center' | 'right'
@@ -45,6 +45,30 @@ const PAPER_PRESETS: Record<PaperPresetKey, PaperPreset> = {
     defaultColumns: 3,
     rowsPerSheet: 4,
     pageCssSize: '210mm 148mm',
+    marginMm: 3,
+  },
+  tj107: {
+    key: 'tj107',
+    label: 'Tom & Jerry No. 107 (18 × 50 mm)',
+    widthMm: 50,
+    heightMm: 18,
+    sheetWidthMm: 162,
+    sheetHeightMm: 210,
+    defaultColumns: 3,
+    rowsPerSheet: 10,
+    pageCssSize: '165mm 215mm',
+    marginMm: 2,
+  },
+  tj121: {
+    key: 'tj121',
+    label: 'Tom & Jerry No. 121 (38 × 75 mm)',
+    widthMm: 75,
+    heightMm: 38,
+    sheetWidthMm: 160,
+    sheetHeightMm: 205,
+    defaultColumns: 2,
+    rowsPerSheet: 5,
+    pageCssSize: '165mm 210mm',
     marginMm: 3,
   },
   a4: {
@@ -136,6 +160,12 @@ function handlePaperChange() {
   if (settings.paperPreset === 'roll50x30') {
     settings.barcodeHeightMm = 9
     settings.gapMm = 0
+  } else if (settings.paperPreset === 'tj107') {
+    settings.barcodeHeightMm = 7
+    settings.gapMm = 2
+  } else if (settings.paperPreset === 'tj121') {
+    settings.barcodeHeightMm = 12
+    settings.gapMm = 2
   } else {
     settings.barcodeHeightMm = 10
     settings.gapMm = 2
@@ -340,6 +370,8 @@ defineExpose({ open, close })
                 @change="handlePaperChange"
               >
                 <option value="tj103">Tom &amp; Jerry No. 103 (32 × 64 mm)</option>
+                <option value="tj107">Tom &amp; Jerry No. 107 (18 × 50 mm)</option>
+                <option value="tj121">Tom &amp; Jerry No. 121 (38 × 75 mm)</option>
                 <option value="a4">Kertas A4 (Grid 3 × 8 Label)</option>
                 <option value="roll50x30">Kertas Label Roll (50 × 30 mm)</option>
               </select>
