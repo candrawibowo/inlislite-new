@@ -178,6 +178,15 @@ const labelsPerSheet = computed(() => Math.max(1, settings.columns * currentPape
 
 const estimatedSheets = computed(() => Math.max(1, Math.ceil(labels.value.length / labelsPerSheet.value)))
 
+const labelSheets = computed(() => {
+  const size = labelsPerSheet.value
+  const sheets: Array<typeof renderedLabels.value> = []
+  for (let i = 0; i < renderedLabels.value.length; i += size) {
+    sheets.push(renderedLabels.value.slice(i, i + size))
+  }
+  return sheets
+})
+
 const renderedLabels = computed(() =>
   labels.value.map((item) => {
     const callNumber =
@@ -652,13 +661,22 @@ defineExpose({ open, close })
 
             <div
               v-else
-              class="mx-auto w-fit origin-top rounded-lg bg-white p-4 shadow-md transition-transform"
+              class="mx-auto flex w-fit origin-top flex-col gap-6 transition-transform"
               :style="{ transform: `scale(${settings.previewZoom / 100})` }"
             >
-              <div :style="gridStyle">
-                <div
-                  v-for="item in renderedLabels"
-                  :key="item.id"
+              <div
+                v-for="(sheet, sheetIdx) in labelSheets"
+                :key="`prev-sheet-${sheetIdx}`"
+                class="rounded-lg bg-white p-4 shadow-md"
+              >
+                <div class="mb-2 flex items-center justify-between border-b border-slate-100 pb-1 text-[10px] font-semibold uppercase tracking-wider text-slate-400">
+                  <span>Lembar {{ sheetIdx + 1 }} / {{ labelSheets.length }}</span>
+                  <span>{{ sheet.length }} label</span>
+                </div>
+                <div :style="gridStyle">
+                  <div
+                    v-for="item in sheet"
+                    :key="item.id"
                   class="flex overflow-hidden bg-white p-[1.8mm] text-black"
                   :class="settings.layoutDirection === 'horizontal' ? 'flex-row items-center gap-[1.5mm]' : 'flex-col justify-between'"
                   :style="[labelBoxStyle, textStyle]"
@@ -794,6 +812,7 @@ defineExpose({ open, close })
                   </template>
                 </div>
               </div>
+              </div>
             </div>
           </div>
         </section>
@@ -804,10 +823,15 @@ defineExpose({ open, close })
   <!-- Dedicated Print-Only Output (teleported to body for clean PDF pagination) -->
   <Teleport to="body">
     <div id="iopri-label-print-root" class="hidden bg-white text-black print:block">
-      <div :style="gridStyle">
-        <div
-          v-for="item in renderedLabels"
-          :key="`print-${item.id}`"
+      <div
+        v-for="(sheet, sheetIdx) in labelSheets"
+        :key="`print-sheet-${sheetIdx}`"
+        :style="sheetIdx < labelSheets.length - 1 ? { pageBreakAfter: 'always', breakAfter: 'page' } : undefined"
+      >
+        <div :style="gridStyle">
+          <div
+            v-for="item in sheet"
+            :key="`print-${item.id}`"
           class="flex break-inside-avoid overflow-hidden bg-white p-[1.8mm] text-black"
           :class="settings.layoutDirection === 'horizontal' ? 'flex-row items-center gap-[1.5mm]' : 'flex-col justify-between'"
           :style="[labelBoxStyle, textStyle]"
@@ -939,6 +963,7 @@ defineExpose({ open, close })
             </div>
           </template>
         </div>
+      </div>
       </div>
     </div>
   </Teleport>

@@ -176,7 +176,7 @@ class MediaPrintController extends Controller
 
             $query->whereIn('ID', array_slice($ids, 0, 200));
         } else {
-            $query->limit(12);
+            $query->limit(200);
         }
 
         $libraryName = AppSetting::where('Key', 'library_name')->value('Value') ?? 'Iopri Library';
